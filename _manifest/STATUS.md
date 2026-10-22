@@ -1,15 +1,68 @@
 # ms_final5 — where this is up to
 
-Written 2026-10-20, updated 2026-10-21 (second pass, after the first clean run).
-Read this first; `README.md` beside it explains the rules, this file says what is done,
-what is broken, and what to do next.
+Written 2026-10-20, rewritten 2026-10-22. Read this first; `README.md` beside it
+explains the rules, this file says what is done, what is left, and what will bite you.
 
-**The tree is under git as of 2026-10-21** — `git init` in ms_final5 itself, because
-`baseeditor/` is not a repo and only `2025_jan/` ever was, so everything here was
-unversioned until that point. First commit `89cdcbd`, 176 files, 2.8 MB. `results/`,
-`figures_final/` and the rendered documents are ignored: `run_all.R` rebuilds them.
-`data/` is ignored for size (235 MB) but is NOT reproducible from anything in the tree
-and has to be distributed alongside it.
+## State
+
+| | |
+|---|---|
+| analysis scripts | **65** (from 180 in ms_final4) |
+| figure scripts | 57, producing 55 PNGs |
+| results | **89 MB, 154 files** (was 139 MB, 271) |
+| run order | PASSES — all listed, all of `analysis/` listed, no forward dependencies |
+| self-containment | PASSES — 134 files, no path escapes |
+| dead weight | PASSES — every result file has a reader; every Rmd name is used |
+| knit | **exit 0**, 0 R errors, 0 unresolved citations, 9.3 MB |
+| git | 14 commits, first check-in 2026-10-21 |
+
+The tree builds end to end: `run_all.R` → 65 analysis scripts → PyMOL render → 24
+figure scripts → the fourteen-tab workbook → `manuscript.Rmd`.
+
+## Next steps, in order
+
+1. **Work through the remaining dead rows.** `_manifest/check_dead_rows.R` reports
+   **130 metrics computed and never quoted**, across 15 key/value tables. Two are
+   already done (the `09` noncoding domain, which retired a whole script, and
+   `abstract_numbers`, 16 metrics down to 4). The rest, largest first:
+
+| `09_gof_biology/05_ipl1_stop_codons/numbers.csv` | 20 of 22 |
+| `11_validation_panel/10_edit_completeness_by_burden/numbers.csv` | 17 of 24 |
+| `12_replication/06_ung1_editor_cost/numbers.csv` | 14 of 24 |
+| `05_variant_classes/01_class_severity_stats/summary.csv` | 11 of 17 |
+| `09_gof_biology/01_ung1_variant_numbers/numbers.csv` | 11 of 16 |
+| `12_replication/03_coupled_crispr/numbers.csv` | 9 of 15 |
+| `06_gene_level/02_gene_score/summary.csv` | 8 of 12 |
+| `02_screen_design/05_gene_coverage_by_orf_class/numbers.csv` | 8 of 11 |
+| `05_variant_classes/07_activity_burden_decomposition/summary.csv` | 7 of 12 |
+| `12_replication/03_coupled_crispr/cch_internal_windows.csv` | 6 of 7 |
+| `12_replication/03_coupled_crispr/agreement.csv` | 6 of 7 |
+| `04_fitness_genomewide/02_offtarget_confound/summary.csv` | 6 of 7 |
+| `12_replication/05_arrayed_validation_pooled/numbers.csv` | 4 of 10 |
+| `03_yeast_grna_model/01_recovery_and_depletion/recovery_and_depletion.csv` | 2 of 13 |
+| `06_gene_level/04_gene_score_numbers/numbers.csv` | 1 of 9 |
+
+   Each needs reading before cutting: a reader can select a row through a variable,
+   which the scan cannot see. The pattern so far is that a script emits a full set of
+   diagnostics and the prose quotes two of them.
+
+2. **The Methods are the submitted ones and are shorter than what they replaced.**
+   `METHODS_before_port.Rmd` in the session scratchpad documents work done since
+   submission that the submitted text does not mention: base-editor platform
+   optimization, the arrayed validation panel, the colony-formation assay, UNG1
+   dependence, bystander annotation, cross-screen replication and the guide-level
+   sensitivity analyses. All of it still runs. Decide what to merge back.
+
+3. **Two citation gaps of your own making.** `@despres_2020` and
+   `@bloom_ackermann_2014` were cited in the submitted draft and in no tree's
+   `references.bib`; both are added now from the PDF's reference list, but the
+   metadata was transcribed, not fetched, so check it.
+
+4. **Figure scripts have not been trimmed** the way analysis scripts have. Only two
+   were touched (`figS_bystander`, `figS_offtarget`).
+
+5. **Citation style** is author-year, not the submitted superscript numerals. James
+   called that acceptable drift, 2026-10-22.
 
 ## The goal
 
@@ -20,44 +73,13 @@ the supplement**, able to run end to end for someone who has never seen the pipe
 The test for inclusion is not "is it in run_all.R" and not even "does something read
 it". It is: **does a number, figure or table a reader sees depend on it.**
 
-## Numbers as of now
+## Record of what was broken, and how it was found
 
-| | |
-|---|---|
-| analysis scripts | **61** + root `abstract_numbers.R` (from 180 in ms_final4) |
-| figure scripts | 57 (5 main + 12 main panels + 19 supp + 15 supp panels + 5 `_lib`) |
-| frozen data | 190 MB |
-| vendored data | 46 MB |
-| external packages | `baseeditor/primer3_panel` and `baseeditor/yeastannot`, both hard dependencies |
-| figures | **24 of 24 build**; 21 byte-identical, 3 explained |
-| requirements | `requirements.txt` (R 4.5.1 + 38 packages) and `environment.yml` (python 3.11, built and verified) |
-| self-containment | **PASSES** — 134 files, no path escapes ms_final5/ |
-| run order | **PASSES** — 61 scripts, all present, no forward dependencies |
-| dead weight | 105 of 255 result files have no reader; **0 scripts are wholly dead** |
+Everything below is HISTORY, kept because each entry explains why a check exists.
+Nothing in it is currently broken: the five checks in "How to check the tree" all
+pass and the knit is clean. Read it for the failure modes, not for the status.
 
-Script count went 69 -> 61 on 2026-10-21: six were already gone from disk but still
-listed in `run_all.R` or counted here, and two were removed outright
-(`06_gal_pathway_recovery`, which filtered another script's table and passed its values
-through untouched, and the pieces of `02_shen_mean_effect_test` that fed nothing).
-
-## Sections finished and byte-verified against ms_final4
-
-| section | scripts | result |
-|---|---|---|
-| `01_modular_platform` | 1 | 1 file identical |
-| `02_screen_design` | 6 | 20 files identical |
-| `04_fitness_genomewide` | 1 | 3 files identical (`02_offtarget_confound`) |
-| `05_variant_classes` | 15 | 53 of 55 identical (see 03b note) |
-| `06_gene_level` | 6 | 8 of 9 identical (`numbers.csv` differs by design: 9 metrics not 60) |
-| `07_coding_biology` | 4 | 51 files identical (before 5 were later dropped as dead) |
-| `08_noncoding` | 8 | **38 files identical, section complete** |
-| `09_gof_biology` | 4 | 14 files identical (10, 34, 35, 36) |
-| `10_natural_variants` | 1 | 2 files identical (`03_noncoding_gene_scores`) |
-| `11_validation_panel` | 5 | 8 of 9 identical (01, 02, 04, 05; see the stale note) |
-
-Everything else is ported but **not run**.
-
-## What is broken right now
+### What was broken, 2026-10-20 to 2026-10-22
 
 ### 5 escaping paths, 3 files
 
@@ -470,83 +492,30 @@ double-writes into a `plots/` dir this tree lacks; a dead `scr1_strains.csv` rea
 errored — a failed figure that looks built, and that a comparison loop would happily
 compare. Fixed by forcing the plot first. It was the only site in the tree.
 
-## Next steps, in order
-
-**The tree builds end to end as of 2026-10-21.** Analysis (66 scripts + the root
-`abstract_numbers.R`, 267 result files), 24 figure scripts producing 55 PNGs all
-byte-identical to the pre-prune set, the PyMOL render, the fourteen-tab workbook with
-no empty tab, and `manuscript.Rmd` knitting to 9.4 MB with **0 R errors, 0 `hc()`
-fallback spans and 0 bare NAs in prose**. What is left is small:
-
-1. **Two citations resolve in no tree.** `@despres_2020` and `@bloom_ackermann_2014`
-   are cited in the manuscript and appear in no `references.bib` -- not ms_final,
-   ms_final2, ms_final3 or ms_final4. They render as `?` in ms_final4 too. Pre-existing
-   and reader-visible; it needs the actual references, not invented entries.
-2. **15 scripts print a log tag that contradicts their filename**, left over from
-   ms_final4's numbering: `09_gof_biology/04_protein_domains.R` announces itself as
-   `[32]`, and seven tags are used by two scripts each, so a failure in the log cannot
-   be traced to a script by its tag. Nothing parses them -- console output only -- so
-   they are free to fix.
-3. **`02_shen_mean_effect_test.R` no longer tests a mean.** After the 2026-10-21 cuts it
-   computes a median contrast and an ECDF grid. The name is now wrong, and renaming it
-   means moving its output directory or accepting the divergence this tree already
-   tolerates for stability (`_manifest/rename_map.txt`).
-4. **105 orphan result files.** See the dead-weight section. The recommendation stands:
-   leave them. No script is wholly dead, and the two where the COMPUTATION was dead are
-   both cut.
-
-## The one expensive fit, and why it is cached rather than frozen
-
-`03_shen_median_adjusted` is 1,797s of the tree's runtime -- three times every other
-script combined -- because it is 800 full-n weighted linear programs over 145k-227k
-rows. Everything else together is about 10 minutes.
-
-Freezing its output would have been the wrong fix. `data/frozen/` means inputs that
-cannot be derived from anything in the tree; putting a bootstrap result there turns an
-inference from computed into shipped, and it goes stale in silence the moment `cbe_df`
-moves -- which is exactly how `09_class_balanced_gene_score` and
-`survival_vs_screen.csv` came to render stably wrong.
-
-`_scaffolds/cache.R` hashes the content the fit depends on (the rows, the covariate
-blocks, the replicate count, the seed, the clustering variable) and recomputes whenever
-any of it changes. Measured: cold 1,864s, warm **16s**, output byte-identical, and each
-of the five key components verified to invalidate the hash. The cache lives in
-`.cache/` at the tree root rather than under `results/`, so clearing `results/` for a
-clean run keeps it; it is gitignored, so a fresh clone computes everything.
-
-`run_all.R --skip PAT` still exists and is the blunter tool: it keeps whatever is on
-disk whether or not it is still valid. Prefer the cache.
-
 ## How to check the tree, cheaply
 
-Four scripts in `_manifest/`, none of which needs a run except the third:
+Five scripts in `_manifest/`, none needing a run except the last two:
 
-    Rscript _manifest/check_selfcontained.R     # no path escapes ms_final5/
+    Rscript _manifest/check_selfcontained.R     # no path escapes; YAML inputs exist
     Rscript _manifest/check_run_order.R         # listed == on disk; no forward deps
-    Rscript _manifest/check_deadweight.R [dir]  # result files and Rmd names with no reader
-    Rscript _manifest/check_cut.R A.R B.R       # did a deletion leave a dangling reference
+    Rscript _manifest/check_cut.R A.R B.R       # did a deletion leave a dangling ref
+    Rscript _manifest/check_deadweight.R [dir]  # files and Rmd names with no reader
+    Rscript _manifest/check_dead_rows.R [dir]   # rows inside a live file, unquoted
 
 They live in `_manifest/` rather than the tree root deliberately: they are cleanup
-helpers and are not part of what ships.
+helpers, not part of what ships.
 
-`check_run_order.R` earns its keep twice over. The execution order in `run_all.R` is a
-dependency graph maintained by hand, and an incremental run can never test it -- a
-script that reads a LATER script's output succeeds every time, because the previous run
-left the file on disk. Only a run against an empty `results/` exposes it, that run costs
-an hour, and it stops at the first failure and says nothing about the scripts behind it.
-The static check takes under a second and found **nine** problems across two passes:
-three forward dependencies, three listed-but-missing scripts (one of them live and
-silently skipped since the renumber), the root-level `abstract_numbers.R` that was in no
-list at all, and **five scripts sitting in `analysis/` that nothing ever ran** --
-including `08_noncoding/02_noncoding_rates_and_loci`, which feeds fig2A, a MAIN figure.
-The tree as listed could not build itself.
+**Each exists because something got through.** `check_run_order` found nine problems
+in two passes, including five live scripts in `analysis/` that `run_all.R` never ran --
+one of them feeding fig2A, a main figure. `check_cut` was written after the same
+deletion mistake three times in one day and immediately found a fourth. `check_dead_rows`
+was written last and found the largest seam: 142 metrics computed for nobody, including
+a whole 290-line script kept alive by a row no one quoted.
 
-`check_cut.R` exists because the same mistake was made three times in one day. Deleting
-a dead block and leaving a `print()` or a filter that used its name is valid SYNTAX, so
-parse() is happy and every static check passes; the script dies at runtime, which for
-the slow ones is half an hour later. It compares a before and after file, lists the
-top-level names the deletion removed, and reports any still referenced. It found a
-fourth instance nobody had noticed -- `go_out` in `01_carbon_source_comparison`.
+**What none of them can do is render the document.** The knit found three things every
+static check passed: four names wrongly pruned because `METHODS.Rmd` is a CHILD document
+and shares the parent's scope, `references.bib` missing entirely because it is declared
+in YAML, and `gd()` using `==` on a column with NAs. Run it.
 
 ## One source per number
 
@@ -593,6 +562,44 @@ costs an hour, and it stops at the first failure and tells you nothing about the
 scripts behind it. The static check takes under a second and found four bugs at once.
 
 ## Things that will bite you
+
+**A dot defeats a word boundary, three times over.** `\b` cannot see `.shen_all`, so
+every dot-prefixed helper read as dead. `class='hc'` with single quotes matched nothing
+because pandoc emits double, and a count of 0 was reported as proof the document was
+clean. And `(?<![A-Za-z0-9._])` rejects the dot in data.table's `s[, ..keep]`, so two
+live column selectors were deleted and one cost a rebuild at script 45 of 66. Every
+boundary check in `_manifest/` now admits `..`; the lesson is that the tool answered
+correctly and "a mention" was defined wrongly.
+
+**Read the checker's exit code, not its last line.** `check_cut` reported DANGLING and
+the verification loop piped it through `tail -1`, which returned the detail line
+instead, so 0 was announced. The checker was right; the harness threw the answer away.
+
+**A removed `fwrite` does not remove the file.** After trimming 113 writes the rebuild
+still measured 139 MB, because the files were already on disk. Nothing recreated them,
+which is the proof -- but the space is only reclaimed by deleting them.
+
+**check_deadweight excludes a file's own writer**, so a script that writes AND READS a
+file looks like an orphan. `12_replication/03_coupled_crispr` copies four frozen tables
+into `results/` deliberately, "so the frozen inputs are auditable", then reads them
+back; `08_render_interface` writes `_markers.png` and reads it again to place labels by
+colour. Both are now counted as read.
+
+**A comment can keep a dead file alive.** `numbers.csv` is written by thirty scripts, so
+a hit only counts with the directory name too -- and a stale comment naming the
+directory satisfied that. Comments are stripped now.
+
+**The same basename in two directories.** `quartile_rates.csv` exists in
+`07_activity_burden_decomposition` (live) and `08_noncoding/04_predictor_by_class`
+(orphan). A basename grep flagged the wrong one.
+
+**pymol exits 0 after an uncaught traceback.** The render died at `from PIL import
+Image`, 360 lines in, after two of its four outputs were written, and `run_all` printed
+"ok 4s". `run_pymol` now fails on a Traceback in the captured output.
+
+**A dependency list is only verified by running the code.** `environment.yml` was built
+and all four imports checked by hand; pillow was still missing, because it is imported
+deep inside one script.
 
 **A listed script that does not exist used to be a SKIP, not an error.** `run_all.R`
 printed "SKIP (not ported)" and carried on. Three entries named files that were not
