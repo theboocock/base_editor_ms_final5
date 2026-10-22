@@ -495,6 +495,63 @@ requirements written) and have been folded into the sections above. What is left
 
 ## How to check the tree, cheaply
 
+Four scripts in `_manifest/`, none of which needs a run except the third:
+
+    Rscript _manifest/check_selfcontained.R     # no path escapes ms_final5/
+    Rscript _manifest/check_run_order.R         # listed == on disk; no forward deps
+    Rscript _manifest/check_deadweight.R [dir]  # result files and Rmd names with no reader
+    Rscript _manifest/check_cut.R A.R B.R       # did a deletion leave a dangling reference
+
+They live in `_manifest/` rather than the tree root deliberately: they are cleanup
+helpers and are not part of what ships.
+
+`check_run_order.R` earns its keep twice over. The execution order in `run_all.R` is a
+dependency graph maintained by hand, and an incremental run can never test it -- a
+script that reads a LATER script's output succeeds every time, because the previous run
+left the file on disk. Only a run against an empty `results/` exposes it, that run costs
+an hour, and it stops at the first failure and says nothing about the scripts behind it.
+The static check takes under a second and found **nine** problems across two passes:
+three forward dependencies, three listed-but-missing scripts (one of them live and
+silently skipped since the renumber), the root-level `abstract_numbers.R` that was in no
+list at all, and **five scripts sitting in `analysis/` that nothing ever ran** --
+including `08_noncoding/02_noncoding_rates_and_loci`, which feeds fig2A, a MAIN figure.
+The tree as listed could not build itself.
+
+`check_cut.R` exists because the same mistake was made three times in one day. Deleting
+a dead block and leaving a `print()` or a filter that used its name is valid SYNTAX, so
+parse() is happy and every static check passes; the script dies at runtime, which for
+the slow ones is half an hour later. It compares a before and after file, lists the
+top-level names the deletion removed, and reports any still referenced. It found a
+fourth instance nobody had noticed -- `go_out` in `01_carbon_source_comparison`.
+
+## One source per number
+
+The tree kept the same statistic in two places, agreeing exactly, computed twice:
+
+| number | was computed in | now lives in |
+|---|---|---|
+| non-targeting control rate (24/980) | `abstract_numbers.R` **and** `08_noncoding/02` | `05_variant_classes/01`, as a row of the rate table |
+| per-class x essential rates | `abstract_numbers.R` **and** `05_variant_classes/01` | `05_variant_classes/01` |
+| genome-wide FDR<0.05 totals | `abstract_numbers.R` **and** `04_fitness_genomewide/01` | `04_fitness_genomewide/01` |
+
+Nothing was ever wrong -- they agreed to the digit -- but two code paths to one number
+is the drift this tree keeps getting bitten by, and it is why `06_gene_level/01` carries
+a comment about staying consistent with the DFE paragraph. `abstract_numbers.R` now
+reads all three and computes only what is genuinely its own: the guide-level counts,
+taken over every scored guide with NO `is_variant_rep` dedup, because the abstract
+reports guide counts and that dedup is a variant-level convention introduced in Results.
+
+**SINGLE-SOURCE THE COUNTS, DERIVE THE RATES.** Three near-misses on the way, each
+caught only by byte-comparison, all the same mistake:
+
+- `n_dep` rebuilt from a 2-dp percentage gave 2104 for 2103 and 3014 for 3015
+- the control rate formatted from that percentage turned 2.44897959 into `"2.5%"`
+- `frac_sig` read back from `fwrite`'s 15 digits lost the last bit of the double
+
+Counts are exact integers and survive a round trip; a rounded rate does not. Store the
+counts once, divide at the point of use.
+
+
 Three scripts in `_manifest/`, none of which needs a run except the third:
 
     Rscript _manifest/check_selfcontained.R   # no path escapes ms_final5/
