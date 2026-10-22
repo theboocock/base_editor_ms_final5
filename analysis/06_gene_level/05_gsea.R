@@ -9,7 +9,6 @@
 ## same keyword filter for the "growth processes" bound the prose quotes.
 ##
 ## Output: results/06_gene_level/05_gsea/
-##           gsea_class_balanced.csv   full GSEA table
 ##           growth_bound.csv          the n / NES / FDR bound the paragraph would use
 source("load_frozen.R")
 suppressPackageStartupMessages({
@@ -61,11 +60,16 @@ run_gsea <- function(df, label) {
   out <- setDT(as.data.frame(res)); out[, stratum := label]; out
 }
 
-all <- rbindlist(list(
-  run_gsea(gs,                        "pooled"),
-  run_gsea(gs[essential %in% TRUE],   "essential"),
-  run_gsea(gs[essential %in% FALSE],  "non-essential")), use.names = TRUE, fill = TRUE)
-fwrite(all, file.path(OUT, "gsea_class_balanced.csv"))
+## POOLED ONLY. The essential and non-essential strata were run here until 2026-10-21
+## and fed exactly one thing: gsea_class_balanced.csv, which no Rmd, figure, downstream
+## script or supplementary-table tab ever opened. Everything that IS read -- `bound`
+## below, and the two console tables -- filters to stratum == "pooled", so two of the
+## three GSEA runs were computing a table for nobody.
+##
+## REMOVING THEM CANNOT MOVE THE POOLED RESULT, because set.seed() sits INSIDE
+## run_gsea(), before each GSEA call. Every stratum starts from the same seed and none
+## of them sees the others' draws; the runs are independent, not a single stream.
+all <- run_gsea(gs, "pooled")
 
 ## Same keyword filter as the manuscript's .gsea_bound(), so the number the paragraph
 ## would quote is produced the same way rather than eyeballed off the table.
