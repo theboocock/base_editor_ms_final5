@@ -190,8 +190,6 @@ cat(sprintf("[design] t = %s h | log size factors = %s\n",
 ## nb: integer vector, length n. S, Q: n x 5 matrices of sum(y) and sum(y^2).
 ## Returns beta (per-hour slope) and its HC3 standard error, vectorised over rows.
 ## Newton on the aggregated Poisson score; see the header for the algebra.
-X  <- cbind(1, TT)
-x1 <- X[, 1]; x2 <- X[, 2]
 
 hc3_fit <- function(nb, S, Q, maxit = 60L, tol = 1e-11) {
   n     <- length(nb)
@@ -281,7 +279,6 @@ vres <- rbindlist(lapply(vidx, function(i) {
 ## reason. What matters for a power simulation is whether the z-score moves.
 vres[, `:=`(err_beta_in_se = abs(beta_fast - beta_fixest) / se_fixest,
             rel_se         = abs(se_fast - se_fixest) / se_fixest)]
-fwrite(vres, file.path(OUT, "kernel_validation.csv"))
 cat(sprintf("[validate] n = %d | max error: beta %.2e SE units, se %.2e relative\n",
             nrow(vres), max(vres$err_beta_in_se), max(vres$rel_se)))
 if (max(vres$err_beta_in_se) > 1e-3 || max(vres$rel_se) > 1e-3)
@@ -543,7 +540,6 @@ interp <- function(dt, target) {
 thr <- data.table(
   target_power = c(0.5, 0.8, 0.9),
   delta_03c_pct_gen = vapply(c(.5, .8, .9), function(p) interp(fixed, p), 0))
-fwrite(thr, file.path(OUT, "power_thresholds.csv"))
 
 ## per-stratum 80% thresholds: the Methods quotes the range, so print it here too
 s80 <- strat[, .(d80 = interp(.SD, 0.8)), by = .(stratum, level)]

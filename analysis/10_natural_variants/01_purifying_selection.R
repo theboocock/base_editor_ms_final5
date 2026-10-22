@@ -39,7 +39,6 @@ source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({library(data.table); library(ggplot2); library(patchwork)})
 
 OUT  <- ms_results("10_natural_variants", "01_purifying_selection")
-ESS_COL <- c(Essential = "#FC8D62", `Non-essential` = "#66C2A5")
 
 ## variant-level: one representative guide per focal edit (gEdit) via the
 ## effect-independent flag (see R/mark_variant_representative.R).
@@ -94,7 +93,6 @@ d[, focal := bases.edited == 1 & !is.na(bases.edited)]
 STRATA <- c(single_focal_edit = TRUE, all_guides = FALSE)  # TRUE = require focal
 ## editing-nuisance covariate terms for the `_cov` sensitivity refits
 .ec <- attach_editing_covariates(d); d <- .ec$d
-COV     <- .ec$cov
 COV_RHS <- .ec$rhs
 class_label   <- c(stop_gained = "premature stop", nonsynonymous = "missense",
                    synonymous = "synonymous", noncoding = "noncoding")
@@ -202,7 +200,6 @@ pct_pa <- rbindlist(lapply(names(STRATA), function(st) {
         cbind(stratum = st, .cells(dd, c(".cls", ".ess"))),
         use.names = TRUE)
 }))
-fwrite(pct_pa, file.path(OUT, "present_absent_rates.csv"))
 cat("\n== present-vs-absent depletion RATE (%) ==\n"); print(pct_pa)
 
 ## ── 2. MAF does not track screen effect (missense) ─────────────────────────
@@ -230,7 +227,6 @@ maf_tab <- rbind(
                                lm_cov(m[essential == TRUE])),
   cbind(stratum = "non-ess",   sp(m[essential == FALSE]$estimate, m[essential == FALSE]$MAF),
                                lm_cov(m[essential == FALSE])))
-fwrite(maf_tab, file.path(OUT, "maf_vs_effect_missense.csv"))
 
 maf_wilcox <- suppressWarnings(wilcox.test(MAF ~ dep_raw, data = m)$p.value)
 ## SENSITIVITY for the same "does MAF differ between depleted and not" question:
@@ -241,7 +237,6 @@ maf_wald_cov <- summary(glm(as.formula(paste("dep_raw ~ maf_z +", COV_RHS)),
 maf_spectrum <- m[, .(median_MAF = round(median(MAF), 4),
                       pct_singleton = round(100 * mean(AC == 1), 1)),
                   by = .(depleted = dep_raw)]
-fwrite(maf_spectrum, file.path(OUT, "maf_spectrum_missense.csv"))
 
 ## predictor-vs-MAF benchmark: does ANY deleteriousness measure track MAF here?
 ## All on the reported effect; the covariate form of the screen-effect row is the lm
@@ -251,7 +246,6 @@ pv <- data.table(
   col = c("estimate", "esm1b_score_min", "sift_score"))
 pv <- pv[col %in% names(m)]
 pvr <- rbindlist(lapply(seq_len(nrow(pv)), function(i) cbind(pv[i, .(predictor)], sp(m[[pv$col[i]]], m$MAF))))
-fwrite(pvr, file.path(OUT, "predictor_vs_maf.csv"))
 cat("\n== predictor vs MAF (natural missense) ==\n"); print(pvr)
 
 ## ── candidate causal natural-variant set ──────────────────────────────────

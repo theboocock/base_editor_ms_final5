@@ -108,7 +108,6 @@ for (stratum in c("essential", "non-essential", "pooled")) {
 }
 
 res <- rbindlist(rows); setorder(res, stratum, -auc)
-fwrite(rbindlist(curves), file.path(OUT, "roc_curves.csv"))
 ## BH across the predictors compared within a stratum: the claim is "all P <= x" over
 ## that set, so the bound should be on the adjusted scale the noncoding AUROCs use.
 res[, p_mwu_BH := stats::p.adjust(p_mwu, "BH"), by = stratum]
@@ -117,7 +116,6 @@ fwrite(res, file.path(OUT, "auroc.csv"))
 tst <- rbindlist(tests)
 tst[, p_adj_BH := stats::p.adjust(p, "BH")]
 setorder(tst, stratum, -delta_auc)
-fwrite(tst, file.path(OUT, "auroc_vs_esm1b.csv"))
 
 cat("=== AUROC for depletion (FDR < 0.05 & estimate < 0), nonsynonymous ===\n")
 print(res, nrow = Inf)

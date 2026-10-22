@@ -71,7 +71,7 @@ sep[, run := "sep19"]
 
 plate <- rbind(aug, sep[, names(aug), with = FALSE])
 if (anyDuplicated(plate$label))
-  stop("[08] a guide appears in more than one run: ",
+  stop("[05] a guide appears in more than one run: ",
        paste(plate$label[duplicated(plate$label)], collapse = ", "))
 
 ## ---- screen effect, live from the callset, keyed on the panel spacer ----
@@ -94,7 +94,7 @@ sc <- merge(PANEL[, .(label, guide)], sc, by = "guide")[, !"guide"]
 
 m <- merge(plate, sc, by = "label", all.x = TRUE)
 if (m[is.na(screen_pct), .N])
-  stop("[08] no screen estimate for: ", paste(m[is.na(screen_pct), label], collapse = ", "))
+  stop("[05] no screen estimate for: ", paste(m[is.na(screen_pct), label], collapse = ", "))
 m[, agree := sign(rate) == sign(screen_pct)]
 setorder(m, screen_pct)
 
@@ -136,7 +136,7 @@ tab <- rbindlist(list(stat(m[run == "aug24"], "aug24 only"),
 ## rediscover.
 .wells <- function(run, dir, ctrl) {
   wm <- RUN(dir, "well_metrics.csv")
-  if (!file.exists(wm)) { message("[08] no well_metrics.csv for ", run); return(NULL) }
+  if (!file.exists(wm)) { message("[05] no well_metrics.csv for ", run); return(NULL) }
   w <- fread(wm)[excluded == FALSE & !is.na(growth_vs_control_pct)]
   ## the two runs name the display column differently -- aug24 `label`, sep19
   ## `screen_label` -- so the column is resolved rather than assumed. Getting this
@@ -161,7 +161,7 @@ if (nrow(ww)) {
   cat(sprintf("wrote wells.csv: %d wells, %d strains, runs %s\n", nrow(ww),
               uniqueN(ww$label), paste(sort(unique(ww$run)), collapse = "+")))
   print(ww[, .(wells = .N), by = .(run, label)][order(run, -wells)], class = FALSE)
-} else message("[08] no wells written")
+} else message("[05] no wells written")
 
 fwrite(m,   file.path(OUT, "plate_vs_screen_pooled.csv"))
 fwrite(tab, file.path(OUT, "correlations.csv"))

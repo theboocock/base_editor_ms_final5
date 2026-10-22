@@ -85,17 +85,6 @@ or_pp_p   <- or_pp$p.value[2, "fisher.exact"]
 cat(sprintf("Essential PTC vs non-essential PTC — OR = %.2f (95%% CI %.2f-%.2f), Fisher P = %.2g\n",
             or_pp_est, or_pp_lo, or_pp_hi, or_pp_p))
 
-data.table::fwrite(
-  dplyr::bind_rows(s_ess, s_oth, s_ness) |>
-    dplyr::mutate(or_essPTC_vs_other     = c(or_est,    NA, NA),
-                  or_ci_lo                = c(or_lo,    NA, NA),
-                  or_ci_hi                = c(or_hi,    NA, NA),
-                  fisher_p                = c(or_p,     NA, NA),
-                  or_essPTC_vs_nessPTC    = c(or_pp_est, NA, NA),
-                  or_pp_ci_lo             = c(or_pp_lo,  NA, NA),
-                  or_pp_ci_hi             = c(or_pp_hi,  NA, NA),
-                  fisher_pp_p             = c(or_pp_p,   NA, NA)),
-  file.path(OUT, "essential_ptc_counts.csv"))
 
 ## --- 2. Cross-screen correlation with Schubert 2022 (T24h_log2fc) ----------
 ## Load Schubert 2022 supplementary data directly -- there is no live R/
@@ -141,32 +130,7 @@ data.table::fwrite(
 ## Guides targeting the same focal edit (gEdit) are technical replicates; their
 ## agreement on the measured effect measures guide-independence of the screen.
 ## Three nested strata: essential PTCs (strongest signal), all PTC, all variants.
-concord_for <- function(label, sub) {
-  s <- sub[, .(gEdit, guide, estimate)]
-  pairs <- merge(s, s, by = "gEdit", allow.cartesian = TRUE,
-                 suffixes = c(".1", ".2"))[guide.1 < guide.2]
-  if (!nrow(pairs)) return(NULL)
-  ct <- cor.test(pairs$estimate.1, pairs$estimate.2, method = "spearman")
-  cat(sprintf("\n[independent-guide concordance: %s]\n", label))
-  cat(sprintf("  variants with >=2 guides: %d   pairs: %d\n",
-              uniqueN(pairs$gEdit), nrow(pairs)))
-  cat(sprintf("  Spearman rho = %.3f   p = %.2g\n", ct$estimate, ct$p.value))
-  data.table(scope = label, n_variants = uniqueN(pairs$gEdit), n_pairs = nrow(pairs),
-             spearman_rho = unname(ct$estimate), p = ct$p.value)
-}
-ge2 <- function(d) {
-  d <- d[!is.na(gEdit)]
-  d[gEdit %in% d[, .(n = uniqueN(guide)), by = gEdit][n >= 2, gEdit]]
-}
 
-ptc_ess <- ge2(cbe_g[CONSEQUENCE == "stop_gained" & essential %in% TRUE])
-ptc_all <- ge2(cbe_g[CONSEQUENCE == "stop_gained"])
-all_var <- ge2(cbe_g)
 
-concord_tbl <- rbindlist(list(
-  concord_for("essential PTC",   ptc_ess),
-  concord_for("all PTC",         ptc_all),
-  concord_for("all variants",    all_var)))
-data.table::fwrite(concord_tbl, file.path(OUT, "guide_guide_concordance.csv"))
 
 cat(sprintf("\nsaved to %s/\n", OUT))

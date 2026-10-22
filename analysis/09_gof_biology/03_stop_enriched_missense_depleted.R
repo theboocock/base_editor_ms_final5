@@ -94,8 +94,6 @@ up  [, check_agrees := median_stop_pct > 0]
 down[, check_agrees := median_stop_pct < 0]
 setorder(up,   -median_stop_pct)
 setorder(down,  median_stop_pct)
-fwrite(up,   file.path(OUT, "signature_genes_up.csv"))
-fwrite(down, file.path(OUT, "signature_genes_down.csv"))
 
 cand <- function(genes, mis_dir) {
   if (!nrow(genes)) return(data.table())
@@ -114,8 +112,6 @@ cand <- function(genes, mis_dir) {
 }
 cand_up   <- cand(up,   "depleted")
 cand_down <- cand(down, "enriched")
-fwrite(cand_up,   file.path(OUT, "gof_candidates_up.csv"))
-fwrite(cand_down, file.path(OUT, "gof_candidates_down.csv"))
 
 ## ---- two stop-free selections -----------------------------------------------
 ## The two signatures above need STOPS in the gene to establish what loss of function does,

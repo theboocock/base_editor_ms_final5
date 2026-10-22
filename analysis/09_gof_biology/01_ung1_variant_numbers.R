@@ -30,9 +30,6 @@ u[, pct_gen := round(pct_per_gen(estimate), 2)]          # s per generation, as 
 u[, enr     := FDR < 0.05 & estimate > 0]
 
 enr <- u[enr == TRUE][order(-estimate)]
-fwrite(enr[, .(aa, CONSEQUENCE, bases.edited, pct_gen,
-               estimate = signif(estimate, 3), FDR = signif(FDR, 3))],
-       file.path(OUT, "enriched_variants.csv"))
 
 top      <- enr[1]
 top_stop <- enr[CONSEQUENCE == "stop_gained"][1]

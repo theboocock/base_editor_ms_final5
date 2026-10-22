@@ -68,7 +68,7 @@ OUT <- ms_results("12_replication", "06_ung1_editor_cost")
 ## script uses, one colony per row, so the Clopper-Pearson intervals below are still
 ## computed here rather than inherited.
 f <- ms_frozen("ung1_ko_colonies.csv")
-if (!file.exists(f)) stop("[02] missing ", f, "\n  Build it:  Rscript freeze/08_plate_imaging.R")
+if (!file.exists(f)) stop("[06] missing ", f, "\n  Build it:  Rscript freeze/08_plate_imaging.R")
 cls <- fread(f)
 stopifnot(all(c("genotype", "carbon", "is_red") %in% names(cls)))
 rw <- cls[, .(red = sum(is_red %in% c(TRUE, "True")),
@@ -87,7 +87,7 @@ g <- function(gt, cb) rw[genotype == gt & carbon == cb][1]
 wt_gal <- g("WT", "galactose"); ko_gal <- g("ung1d", "galactose")
 wt_glu <- g("WT", "glucose");   ko_glu <- g("ung1d", "glucose")
 for (r in list(wt_gal, ko_gal, wt_glu, ko_glu))
-  if (!nrow(r)) stop("[02] ade2 table is missing a genotype x carbon cell")
+  if (!nrow(r)) stop("[06] ade2 table is missing a genotype x carbon cell")
 
 ft_gal <- fisher.test(matrix(c(wt_gal$red, wt_gal$white, ko_gal$red, ko_gal$white), nrow = 2))
 ft_glu <- fisher.test(matrix(c(wt_glu$red, wt_glu$white, ko_glu$red, ko_glu$white), nrow = 2))
@@ -119,10 +119,10 @@ bea <- if (file.exists(SRC)) {
   ct <- fread(SRC)
   r  <- ct[metric == "growth_vs_control_pct" & contrast == "CBE - Cas"]
   if (nrow(r) != 2L)
-    stop("[02] expected one CBE - Cas growth contrast per carbon source, got ", nrow(r))
+    stop("[06] expected one CBE - Cas growth contrast per carbon source, got ", nrow(r))
   setkey(r, condition); r
 } else {
-  message("[02] plate results not found at ", SRC, " -- editor-cost values omitted")
+  message("[06] plate results not found at ", SRC, " -- editor-cost values omitted")
   NULL
 }
 be <- if (is.null(bea)) NULL else bea["galactose"]

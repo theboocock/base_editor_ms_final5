@@ -171,7 +171,6 @@ count_summary <- data.table(
          (bestz[match(rep_tbl$gEdit, gEdit)]$FDR < 0.05 &
           bestz[match(rep_tbl$gEdit, gEdit)]$estimate < 0))
 )
-fwrite(count_summary, file.path(OUT, "unique_edit_count_summary.csv"))
 
 by_cons_counts <- rep_tbl[, .(
   n_unique_edits           = .N,
@@ -180,10 +179,6 @@ by_cons_counts <- rep_tbl[, .(
 fwrite(by_cons_counts, file.path(OUT, "unique_edit_counts_by_consequence.csv"))
 
 ## the canonical one-row-per-edit reporting table
-fwrite(rep_tbl[, .(gEdit, guide, GENEID, CONSEQUENCE, essential,
-                   bases.edited, forecast_be_score,
-                   estimate, std.error, statistic, FDR)],
-       file.path(OUT, "per_edit_representative.csv"))
 
 cat("Wrote to", OUT, "\n\n")
 cat("Reproducibility (all replicate pairs):\n")

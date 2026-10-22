@@ -19,7 +19,7 @@ analysis/03_yeast_grna_model/03_top_features.R
 analysis/04_fitness_genomewide/01_overall_sig_counts.R
 analysis/04_fitness_genomewide/02_offtarget_confound.R
 analysis/05_variant_classes/01_class_severity_stats.R
-analysis/05_variant_classes/02_shen_mean_effect_test.R
+analysis/05_variant_classes/02_class_effect_distribution.R
 analysis/05_variant_classes/03_shen_median_adjusted.R
 analysis/05_variant_classes/04_count_power_simulation.R
 analysis/05_variant_classes/05_syn_vs_missense_cross_species.R

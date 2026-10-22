@@ -39,7 +39,7 @@ x <- fread(file.path(HERE, "editing_survival_counts.tsv"), sep = "\t", na.string
 ## verbatim and label_as_pasted preserves what was originally written on each row.
 SWAP <- c("4-1", "5-1")
 x[, label_as_pasted := label_as_given]
-if (!all(SWAP %chin% x$culture_id)) stop("[04] cultures to exchange are not both present")
+if (!all(SWAP %chin% x$culture_id)) stop("[03] cultures to exchange are not both present")
 x[culture_id %chin% SWAP, `:=`(label_as_given  = rev(label_as_given),
                                guide_as_given  = rev(guide_as_given))]
 PANEL <- fread(file.path(HERE, "validation_panel.tsv"), sep = "\t", colClasses = "character")
@@ -51,7 +51,7 @@ x[, survival := gal_count / glu_count]
 x[, reported := fifelse(reported_unit == "percent", survival_reported / 100, survival_reported)]
 bad <- x[abs(survival - reported) > 1e-4]
 if (nrow(bad))
-  stop("[04] recomputed survival disagrees with the reported value for: ",
+  stop("[03] recomputed survival disagrees with the reported value for: ",
        paste(bad$label_as_given, collapse = ", "))
 
 ## ---- map each culture onto the panel ----
@@ -66,7 +66,7 @@ x[, label_corrected := label %chin% names(ALIAS)]
 IS_CTRL <- x$label_panel == "Control"
 unmatched <- x[!IS_CTRL & !label_panel %chin% PANEL$label, unique(label_panel)]
 if (length(unmatched))
-  stop("[04] culture label(s) absent from validation_panel.tsv: ",
+  stop("[03] culture label(s) absent from validation_panel.tsv: ",
        paste(unmatched, collapse = ", "))
 
 x <- merge(x, PANEL[, .(label_panel = label, panel_order, JB_DNA, category, panel_guide = guide)],
@@ -76,13 +76,13 @@ x <- merge(x, PANEL[, .(label_panel = label, panel_order, JB_DNA, category, pane
 ## at THS1 in the panel, the TSH1 -> THS1 reading would be wrong
 chk <- x[!is.na(stock)]
 if (nrow(chk[stock != JB_DNA]))
-  stop("[04] stock number does not match the panel's JB_DNA for: ",
+  stop("[03] stock number does not match the panel's JB_DNA for: ",
        paste(chk[stock != JB_DNA, label_as_given], collapse = ", "))
 
 ## batch 3 supplies the spacer, so the label mapping can be checked against sequence too
 seqchk <- x[!is.na(guide_as_given)]
 if (nrow(seqchk[toupper(guide_as_given) != toupper(panel_guide)]))
-  stop("[04] pasted spacer does not match the panel spacer for: ",
+  stop("[03] pasted spacer does not match the panel spacer for: ",
        paste(seqchk[toupper(guide_as_given) != toupper(panel_guide), label_as_given],
              collapse = ", "))
 
@@ -142,7 +142,7 @@ if (x[, any(n_cultures > 1L)]) {
 ## to zero. The binomial-exact interval is kept alongside as ci_*_binom: it still describes
 ## the counting error on one plate, which is a real quantity, just not the one to compare on.
 ctrl <- x[label_panel == "Control"]
-if (nrow(ctrl) != 1L) stop("[04] expected exactly one Control culture, found ", nrow(ctrl))
+if (nrow(ctrl) != 1L) stop("[03] expected exactly one Control culture, found ", nrow(ctrl))
 
 x[, integer_counts := abs(gal_count - round(gal_count)) < 1e-9 &
                       abs(glu_count - round(glu_count)) < 1e-9]
@@ -167,12 +167,12 @@ sc <- cbe[guide %chin% PANEL$guide & !is.na(estimate),
 x <- merge(x, merge(PANEL[, .(label_panel = label, guide)], sc, by = "guide")[, !"guide"],
            by = "label_panel", all.x = TRUE, sort = FALSE)
 if (x[label_panel != "Control" & is.na(screen_depleted), .N])
-  stop("[04] no screen call for: ",
+  stop("[03] no screen call for: ",
        paste(x[label_panel != "Control" & is.na(screen_depleted), label_panel], collapse = ", "))
 
 nullset <- x[label_panel == "Control" | screen_depleted == FALSE]
 if (nrow(nullset) < 6L)
-  stop("[04] only ", nrow(nullset), " null cultures; too few to estimate dispersion")
+  stop("[03] only ", nrow(nullset), " null cultures; too few to estimate dispersion")
 .disp <- function(dt)
   summary(glm(cbind(gal_i, glu_i) ~ 1, family = quasibinomial, data = dt))$dispersion
 PHI <- .disp(nullset)
@@ -211,10 +211,10 @@ x[, c("ci_lo", "ci_hi") := {
 }]
 ## the bars must contain the point they are drawn around
 if (x[survival < ci_lo - 1e-9 | survival > ci_hi + 1e-9, .N])
-  stop("[04] a profile interval does not bracket its own survival estimate")
+  stop("[03] a profile interval does not bracket its own survival estimate")
 ## and must be wider than the binomial ones they replace, since phi > 1
 if (PHI > 1 && x[(ci_hi - ci_lo) < (ci_hi_binom - ci_lo_binom) - 1e-9, .N])
-  stop("[04] a dispersion-corrected interval came out narrower than the binomial one")
+  stop("[03] a dispersion-corrected interval came out narrower than the binomial one")
 
 ## the headline call, and the reason a reader should not use fdr_binom
 x[, call_quasi := fifelse(is.na(fdr_quasi), "control",
@@ -229,7 +229,6 @@ disp <- data.table(
   value = c(nrow(nullset), round(PHI, 3), round(PHI_TRIM, 3), round(sqrt(PHI), 3),
             x[fdr_binom < 0.05, .N], x[fdr_quasi < 0.05, .N],
             paste(x[lost_to_dispersion == TRUE, label_panel], collapse = ", ")))
-fwrite(disp, file.path(OUT, "dispersion.csv"))
 
 ## ---- flags the caller has to resolve before these numbers are used ----
 x[, flag := ""]
@@ -267,7 +266,6 @@ cov <- merge(PANEL[, .(panel_order, label, category)],
              by = "label", all.x = TRUE)
 cov[is.na(n_cultures), n_cultures := 0L]
 setorder(cov, panel_order)
-fwrite(cov, file.path(OUT, "panel_coverage.csv"))
 
 
 cat("\n================ dispersion ================\n"); print(disp, class = FALSE)

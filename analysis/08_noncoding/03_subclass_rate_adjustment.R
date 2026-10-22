@@ -172,7 +172,6 @@ rna <- data.table(n = nrow(rg), n_loci = uniqueN(rg$model_gene_id),
                   pct_regulatory = round(100 * reg_pool$n_dep / reg_pool$n, 2),
                   or_vs_regulatory = round(unname(rg_ft$estimate), 2),
                   fisher_p = rg_ft$p.value)
-fwrite(rna, file.path(OUT_R, "rna_gene_rate.csv"))
 cat("\n=== variants in noncoding RNA genes (essentiality undefined) ===\n"); print(rna)
 
 ## ── within RNA genes: are the depleted variants the conserved ones? ─────────
@@ -227,7 +226,6 @@ rna_cons <- data.table(
   size_r_p            = cons_pe$p.value,
   size_rho            = round(unname(cons_sp$estimate), 3),
   size_p              = cons_sp$p.value)
-fwrite(rna_cons, file.path(OUT_R, "rna_gene_conservation.csv"))
 cat("\n=== within RNA genes: depleted vs conservation ===\n"); print(rna_cons)
 
 ## ── tRNA copy number, VARIANT level ─────────────────────────────────────────
@@ -347,8 +345,6 @@ fwrite(ptc_ref, file.path(OUT_R, "essential_ptc_reference.csv"))
 ## the 2,361 effects themselves, not just their summary. Figure 2C draws this class as a
 ## DISTRIBUTION beside the noncoding one, and a box built from stored quartiles cannot
 ## show the outliers -- which is the half of the comparison that carries the claim.
-fwrite(data.table(pct_gen = round(ptc_pct, 2)),
-       file.path(OUT_R, "essential_ptc_effects.csv"))
 cat("\n=== depleted premature stops in essential genes (reference scale) ===\n")
 print(ptc_ref, class = FALSE)
 
@@ -358,7 +354,6 @@ rg2 <- merge(rg, lut[, .(model_gene_id = mgid, overlaps_cds)],
 rg2[is.na(overlaps_cds), overlaps_cds := FALSE]
 rna_ovl <- rg2[, .(loci = uniqueN(model_gene_id), n = .N, n_dep = sum(depleted_raw),
                    pct = round(100 * mean(depleted_raw), 2)), by = overlaps_cds]
-fwrite(rna_ovl, file.path(OUT_R, "rna_gene_coding_overlap.csv"))
 cat("\n=== RNA-gene variants: loci overlapping a CDS vs not ===\n")
 print(rna_ovl, class = FALSE)
 cat("\n=== strongest single variants in RNA genes ===\n"); print(head(ex, 8))
@@ -397,7 +392,6 @@ ptcb <- data.table(n = nrow(ptc),
                    ## 100 and would read as "nothing exceeds it".
                    top_rna_pct_gen = max(ex$pct_gen),
                    n_ptc_above_top_rna = sum(pv > max(ex$pct_gen)))
-fwrite(ptcb, file.path(OUT_R, "essential_ptc_benchmark.csv"))
 cat("\n=== benchmark: depleted premature stops in essential genes (%/gen) ===\n")
 print(ptcb, class = FALSE)
 
@@ -419,7 +413,6 @@ sm <- data.table(metric = c("subclass_lrt_chisq", "subclass_lrt_df", "subclass_l
                             signif(lrt[["Pr(>Chi)"]][2], 3), nrow(d),
                             round(lrta[["Deviance"]][2], 1), lrta[["Df"]][2],
                             signif(lrta[["Pr(>Chi)"]][2], 3)))
-fwrite(sm, file.path(OUT_R, "subclass_adjustment_test.csv"))
 cat("\n=== subclass effect (drop-one LRT, measured callset; *_cov = editing covariates) ===\n"); print(sm)
 ## The subclass figure that stood here is gone. analysis/ computes and figures/ draws,
 ## and it wrote figS_noncoding_subclass.png -- a key absent from supp_figs in

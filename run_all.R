@@ -173,7 +173,7 @@ ANALYSIS <- c(
   ## 05_variant_classes/01_class_severity_stats. It is not a leaf, and placing it at
   ## the top of the list would have recreated the same bug one script earlier.
   "abstract_numbers.R",
-  "analysis/05_variant_classes/02_shen_mean_effect_test.R",
+  "analysis/05_variant_classes/02_class_effect_distribution.R",
   "analysis/05_variant_classes/03_shen_median_adjusted.R",
   "analysis/05_variant_classes/04_count_power_simulation.R",
   "analysis/05_variant_classes/05_syn_vs_missense_cross_species.R",

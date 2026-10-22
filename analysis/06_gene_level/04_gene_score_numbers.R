@@ -120,7 +120,7 @@ out <- rbindlist(N)
 ## (It did: costanzo "n" was overwritten by enriched "n", rendering n = 12 for a
 ## correlation on 3,448 genes.) Fail here instead.
 if (anyDuplicated(out$metric))
-  stop("[15] duplicated metric name(s): ",
+  stop("[04] duplicated metric name(s): ",
        paste(unique(out$metric[duplicated(out$metric)]), collapse = ", "))
 fwrite(out, file.path(OUT, "numbers.csv"))
 print(out, class = FALSE, nrows = 100)

@@ -153,7 +153,6 @@ rates <- ptc[, .(
 cat("=== PTC depletion rate by codon-position decile (raw) ===\n")
 print(rates[, .(essential_lab, decile, n,
                 pct_dep_raw, median_est_raw)])
-fwrite(rates, file.path(OUT, "ptc_depletion_by_codon_decile.csv"))
 
 dbins <- .dist_bins(ptc)
 cat("\n=== PTC depletion by absolute distance from the C-terminus ===\n")
@@ -287,10 +286,6 @@ ness[, third := cut(codon_position_rel,
                     labels = c("N-term", "middle", "C-term"),
                     include.lowest = TRUE)]
 nterm_n <- ness[third == "N-term"]; cterm_n <- ness[third == "C-term"]
-ft_n <- fisher.test(matrix(c(sum(raw_call(nterm_n)), sum(!raw_call(nterm_n)),
-                              sum(raw_call(cterm_n)), sum(!raw_call(cterm_n))),
-                           nrow = 2, byrow = TRUE),
-                    alternative = "greater")
 
 nc_n <- rbind(nterm_n, cterm_n)
 nc_n[, depleted := raw_call(nc_n)]
@@ -314,40 +309,6 @@ cat(sprintf("=== Non-essential first-90%% vs terminal-10%%: %.2f%% vs %.2f%%  OR
 wen <- cterminal_escape(ness)
 cat(sprintf("=== Non-essential WITHIN-GENE (last %d aa, gene-stratified): OR=%.2f  P=%.2e  (%d genes) ===\n",
             wen$wg_aa, wen$wg_or, wen$wg_p, wen$wg_n_genes))
-fwrite(
-  tibble::tibble(
-    call_set       = "raw",
-    n_nterm        = nrow(nterm_n),
-    n_cterm        = nrow(cterm_n),
-    pct_dep_nterm  = round(100 * mean(raw_call(nterm_n)), 2),
-    pct_dep_cterm  = round(100 * mean(raw_call(cterm_n)), 2),
-    or             = unname(ft_n$estimate),
-    fisher_p       = ft_n$p.value,
-    jl_beta        = jl_beta_n,
-    jl_se          = jl_se_n,
-    jl_or          = exp(jl_beta_n),
-    jl_p           = jl_p_n,
-    jl_beta_cov    = jlc_n$beta,
-    jl_se_cov      = jlc_n$se,
-    jl_or_cov      = exp(jlc_n$beta),
-    jl_p_cov       = jlc_n$p,
-    n_editing_cov  = jlc_n$n_cov,
-    n_first90      = n9$n_bulk,
-    n_last10       = n9$n_term,
-    pct_dep_first90 = n9$pct_dep_first90,
-    pct_dep_last10  = n9$pct_dep_last10,
-    or_9010        = n9$or,
-    or_9010_ci_lo  = n9$or_ci_lo,
-    or_9010_ci_hi  = n9$or_ci_hi,
-    fisher_p_9010  = n9$fisher_p,
-    wg_aa          = wen$wg_aa,
-    wg_or          = wen$wg_or,
-    wg_p           = wen$wg_p,
-    wg_n_genes     = wen$wg_n_genes,
-    wg_n_terminal  = wen$wg_n_terminal,
-    wg_term_pct    = wen$wg_term_pct,
-    wg_rest_pct    = wen$wg_rest_pct),
-  file.path(OUT, "ptc_cterminal_escape_nonessential.csv"))
 
 ## Fine-grained C-terminal binning.
 ess[, fine_bin := cut(codon_position_rel,
@@ -362,7 +323,6 @@ fine_rates <- ess[, .(
 ), by = fine_bin][order(fine_bin)]
 cat("\n=== Essential-PTC depletion, fine bins on the C-terminal tail (raw) ===\n")
 print(fine_rates)
-fwrite(fine_rates, file.path(OUT, "ptc_cterminal_finebins.csv"))
 
 ## ── Is the C-terminal escape specific to truncation? ────────────────────────
 ## The same within-gene terminal contrast run on nonsynonymous and synonymous
@@ -388,7 +348,6 @@ class_escape <- rbindlist(lapply(
                  or_logit = round(r$wg_or_logit, 2), p_logit = r$wg_p_logit)
     }))
   }))
-fwrite(class_escape, file.path(OUT, "terminal_escape_by_class.csv"))
 cat(sprintf("\n=== C-terminal escape by class (last %d aa) ===\n",
             WG_TERMINAL_AA))
 print(class_escape[, .(class, essential_lab, term_pct, rest_pct, or,

@@ -341,7 +341,6 @@ joint_auc <- rbindlist(lapply(c("essential", "non-essential"), function(st) {
              auc_joint_cv = round(as.numeric(pROC::roc(y[ok], c9[ok], quiet = TRUE,
                                                        direction = "<")$auc), 3))
 }))
-fwrite(joint_auc, file.path(OUT, "joint_auroc.csv"))
 cat("\n=== Joint model discrimination (nine predictors vs ESM1b alone) ===\n")
 print(joint_auc, class = FALSE)
 

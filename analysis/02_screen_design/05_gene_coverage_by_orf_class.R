@@ -64,7 +64,6 @@ tab <- rbindlist(list(classify(genes_in,   "in-feature"),
 tab <- dcast(tab, cls ~ assignment, value.var = "n", fill = 0L)
 tab[, total := rowSums(.SD), .SDcols = setdiff(names(tab), "cls")]
 setorder(tab, -total)
-fwrite(tab, file.path(OUT, "gene_coverage_by_orf_class.csv"))
 
 cat("=== genes covered, by assignment route x SGD ORF classification ===\n")
 print(tab)

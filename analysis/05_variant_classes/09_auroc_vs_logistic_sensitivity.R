@@ -94,7 +94,6 @@ setcolorder(tab, c("domain", "stratum", "predictor", "n", "n_dep",
                    "or_raw", "p_log_raw", "or_cov", "p_log_cov",
                    "p_scale", "verdict"))
 setorder(tab, domain, stratum, -auc)
-fwrite(tab, file.path(OUT, "auroc_vs_logistic.csv"))
 
 ## ── summary for prose ────────────────────────────────────────────────────────
 ## `n_auroc_claims` counts AUROCs whose CI clears the 0.5 baseline: the claims the text

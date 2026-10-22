@@ -40,9 +40,8 @@ PANEL[, panel_order := as.integer(panel_order)]
 ## ---- per-guide screen summary ----
 d <- data.table::copy(cbe_df)
 absent <- PANEL[!guide %chin% d$guide]
-if (nrow(absent)) stop("[05] spacer(s) absent from cbe_df: ", paste(absent$label, collapse = ", "))
+if (nrow(absent)) stop("[04] spacer(s) absent from cbe_df: ", paste(absent$label, collapse = ", "))
 
-g1 <- function(x) { x <- unlist(x); if (!length(x)) NA_character_ else as.character(x[1]) }
 sc <- d[guide %chin% PANEL$guide & !is.na(estimate),
         .(n_variants   = .N,
           worst_est    = min(estimate),
@@ -60,7 +59,7 @@ sc[, rep_pct   := pct_per_gen(rep_est)]
 m <- merge(surv, PANEL[, .(label, guide, panel_order)], by = c("label", "panel_order"))
 m <- merge(m, sc, by = "guide")
 if (nrow(m) != nrow(surv))
-  stop("[05] lost rows joining survival to the screen: ", nrow(surv), " -> ", nrow(m))
+  stop("[04] lost rows joining survival to the screen: ", nrow(surv), " -> ", nrow(m))
 
 ## ---- correlations ----
 cors <- function(dt, tag, xcol = "worst_pct") {
@@ -82,7 +81,7 @@ sw <- m_swap$label %chin% c("SCR_1", "SCR_2")
 m_swap[sw, survival := rev(survival)]
 
 if (anyDuplicated(m$label))
-  stop("[05] a guide arrives more than once; 04 should have pooled its plates")
+  stop("[04] a guide arrives more than once; 04 should have pooled its plates")
 
 tab <- rbindlist(list(
   cors(m,      "SCR identity corrected (headline)"),
@@ -108,7 +107,6 @@ out <- m[order(worst_pct), .(panel_order, label, category, n_variants,
                              survival, ci_lo, ci_hi, fdr_binom, fdr_quasi, call_quasi, flag)]
 fwrite(out, file.path(OUT, "survival_vs_screen.csv"))
 fwrite(tab, file.path(OUT, "correlations.csv"))
-fwrite(sep, file.path(OUT, "separation_test.csv"))
 cat("\n================ per guide ================\n"); print(out, class = FALSE)
 cat("\n================ correlations ================\n"); print(tab, class = FALSE)
 cat("\n================ separation ================\n"); print(sep, class = FALSE)

@@ -71,7 +71,7 @@ source(file.path(.MS5_ROOT, "figures", "_setup.R"))
 .key <- name_scr1(unique(.key, by = "label"))
 VNAME <- stats::setNames(.key$aa, .key$label)
 .miss <- setdiff(unique(col$label), names(VNAME))
-if (length(.miss)) stop("[11] no Figure 2 label for: ", paste(.miss, collapse = ", "))
+if (length(.miss)) stop("[09] no Figure 2 label for: ", paste(.miss, collapse = ", "))
 
 geom <- function(lab) {
   p <- pnl[pnl$label == lab, ][1, ]; a <- amp_of[amp_of$label == lab, ][1, ]
@@ -161,7 +161,7 @@ trace_for <- function(path, tg) {
 
 targets <- sort(unique(sheet$label))
 if (!setequal(targets, unique(col$label)))
-  stop("[11] the sample sheet and per_colony_calls.csv disagree on which targets exist: ",
+  stop("[09] the sample sheet and per_colony_calls.csv disagree on which targets exist: ",
        paste(symdiff <- setdiff(union(targets, col$label),
                                 intersect(targets, col$label)), collapse = ", "))
 PAGES <- list()   # collected for the combined supplementary PDF
@@ -182,14 +182,29 @@ for (lab in targets) {
   A$y_ref <- -0.12 * A$ymax
   A$y_obs <- -0.30 * A$ymax
 
-  ## CACHE THE ASSEMBLED TABLES. Reading and aligning .ab1 traces is the expensive part
-  ## of this script and needs sangerseqR, Biostrings, pwalign and a BSgenome; a figure
-  ## that wants two of these colonies should not pay that or re-implement it. The tables
-  ## are small and already carry everything a panel needs: the trace, the reference and
-  ## basecall rows, the mismatch and mixed-peak flags, and the per-colony signal height.
-  ## analysis/11_supplementary_figures/18_ipl1_traces.R reads IPL1's.
-  saveRDS(list(D = D, A = A, tg = tg, label = lab, vname = VNAME[[lab]]),
-          file.path(TRACE_CACHE, paste0("traces_", lab, ".rds")))
+  ## CACHE THE ASSEMBLED TABLES -- FOR THE TARGETS A FIGURE ACTUALLY REDRAWS.
+  ## Reading and aligning .ab1 traces is the expensive part of this script and needs
+  ## sangerseqR, Biostrings, pwalign and a BSgenome; a figure that wants one of these
+  ## colonies should not pay that or re-implement it. The tables carry everything a
+  ## panel needs: the trace, the reference and basecall rows, the mismatch and
+  ## mixed-peak flags, and the per-colony signal height.
+  ##
+  ## IT USED TO CACHE ALL SIXTEEN, 2026-10-21. Only IPL1 is ever read -- by
+  ## figures/supp/panels/figS_ipl1_traces.R -- and the other fifteen were 1 MB of
+  ## results/ that nothing opened. Nothing is lost by not writing them: the 152 .ab1
+  ## files are vendored under data/external/sanger/ab1, so a panel for another target
+  ## is this one line plus a re-run.
+  ##
+  ## THIS IS NOT THE SUPPLEMENT'S sanger_traces.zip. That is the per-target PNGs and
+  ## the multi-page PDF written below, which are still produced for EVERY target --
+  ## manuscript.Rmd promises the raw traces for all colonies, and this loop keeps
+  ## delivering them.
+  ## qs2, not saveRDS: it is what data/frozen and every other cache in the tree use,
+  ## it round-trips this object identically, and it is 58% of the size.
+  TRACE_CACHE_LABELS <- "IPL1"
+  if (lab %in% TRACE_CACHE_LABELS)
+    qs2::qs_save(list(D = D, A = A, tg = tg, label = lab, vname = VNAME[[lab]]),
+                 file.path(TRACE_CACHE, paste0("traces_", lab, ".qs")))
 
 
   p <- ggplot() +
@@ -234,7 +249,7 @@ for (lab in targets) {
 
 missing <- setdiff(targets, names(PAGES))
 if (length(missing))
-  stop("[11] no trace page produced for: ", paste(missing, collapse = ", "))
+  stop("[09] no trace page produced for: ", paste(missing, collapse = ", "))
 
 ## ---- combined supplementary PDF -----------------------------------------------
 ## One page per target, in panel order rather than alphabetical, so the traces run in

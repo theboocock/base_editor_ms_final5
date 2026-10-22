@@ -112,16 +112,6 @@ if (nrow(.moved)) print(.moved[, .(gene, aa, pct_gen = round(100 * be_per_gen, 2
 fwrite(pv, file.path(OUT, "cch_vs_be_per_variant.csv"))
 
 .f <- function(x) factor(x, levels = TR_LV)
-fwrite(pv[, .(n = .N,
-              BE_mean_per_gen = round(mean(be_per_gen), 3),
-              BE_mean_est     = round(mean(be_est), 5),
-              CCH_mean_delta  = round(mean(delta), 4),
-              CCH_replicated  = sum(cch_rep),
-              pct             = round(100 * mean(cch_rep), 1),
-              same_sign       = sum(sign(delta) == sign(be_est)),
-              median_k_ref    = as.numeric(median(k.ref))),
-           by = .(be_tranche = .f(be_tranche))][order(be_tranche)],
-       file.path(OUT, "replication_by_tranche.csv"))
 ## EACH TRANCHE'S EFFECT RANGE IS EMITTED, because the prose names the bins ("the
 ## marginal-effect bin", "the three strongest-effect bins") and a reader cannot tell
 ## what those are from a bin's name. The cut is on the screen's own effect, so the

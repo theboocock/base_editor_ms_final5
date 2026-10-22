@@ -62,7 +62,7 @@ source("_scaffolds/units.R")
 # The claim Shen actually make is about AVERAGE effect, so this is the contradiction;
 # the KS shape result REPLICATES them. Main text quotes the unfiltered raw contrast
 # only — the nested-adjustment dissection lives in the supplementary note (see
-# feedback: raw in text, robustness in supplement). 02_shen_mean_effect_test.R was the
+# feedback: raw in text, robustness in supplement). 02_class_effect_distribution.R was the
 # other source named here and is no longer read: it now emits only the ECDF grid that
 # figS_effect_distribution draws. "02d_shen_mean_effect_adjusted.R" was an ms_final4
 # filename that never existed in this tree.
@@ -78,7 +78,7 @@ source("_scaffolds/units.R")
 ## name defined here and used only there is in scope and is NOT dead. The scan that
 ## removed them read this file alone. 03's interval is on the difference in %/gen,
 ## not on the ratio, so it cannot supply a fold CI.
-shen_medc  <- read_csv("results/05_variant_classes/02_shen_mean_effect_test/median_contrast.csv",
+shen_medc  <- read_csv("results/05_variant_classes/02_class_effect_distribution/median_contrast.csv",
                        show_col_types = FALSE)
 shen_med    <- shen_medc[shen_medc$set == "all guides", ][1, ]
 shen_medadj <- read_csv("results/05_variant_classes/03_shen_median_adjusted/median_contrast_by_model.csv",
@@ -1954,8 +1954,8 @@ frequently depleted
 (odds ratios ≥ `r cp(sprintf("%.1f", min(vapply(c("PTC","nonsynonymous","noncoding"), function(x) .vs_rguide(x)$or, numeric(1)))))`, Fisher's exact test, all *P*~adj~ ≤ `r cp(sprintf("%.3f", max(vsrg_q[c("PTC", "nonsynonymous", "noncoding")])))`).
 
 Gene essentiality amplified this relationship. The same order was preserved for both
-essential and non-essential genes, but depletion was more frequent for every variant
-type in essential genes. In essential genes, `r ess_ptc$rate` of premature stop codons
+essential and non-essential genes, but depletion was more frequent in essential genes
+for every variant type. In essential genes, `r ess_ptc$rate` of premature stop codons
 were depleted compared with `r ne_ptc$rate` in non-essential genes. The depletion
 percentages were `r ess_nonsy$rate` and `r ne_nonsy$rate` for nonsynonymous variants,
 `r ess_nonco$rate` and `r ne_nonco$rate` for noncoding variants, and
@@ -2374,6 +2374,51 @@ the effects of individual nucleotide changes at genome-scale, opening a path tow
 increasingly comprehensive maps of variant function.
 
 
+# Author Contributions
+
+James Boocock: Conceptualization; Methodology; Software; Validation; Formal analysis;
+Investigation; Data curation; Writing – original draft; Writing – review & editing;
+Visualization; Supervision; Project administration.
+
+Lauren Crisman: Methodology; Validation; Investigation; Writing – original draft;
+Writing – review & editing; Project administration.
+
+Leslie A. Alamo Tapia: Methodology; Investigation.
+
+Shivani Patel: Methodology; Investigation; Validation.
+
+Cindy Vo: Investigation; Validation.
+
+Curtis Lui: Investigation.
+
+Heriberto Marquez: Data curation; Project administration; Resources.
+
+Joshua S. Bloom: Conceptualization; Data curation; Formal analysis; Investigation;
+Methodology; Project administration; Resources; Software; Supervision; Validation;
+Visualization; Writing – original draft; Writing – review & editing.
+
+Leonid Kruglyak: Conceptualization; Funding acquisition; Project administration;
+Resources; Supervision; Writing – review & editing.
+
+James Boocock and Lauren Crisman contributed equally to this work. Joshua S. Bloom and
+Leonid Kruglyak jointly supervised this work.
+
+# Funding
+
+This work was supported by the Howard Hughes Medical Institute and NIH grant
+R01GM102308 (both to L.K.). J.B. was supported as a postdoctoral fellow by the UCLA
+Intercampus Medical Genetics Research Training Program (USHHS Ruth L. Kirschstein
+Institutional National Research Service Award T32GM008243).
+
+# Competing interests
+
+The authors have no competing interests.
+
+# Data and materials availability
+
+All data are available in the manuscript or the supplementary materials.
+
+
 # Supplementary analyses
 
 ## `r snote_hdr("platform")`: base-editor platform optimization {#note-platform}
@@ -2709,108 +2754,85 @@ main_captions <- list(
 knitr::include_graphics(mfile("screen"))
 @@FENCE@@
 
-**`r mfig_hdr("screen")`. Genome-scale cytosine base-editor screen in yeast.**
+**`r mfig_hdr("screen")`. Genome-scale base editor screen in yeast.**
 (**A**) Library design and screening platform. A pooled library of
-`r nf(abs_nums["n_library_total"])` gRNA oligos
-(`r nf(abs_nums["n_targeting_guides"])` targeting guides tiling coding and regulatory
-regions, `r nf(as.numeric(abs_nums["n_library_total"]) - as.numeric(abs_nums["n_targeting_guides"]))`
-non-targeting controls) was cloned into a barcoded plasmid and transformed once into
-haploid yeast expressing BE3. Induced BE3 deaminates cytosines within protospacer
-positions 4&ndash;8 to uracil; replication of the intermediate installs the
-C&middot;G &rarr; T&middot;A substitution. Cultures were induced in galactose and sampled
-before induction and every 24 h for four days (**`r snote("platform")`**).
-(**B**) Cross-screen replication: the same guide measured in the two independently
-executed screens, holding guide identity and programmed variant fixed so that only
-experimental noise separates the two values
-(*n* = `r nf(xs("all_guides", "n_guides"))` guides; dashed line, *y* = *x*).
-(**C**) Percentage of variants called depleted (FDR < 0.05) by variant class, in
-essential (left) and non-essential (right) genes, each facet on its own scale.
-Non-targeting control guides are the bottom row of each panel and define the screen's
-false-positive floor. Error bars are exact binomial 95% confidence intervals; fractions
-beside bars are depleted/scored.
-Throughout, *r* is Pearson's correlation and effects are percent per generation.)---",
+`r nf(abs_nums["n_library_total"])` oligonucleotides encoding gRNA
+(`r nf(abs_nums["n_targeting_guides"])` targeting the yeast genome and
+`r nf(as.numeric(abs_nums["n_library_total"]) - as.numeric(abs_nums["n_targeting_guides"]))`
+non-targeting controls) was cloned and transformed into haploid yeast expressing
+galactose inducible BE3. Following induction, BE3 deaminates cytosines within the
+editing window (protospacer positions 4&ndash;8) to uracil, which are converted to
+thymine substitutions during DNA replication.
+(**B**) Reproducibility of growth effect estimates (%/gen) between two replicate
+experiments (*n* = `r nf(xs("all_guides", "n_guides"))` guides present in both).
+Hexagonal bins are shaded by how many guides fall into each region of the plot.
+Pearson's correlation (*r* = `r cp(sprintf("%.2f", xs("all_guides", "pearson")))`) is
+shown at the top left of the panel.
+(**C**) The percentage of significantly depleted variants (*P*~adj~ &lt; 0.05), grouped
+by functional consequence and essentiality of the targeted gene. As a reference,
+non-targeting control guides are shown in both the essential and non-essential
+sub-panels. Error bars indicate exact binomial 95% confidence intervals. Percentages and
+counts within bars indicate the number depleted relative to the total number scored.)---",
   scr1 = r"---(@@FENCE@@{r figure_scr1, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics(mfile("scr1"))
 @@FENCE@@
 
-**`r mfig_hdr("scr1")`. Noncoding variants carry interpretable fitness effects.**
-(**A**) Percentage of variants depleted, that is significantly reduced in abundance at
-*P*~adj~ &lt; 0.05, by noncoding class and by the essentiality of the associated gene,
-with non-targeting controls as the screen's false-positive floor. Noncoding RNA genes
-and non-targeting guides have no host gene from which to inherit essentiality, so each
-has a single rate, drawn in both panels and coloured apart from the regulatory classes.
-Bars carry exact binomial 95% confidence intervals, and the two panels share one axis.
-(**B**) Effect sizes within the same subclasses.
-(**C**) The two reconstructed *SCR1* variants measured individually during galactose
-induction. Each well is a growth rate expressed against the plate control, which is the
-left-hand column and is nine wells; the two strains are ten wells each. The screen's own
-estimates for both variants are the labelled points in (**D**).
-(**D**) Scored variants in *SCR1* placed on the domain model of the RNA, with domain IV,
-the Srp54p-binding element in helix 8, marked. Both reconstructed variants are named.)---",
+**`r mfig_hdr("scr1")`. Variants in noncoding RNAs cause some of the largest growth defects in the screen.**
+(**A**) Percentage of noncoding variants significantly depleted, grouped by annotated
+genomic region and the essentiality of the associated protein-coding gene (blue). As a
+reference, non-targeting control guides are shown in both the essential and
+non-essential sub-panels (grey).
+(**B**) Individual estimates and boxplots of growth effects for premature stop variants
+in essential genes (green), variants in noncoding RNA genes (tan), and variants across
+all the noncoding regions shown in (**A**). Four variants are highlighted: two
+large-effect variants in *SNR128* and *CDC65* and both individually validated variants
+in *SCR1* (G341A/G342A, red; C324T/C326T/C327T, purple). These colors are used to
+identify the validated variants throughout the figure.
+(**C**) Growth effects of the two *SCR1* variants measured by individual base editing
+experiments.
+(**D**) Growth effects of variants in *SCR1* (%/gen), mapped to the RNA's domain
+structure. Domain IV, the Srp54p-binding element in helix 8, is shaded light red.)---",
   ung1 = r"---(@@FENCE@@{r figure_ung1, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics(mfile("ung1"))
 @@FENCE@@
 
-**`r mfig_hdr("ung1")`. The cellular cost of base editing.**
-(**A**) Growth of *ung1*&Delta; against *UNG1*, both carrying BE3 and no gRNA, with the
-editor induced (galactose) and repressed (glucose). Points are wells, five per strain per
-medium, and boxes are the median and interquartile range. Each medium is expressed against
-its own *UNG1* control, so that control sits at zero in both facets. The glucose facet is
-the control that makes the galactose difference attributable to editing rather than to the
-deletion: if *ung1*&Delta; simply grew faster it would do so with the editor off as well.
-The rows beneath give each strain's genotype; BE3 is present and the gRNA absent in all
-four columns, so what differs within a facet is *UNG1* alone and what differs between them
-is whether the deaminase is acting, with no target. Both contrasts are tested in the text.
-
-(**B**) *ADE1* reporter editing in *ung1*&Delta; against *UNG1*, with the uninduced pair
-showing that the difference is editing rather than genotype. Bars are the percentage of
-red colonies with exact binomial intervals, and the rows beneath give each strain's
-genotype. The induced pair scored `r uci("ade2_wt_gal_total")` and
-`r uci("ade2_ko_gal_total")` colonies and the editor-off pair
-`r uci("ade2_wt_glu_total")` and `r uci("ade2_ko_glu_total")`. Here the guide is
-present throughout and programs a stop in *ADE1*, which is the contrast with (**A**).)---",
+**`r mfig_hdr("ung1")`. *UNG1* loss improves growth and reduces on-target editing.**
+(**A**) Normalized liquid growth of *UNG1* and *ung1*&Delta; strains carrying BE3 without
+a gRNA in galactose (editor on) and glucose (editor off). Points represent growth
+estimates from individual wells.
+(**B**) Percentage of red colonies on glucose and galactose agar plates in *UNG1* and
+*ung1*&Delta; strains carrying BE3 and a gRNA predicted to introduce a premature stop
+codon in *ADE1*. Loss of *ADE1* function causes red pigment accumulation, providing a
+visual readout of on-target editing. Labels below the x-axis indicate the experimental
+conditions: *UNG1* + denotes the wild-type strain, and *UNG1* &minus; denotes the
+*ung1*&Delta; deletion strain. For BE3 and the gRNA, + and &minus; indicate presence and
+absence, respectively.)---",
   condition = r"---(@@FENCE@@{r figure4, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics(mfile("condition"))
 @@FENCE@@
 
-**`r mfig_hdr("condition")`. The growth environment shapes variant effects allele by allele.**
-Effects are percent per generation; galactose values are the two-screen discovery
-estimate and glucose values the post-switch time course (see materials and methods).
-(**A**) Every scored variant, measured in galactose against glucose
-(*n* = `r cni("n_common_support")`; dashed line, *y* = *x*). Colour marks the
-`r cni("n_delta_sig")` variants that differ between conditions (*P*~adj~ < 0.05):
-purple, the `r cni("n_gal_specific")` with an effect in galactose and not in glucose,
-which lie above the diagonal; ochre, the `r cni("n_glu_specific")` with the reverse,
-below it. Dark grey marks the remainder, which differ between conditions while being
-significant in both arms or in neither alone. Light grey is every other scored variant.
-(**B**) The three negative regulators of Ras signalling carrying glucose-specific
-variants, one facet each, showing every scored variant in the gene. Ochre points are
-glucose-specific, as in (**A**), and the three largest in each gene are named, with 95%
-confidence intervals on both axes; grey points are every other variant in that gene,
-drawn to show that the movers sit among alleles that do not move.)---",
+**`r mfig_hdr("condition")`. Variant effects depend on the environment.**
+(**A**) Comparison of variant effects in galactose and glucose. Variants with
+significantly different effects between conditions (adjusted *P* &lt; 0.05) are
+highlighted: yellow indicates effects detected only in glucose, purple indicates effects
+detected only in galactose, and dark gray indicates effects detected in both conditions.
+The dashed line indicates equal effects between conditions. Pearson's correlation
+coefficient is shown.
+(**B**) Comparison of variant effects in galactose and glucose for the Ras/cAMP pathway
+regulators *IRA1*, *IRA2*, and *GPB2*. Glucose-specific variants are highlighted in
+yellow and labeled with their predicted amino acid changes. Error bars indicate nominal
+95% confidence intervals.)---",
   mating = r"---(@@FENCE@@{r figure_mating, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics(mfile("mating"))
 @@FENCE@@
 
-**`r mfig_hdr("mating")`. Variant effects beyond loss of function.**
-(**A**) The pheromone-response MAP kinase cascade. The screen was run in a partnerless
-haploid, so the receptor has no ligand and the only flux through the cascade is basal;
-the dashed outline where pheromone would enter marks its absence. *Ste5*, *Ste11* and
-*Ste7* are drawn split blue and red, with the number of significant variants in each
-direction beside them, growth-increasing then growth-decreasing. The other components
-are drawn as context and carry no measurement.
-(**B**) Effects of every scored premature stop and nonsynonymous variant in *STE5*,
-*STE7* and *STE11*, significant or not, so the comparison does not condition on the
-callset. Boxes are over all variants of the class; points are coloured by what the screen
-called them. Pooling the three genes,
-`r svm("MAPK module", "pct_pos_stop")`% of stops have a positive point
-estimate against `r svm("MAPK module", "pct_pos_nonsyn")`% of
-nonsynonymous variants (Fisher's exact test, *P*
-`r pfmtc(svm("MAPK module", "p_sign"))`). Across non-essential genes
-genome-wide the sign runs the other way
-(`r svm("genome-wide non-essential", "pct_pos_stop")`% against
-`r svm("genome-wide non-essential", "pct_pos_nonsyn")`%), so the
-pattern is not a property of how the screen scores premature stops.)---"
+**`r mfig_hdr("mating")`. Variants within the same gene can have opposing effects on growth.**
+(**A**) Schematic of basal pheromone-response signaling in the absence of pheromone.
+Numbers beside Ste5, Ste7, and Ste11 indicate enriched (blue) and depleted (red)
+variants. Arrows indicate activation and blunt-ended lines indicate inhibition.
+(**B**) Growth effects of premature stops (triangles) and nonsynonymous variants
+(circles) in *STE5*, *STE7*, and *STE11*. Blue and red points are as in (**A**), gray
+points indicate variants without significant effects.)---"
 )
 ```
 

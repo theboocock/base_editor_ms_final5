@@ -161,7 +161,6 @@ syn_nsy <- rbindlist(lapply(c(TRUE, FALSE, NA), function(e) {
              or_nsy_vs_syn     = round(exp(co[1]),  2), p_raw = signif(co[4],  3),
              or_nsy_vs_syn_cov = round(exp(coa[1]), 2), p_cov = signif(coa[4], 3))
 }))
-fwrite(syn_nsy, file.path(OUT, "syn_vs_nonsyn_adjusted.csv"))
 cat("\n=== synonymous vs nonsynonymous (reported = p_raw; p_cov = sensitivity) ===\n"); print(syn_nsy)
 cat("\n=== class × essentiality depletion rates (Fig 1C) ===\n"); print(rate_rows)
 

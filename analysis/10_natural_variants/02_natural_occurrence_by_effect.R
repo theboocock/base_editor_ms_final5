@@ -113,7 +113,6 @@ rates <- rbindlist(lapply(names(STRATA), function(st)
         stratum(st)[, .(n_accessible = .N, n_present = sum(present),
                     pct_present = round(100 * mean(present), 2)),
                 by = .(cls, essential)][order(essential, cls)])))
-fwrite(rates, file.path(OUT, "presence_by_class.csv"))
 cat("\n=== fraction of ACCESSIBLE variants observed in the panel ===\n"); print(rates)
 
 ## ── test 1: each class vs synonymous, within essentiality stratum ───────────
@@ -138,7 +137,6 @@ t1 <- rbindlist(lapply(names(STRATA), function(st) rbindlist(lapply(c(TRUE, FALS
                or = f$or, ci_lo = f$lo, ci_hi = f$hi, p = f$p,
                or_cov = cv$or, p_cov = cv$p)
   }))))))
-fwrite(t1, file.path(OUT, "class_vs_synonymous.csv"))
 cat("\n=== test 1: class vs synonymous reference ===\n")
 print(t1[stratum == "single_focal_edit"])
 
@@ -159,7 +157,6 @@ t2 <- rbindlist(lapply(names(STRATA), function(st) rbindlist(lapply(CLS, functio
              or = f$or, ci_lo = f$lo, ci_hi = f$hi, p = f$p,
              or_cov = cv$or, p_cov = cv$p)
 }))))
-fwrite(t2, file.path(OUT, "essentiality_within_class.csv"))
 cat("\n=== test 2: essential vs non-essential within class ===\n")
 print(t2[stratum == "single_focal_edit"])
 
@@ -203,7 +200,6 @@ gl <- rbindlist(lapply(list(NA, TRUE, FALSE), function(e) {
 ## pooled bin table, for the two ends the prose quotes
 grad_all <- p[, .(n = .N, n_present = sum(present),
                   pct_present = round(100 * mean(present), 2)), by = eff_bin][order(eff_bin)]
-fwrite(grad_all, file.path(OUT, "ptc_effect_gradient_pooled.csv"))
 cat("\n=== test 3a: pooled gradient across all accessible stops ===\n"); print(grad_all)
 
 ## ── the same gradient for EVERY class ───────────────────────────────────────
@@ -239,8 +235,6 @@ gl_cls <- rbindlist(lapply(CLS, function(cl) {
              or_per_pct_gen = exp(-coef(m)[[2]]), p = summary(m)$coef[2, 4],
              or_per_pct_gen_cov = cc[1], p_cov = cc[2])
 }))
-fwrite(grad_cls, file.path(OUT, "effect_gradient_by_class.csv"))
-fwrite(gl_cls,   file.path(OUT, "effect_gradient_by_class_fit.csv"))
 cat("\n=== test 3c: effect gradient within every class ===\n"); print(gl_cls); print(grad_cls)
 gb <- function(cl, b) grad_cls[cls == cl & eff_bin == b]$pct_present
 gp <- function(cl) gl_cls[class == cl]$p
@@ -354,7 +348,6 @@ or_bins <- rbindlist(lapply(CLS, function(cl) {
              hi = exp(ct[1] + 1.96 * ct[2]), p_trend = ct[4],
              p_free_2df = lr[["Pr(>Chi)"]][2])
 }))
-fwrite(or_bins, file.path(OUT, "occurrence_or_bins.csv"))
 cat("\n=== test 3c binned: OR of being observed, per bin step ===\n")
 print(or_bins[, .(cls, n, or_per_bin = round(or_per_bin, 3),
                   ci = sprintf("%.2f-%.2f", lo, hi),
@@ -392,12 +385,10 @@ or_bins <- rbindlist(lapply(CLS, function(cl) {
                p_lrt_2df = lr[["Pr(>Chi)"]][2])
   }))
 }))
-fwrite(or_bins, file.path(OUT, "occurrence_or_bins.csv"))
 cat("\n=== test 3c binned: OR of being observed, each bin against the >0 bin ===\n")
 print(or_bins[, .(cls, bin, n, pct_present, or = round(or, 3),
                   ci = sprintf("%.2f-%.2f", lo, hi),
                   p = signif(p, 2), p_lrt_2df = signif(p_lrt_2df, 2))])
-fwrite(grad, file.path(OUT, "ptc_effect_gradient.csv"))
 cat("\n=== test 3a: presence by measured effect, accessible stops ===\n"); print(grad)
 cat("\n=== test 3a: logistic within stratum (OR per 1%/gen more negative) ===\n"); print(gl)
 
@@ -426,10 +417,6 @@ rar <- rbindlist(lapply(list(list("stop_gained", FALSE, "stop_gained"),
 rar[, wilcox_p_vs_syn := c(wilcox.test(.obs("stop_gained")$AC, .sac)$p.value,
                            wilcox.test(.obs("stop_gained", TRUE)$AC, .sac)$p.value, NA)]
 ## the named examples, so the figure/prose list is traceable to this table
-fwrite(.obs("stop_gained", TRUE)[order(AC), .(ALIAS, model_gene_id, AC, MAF, FDR,
-                                              pct_gen = round(pct_per_gen(estimate), 2))],
-       file.path(OUT, "depleted_essential_stops_observed.csv"))
-fwrite(rar, file.path(OUT, "observed_ptc_rarity.csv"))
 cat("\n=== test 3b: rarity of observed essential variants ===\n"); print(rar)
 
 ## ── single-source numbers for the prose ─────────────────────────────────────

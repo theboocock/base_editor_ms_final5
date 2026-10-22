@@ -31,7 +31,14 @@ suppressPackageStartupMessages({
 setDTthreads(1)
 RES <- ms_results("08_noncoding", "05_scr1_structure_domains")
 
-SCR1_CHR <- "chrV"; SCR1_START <- 441987L; SCR1_END <- 442508L
+## SCR1_START survived a trim that removed its two neighbours. All three were declared
+## on ONE line -- SCR1_CHR <- "chrV"; SCR1_START <- 441987L; SCR1_END <- 442508L -- and
+## _manifest/trim_script.R deletes by line range, so taking the two dead ones took the
+## live one with them. The script still parsed and failed only at runtime, 38 steps into
+## a rebuild. Restored on a line of its own, which is also why the trimmer now refuses
+## to cut a line it does not own outright.
+SCR1_START <- 441987L
+
 RNAFOLD <- Sys.getenv("RNAFOLD_BIN", "~/miniforge3/envs/rnafold_mrna/bin/RNAfold")
 
 ## ── sequence and variants ────────────────────────────────────────────────────
@@ -189,8 +196,6 @@ cons_fit <- data.table(
                    coef(summary(m1))[2, 4], coef(summary(m1))[3, 4]), 3),
   AIC   = signif(c(AIC(m0), NA, AIC(m1), NA), 4),
   LRT_P = c(NA, NA, signif(anova(m0, m1, test = "LRT")$`Pr(>Chi)`[2], 3), NA))
-fwrite(cons_tab, file.path(RES, "domain_vs_conservation_crosstab.csv"))
-fwrite(cons_fit, file.path(RES, "domain_vs_conservation_fit.csv"))
 
 ## ── coverage: is the DESIGN enriched in domain IV, or only the hits? ─────────
 ## The hit test above conditions on the 25 measured variants, so a targeting bias cannot
@@ -226,7 +231,6 @@ cov <- data.table(
         signif(binom.test(sum(uni$inIV), nrow(uni), nIV / 522)$p.value, 3),
         signif(binom.test(sum(v$srp54_loop), nrow(v), nIV / 522)$p.value, 3),
         signif(fisher.test(table(uni$inIV, uni$measured))$p.value, 3), NA))
-fwrite(cov, file.path(RES, "domain_iv_coverage.csv"))
 
 ## The figure that stood here is gone. analysis/ computes and figures/ draws.
 ## It also carried the ONLY read of data/variant_annotations/phyloP_332.RDS (47.8 MB,

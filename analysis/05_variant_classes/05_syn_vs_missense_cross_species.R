@@ -52,7 +52,6 @@ d[, depleted_raw := FDR < 0.05 & estimate < 0]   # reported
 
 ## editing-nuisance covariate terms for the `_cov` sensitivity refits
 .ec <- attach_editing_covariates(d); d <- .ec$d
-COV     <- .ec$cov
 COV_RHS <- .ec$rhs
 
 ## ── Panel A (Fig 1D): deleterious fraction, syn vs missense, per stratum ──────
@@ -116,7 +115,6 @@ testB <- rbindlist(lapply(split(seq_len(nrow(b)), b[, .(ess, class)], drop = TRU
              lm_beta_cov = unname(lc[1]), p_lm_cov = unname(lc[4]),
              or_rate_cov = exp(unname(gc[1])), wald_p_rate_cov = unname(gc[4]))
 }))
-fwrite(rateB[order(ess, class, observed)], file.path(OUT, "cross_species_rates.csv"))
 fwrite(testB[order(ess, class)],           file.path(OUT, "cross_species_tests.csv"))
 
 ## ── cross-species constraint: PER-UNIT (observed vs absent) ──────────────────
@@ -200,9 +198,6 @@ nt[, `:=`(obs = as.integer(mut_nt_freq_narrow > 0),
                                        "missense", "synonymous")), ref = "synonymous"))]
 nt[, observed := ifelse(obs == 1, "observed", "unobserved")]
 
-nt_rates <- nt[, .(n = .N, n_dep = sum(depleted_raw),
-                   pct_dep = round(100 * mean(depleted_raw), 2)),
-               by = .(ess, class, observed)][order(ess, class, observed)]
 nt_tests <- rbindlist(lapply(split(seq_len(nrow(nt)), nt[, .(ess, class)], drop = TRUE),
   function(i) {
     bc <- nt[i]
@@ -221,9 +216,6 @@ nt_inter <- rbindlist(lapply(c(TRUE, FALSE), function(e) {
              miss_vs_syn_beta = co["obs:clsmissense", "Estimate"],
              miss_vs_syn_p = co["obs:clsmissense", "Pr(>|z|)"])
 }))
-fwrite(nt_rates, file.path(OUT, "cross_species_nt_rates.csv"))
-fwrite(nt_tests, file.path(OUT, "cross_species_nt_tests.csv"))
-fwrite(nt_inter, file.path(OUT, "cross_species_nt_interaction.csv"))
 cat("\n== SAME-UNIT (nucleotide) control, both classes, single-edit variants ==\n")
 print(nt_tests[order(ess, class)])
 cat("\n-- missense vs synonymous interaction, nucleotide unit --\n"); print(nt_inter)

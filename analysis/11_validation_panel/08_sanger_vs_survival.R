@@ -46,7 +46,6 @@ m$interpretation <- with(m, ifelse(
   ifelse(guide_active,        "editing inefficient",
                               "guide inactive"))))
 m <- m[order(m$survival), ]
-write.csv(m, file.path(RES_DIR, "sanger_vs_survival.csv"), row.names = FALSE)
 
 ## ---- tests ------------------------------------------------------------------
 ok <- !is.na(m$survival) & !is.na(m$pct_edited) & m$n_colonies >= 4

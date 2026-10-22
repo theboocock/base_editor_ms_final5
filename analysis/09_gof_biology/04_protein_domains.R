@@ -43,18 +43,18 @@ f_map <- ms_frozen("uniprot_orf_map.tsv")
 f_dom <- ms_frozen("uniprot_domains.tsv")
 for (f in c(f_map, f_dom))
   if (!file.exists(f))
-    stop("[32] missing ", f, "\n  Build it:  Rscript freeze/10_protein_domains.R")
+    stop("[04] missing ", f, "\n  Build it:  Rscript freeze/10_protein_domains.R")
 
 mp <- fread(f_map)
 orf_col <- names(mp)[vapply(mp, function(z) any(as.character(z) %chin% names(GENES)),
                             logical(1))][1]
-if (is.na(orf_col)) stop("[32] no column in ", f_map, " holds these ORF ids")
+if (is.na(orf_col)) stop("[04] no column in ", f_map, " holds these ORF ids")
 acc_col <- setdiff(names(mp), orf_col)[1]
 mp <- unique(mp[as.character(get(orf_col)) %chin% names(GENES),
                 .(orf = as.character(get(orf_col)), acc = as.character(get(acc_col)))])
 mp[, ALIAS := GENES[orf]]
 if (nrow(mp) != length(GENES))
-  stop("[32] mapped ", nrow(mp), " of ", length(GENES), " ORFs to UniProt")
+  stop("[04] mapped ", nrow(mp), " of ", length(GENES), " ORFs to UniProt")
 
 dm <- fread(f_dom)[Entry %chin% mp$acc]
 
@@ -89,7 +89,7 @@ cb <- data.table::copy(cbe_df)[
 dom <- merge(dom, cb, by = "ALIAS", all.x = TRUE)
 bad <- unique(dom[abs(uniprot_length - screen_length) > 1,
                   .(ALIAS, uniprot_length, screen_length)])
-if (nrow(bad)) { cat("[32] LENGTH MISMATCH (>1 residue):\n"); print(bad, class = FALSE) }
+if (nrow(bad)) { cat("[04] LENGTH MISMATCH (>1 residue):\n"); print(bad, class = FALSE) }
 
 setorder(dom, ALIAS, start)
 fwrite(dom[, .(ALIAS, orf, acc, kind, name, start, end, uniprot_length, screen_length)],

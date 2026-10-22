@@ -114,9 +114,4 @@ cat(sprintf("\n=== array guides per gene (incl. noncoding nearest-gene assignmen
 cat(sprintf("Genes covered: %s | mean %.1f guides/gene | median %d guides/gene\n",
             format(n_genes, big.mark = ","), mean_gpg, as.integer(median_gpg)))
 
-gpg_out <- data.table(metric = c("n_genes_covered", "mean_guides_per_gene",
-                                 "median_guides_per_gene"),
-                      value  = c(n_genes, round(mean_gpg, 2), median_gpg))
-fwrite(gpg_out, file.path(OUT, "guides_per_gene.csv"))
-fwrite(per_gene[order(-n_guides)], file.path(OUT, "guides_per_gene_by_gene.csv"))
 cat(sprintf("saved: %s/guides_per_gene.csv\n", OUT))

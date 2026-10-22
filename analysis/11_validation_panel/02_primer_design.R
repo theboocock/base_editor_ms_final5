@@ -226,13 +226,6 @@ best <- cand[, .SD[1], by = amplicon_id]
 setorder(best, chrom, amp_start)
 
 best[, `:=`(fwd_name = paste0(labels, "_F"), rev_name = paste0(labels, "_R"))]
-ORDER_COLS <- c("labels", "genes", "n_guides", "chrom", "all_edits",
-                "fwd_name", "left_seq", "left_tm", "left_gc", "left_genome_hits",
-                "rev_name", "right_seq", "right_tm", "right_gc", "right_genome_hits",
-                "product_size", "amp_start", "amp_end",
-                "margin_left", "margin_right", "margin_min",
-                "left_hairpin_tm", "right_hairpin_tm", "pair_compl_end_th",
-                "pair_penalty", "unique_pair")
 best_out <- best[, ..ORDER_COLS]
 setnames(best_out, c("labels", "left_seq", "right_seq"),
          c("amplicon", "fwd_seq", "rev_seq"))
@@ -295,7 +288,6 @@ if (nrow(plate) > length(WELLS))
 idt <- data.table(`Well Position` = WELLS[seq_len(nrow(plate))],
                   Name = plate$name, Sequence = toupper(plate$sequence))
 
-fwrite(idt, file.path(OUT, "validation_primers_idt_plate.csv"))
 
 cat("\n=== chosen primer pairs ===\n")
 print(best_out[, .(amplicon, chrom, product_size, margin_min,

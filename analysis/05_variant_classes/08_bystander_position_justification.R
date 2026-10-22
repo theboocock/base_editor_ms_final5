@@ -116,7 +116,6 @@ for (cl in CLASSES) {
     dAIC_3tier_vs_high_other = AIC(f3) - AIC(fho))
 }
 tier_out <- do.call(rbind, tier_rows); cmp_out <- do.call(rbind, cmp_rows)
-fwrite(tier_out, file.path(OUT, "tier_burden_coefs.csv"))
 fwrite(cmp_out,  file.path(OUT, "burden_model_comparison.csv"))
 
 ## ── numbers: peak positions + the outer-tier verdict ─────────────────────────

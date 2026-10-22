@@ -6,14 +6,14 @@
 ## every quantile rather than at one threshold. Non-targeting controls are the
 ## neutral reference, which also places each class relative to no effect.
 ##
-## Drawn from a pre-computed quantile grid (02_shen_mean_effect_test.R) so the
+## Drawn from a pre-computed quantile grid (02_class_effect_distribution.R) so the
 ## curves cannot drift from the medians quoted in the text.
 ## Output: figures_final/supplementary/figS_effect_distribution.png
 
 source("load_frozen.R")
 suppressPackageStartupMessages({library(data.table); library(ggplot2)})
 
-SRC  <- "results/05_variant_classes/02_shen_mean_effect_test"
+SRC  <- "results/05_variant_classes/02_class_effect_distribution"
 ec   <- fread(file.path(SRC, "effect_ecdf_by_class.csv"))
 ## The medians beside the panel come from 03's unadjusted median regression, which is
 ## what the manuscript sentence quotes. They used to come from 02's median_contrast.csv

@@ -308,7 +308,6 @@ sigv <- pw[dir != "n.s.", .(ALIAS, tier, basal, predicted, codon = aa,
                             pct = round(pct, 2), FDR = signif(FDR, 3), bases.edited,
                             bystander_tier1_pass, bystander_tier2_pass, guide, vcf_id = vid)]
 setorder(sigv, predicted, ALIAS, codon, na.last = TRUE)
-fwrite(sigv, file.path(OUT, "mating_sig_variants.csv"))
 
 ## ---- tests on the ENRICHED FRACTION ----------------------------------------
 ef <- function(x) c(enr = sum(x == "enriched"), dep = sum(x == "depleted"))
@@ -381,9 +380,7 @@ robust <- rbindlist(Map(function(nm, keep) {
    list(sig_pw[, rep(TRUE, .N)],
         sig_pw[, bases.edited == 1],
         sig_pw[, bystander_tier2_pass == TRUE])))
-fwrite(robust, file.path(OUT, "mating_robustness.csv"))
 
-fwrite(tests, file.path(OUT, "mating_tests.csv"))
 
 ## ---- the two predicted contrasts, as a rate per variant TESTED --------------
 ## The enriched-fraction tests above score the share of SIGNIFICANT variants that went
@@ -482,7 +479,6 @@ gof <- pw[dir != "n.s.", .(
 gof[, signature := (n_enr_stop + n_enr_mis) > 0 & n_dep_mis > 0 &
                    (n_enr_stop + n_enr_mis + n_dep_stop + n_dep_mis) >= 3L]
 setorder(gof, -signature, -n_dep_mis)
-fwrite(gof, file.path(OUT, "gof_signature_genes.csv"))
 
 ## the depleting missense variants in signature genes are the GOF candidates
 gof_cand <- merge(sigv[CONSEQUENCE == "nonsynonymous" & dir == "depleted"],
@@ -490,7 +486,6 @@ gof_cand <- merge(sigv[CONSEQUENCE == "nonsynonymous" & dir == "depleted"],
                                            earliest_enr_stop_pct)],
                   by = "ALIAS")
 setorder(gof_cand, ALIAS, codon)
-fwrite(gof_cand, file.path(OUT, "gof_candidates.csv"))
 
 ## ---- report ----------------------------------------------------------------
 cat("\n================ mating pathway, per gene ================\n")
@@ -568,7 +563,6 @@ viol <- viol[, .(group = vapply(predicted, dir_grp, character(1)), ALIAS, aa,
                  CONSEQUENCE, dir, pct = round(pct, 2), FDR = signif(FDR, 3),
                  bases.edited, guide, vcf_id = vid)]
 setorder(viol, group, ALIAS, aa, na.last = TRUE)
-fwrite(viol, file.path(OUT, "mating_violating_variants.csv"))
 cat("\n=== variants violating their group's directional prediction ===\n")
 print(viol[, .(group, ALIAS, aa, CONSEQUENCE, dir, pct, FDR, bases.edited)], class = FALSE)
 

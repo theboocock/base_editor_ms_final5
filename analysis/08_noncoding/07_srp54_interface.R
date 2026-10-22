@@ -150,7 +150,7 @@ TAX <- c(Bacteria = "Esch.coli._P07019",  Bacteria = "Baci.subt._D14356",
          Eukarya  = "Cand.albi._3334344", Eukarya  = "Kluy.lact._XP_453464",
          Eukarya  = SC)
 if (any(!TAX %chin% names(sq)))
-  warning("[13] display taxa not in srp54_ali.fasta, dropped: ",
+  warning("[07] display taxa not in srp54_ali.fasta, dropped: ",
           paste(TAX[!TAX %chin% names(sq)], collapse = ", "))
 TAX <- TAX[TAX %chin% names(sq)]
 disp <- rbindlist(lapply(seq_along(TAX), function(i) {
@@ -212,19 +212,10 @@ sv[, ploc := as.integer(vapply(PROTEINLOC,
                                function(x) if (length(x)) x[[1]] else NA_integer_, 1L))]
 sv[, `:=`(pct = -estimate * 100 * 2.8, hit = FDR < 0.05 & estimate < 0)]
 sv[, at_contact := ploc %in% ct$yeast_pos]
-fwrite(sv, file.path(RES, "screen_variants.csv"))
 cat(sprintf("\nSRP54 screen variants: %d (%d depleted); %d fall on a contact residue (%d depleted)\n",
             nrow(sv), sv[, sum(hit)], sv[, sum(at_contact, na.rm = TRUE)],
             sv[at_contact == TRUE, sum(hit)]))
 print(sv[hit == TRUE, .(ploc, REFAA, VARAA, CONSEQUENCE, pct = round(pct, 2),
                         FDR = signif(FDR, 3), at_contact)][order(-pct)], class = FALSE)
 
-fwrite(data.table(
-  check = c("chain C numbering == SRPDB Meth.jann._U67467 position",
-            "Srp54 residues within 4 A of helix 8",
-            "of those, touching nt 204/205 (= scR1 341/342)",
-            "median identity at contact columns over 379 SRP54s"),
-  value = c("TRUE (all contact residues match)", nrow(ct),
-            ct[, sum(touches_edited)], round(median(top$freq), 3))),
-  file.path(RES, "mapping_checks.csv"))
 cat("\nwrote", RES, "\n")

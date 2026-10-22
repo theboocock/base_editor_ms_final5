@@ -25,21 +25,21 @@
 ## and that is definitional rather than biological. The figure draws the pooled
 ## distributions; 03 is where the stratified repeat lives.
 ##
-## Output: results/05_variant_classes/02_shen_mean_effect_test/
+## Output: results/05_variant_classes/02_class_effect_distribution/
 ##           effect_ecdf_by_class.csv   quantile grid, 3 classes x 199 probabilities
 
 source("load_frozen.R")
 source("_scaffolds/units.R")  # HOURS_PER_GENERATION, pct_per_gen()
 suppressPackageStartupMessages({ library(data.table) })
 
-OUT <- ms_results("05_variant_classes", "02_shen_mean_effect_test")
+OUT <- ms_results("05_variant_classes", "02_class_effect_distribution")
 set.seed(1L)
 
 KEEP <- c("stop_gained", "nonsynonymous", "synonymous", "noncoding")
 cb <- as.data.table(cbe_df)[is_variant_rep == TRUE & CONSEQUENCE %in% KEEP &
                             !is.na(estimate) & !is.na(model_gene_id)]
 ctrl <- as.data.table(rguide_df)[!is.na(estimate), estimate]
-cat(sprintf("[02c] %d variants, %d genes, %d non-targeting controls\n",
+cat(sprintf("[02] %d variants, %d genes, %d non-targeting controls\n",
             nrow(cb), uniqueN(cb$model_gene_id), length(ctrl)))
 
 

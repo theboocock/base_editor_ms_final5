@@ -98,14 +98,14 @@ MIN_K     <- 3L       # a pathway needs at least three hit variants to be worth 
 ## only touched by whatever rebuilds that snapshot.
 GO_SNAP <- ms_frozen("go_annotation.qs")
 if (!file.exists(GO_SNAP))
-  stop("[02c] missing ", GO_SNAP, "\n  Build it:  Rscript freeze/07_go_annotation.R")
+  stop("[02] missing ", GO_SNAP, "\n  Build it:  Rscript freeze/07_go_annotation.R")
 
 RES <- ms_results("12_replication", "01_carbon_source_comparison")
 av  <- fread(file.path(RES, "all_variants_condition.csv.gz"))
 d   <- data.table::copy(cbe_df)
 av  <- merge(av, unique(d[, .(guide, model_gene_id)], by = "guide"), by = "guide")
 av  <- av[!is.na(model_gene_id)]
-cat(sprintf("[02c] %d variants across %d genes\n", nrow(av), uniqueN(av$model_gene_id)))
+cat(sprintf("[02] %d variants across %d genes\n", nrow(av), uniqueN(av$model_gene_id)))
 
 ## GOALL propagates a gene's annotation up the ontology, which is what makes the sets
 ## pathway-scale instead of leaf-scale. Deduplicated on (ORF, GO) because a gene reaches
@@ -139,7 +139,7 @@ go_all <- unique(go_all[, .(ORF, GO)])
 ## there multiplies each gene's variant count by itself, which silently turns 275 genes
 ## into 1.4 million "variants" and makes every count downstream meaningless.
 gv_all <- go_all[ORF %chin% universe]
-cat(sprintf("[02c] %d pathways, no size window\n", uniqueN(gv_all$GO)))
+cat(sprintf("[02] %d pathways, no size window\n", uniqueN(gv_all$GO)))
 
 ## coverage bins are a property of the library, not of the direction, so they are built
 ## once from the full scored set
@@ -241,7 +241,7 @@ scan_direction <- function(lab) {
     sort(st1[(1 + ge_k) / (1 + B) <= REFINE_AT | (1 + ge_h) / (1 + B) <= REFINE_AT]$GO)
   else character(0)
   if (length(hot)) {
-    cat(sprintf("[02c] %s: refining %d terms at %d draws\n", lab, length(hot), B_REFINE))
+    cat(sprintf("[02] %s: refining %d terms at %d draws\n", lab, length(hot), B_REFINE))
     st2 <- rbindlist(mclapply(hot, draw_term, B = B_REFINE,
                               mc.cores = NCORE, mc.set.seed = FALSE))
     st1 <- rbind(st1, st2)

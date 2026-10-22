@@ -25,3 +25,13 @@ figures_supp/figS_screen_design|11_supplementary_figures/11_screen_design
 # NOT a rename. 01_carbon_source_comparison.R writes to 01_carbon_source_comparison/ in
 # BOTH trees -- the output directory simply does not match the script name. Listed here
 # only so the next person does not go looking for a missing producer.
+
+# ---- 05_variant_classes/02 renamed 2026-10-21 ----
+# The script no longer tests a mean. It began as the Shen central-tendency rebuttal --
+# class means, a 2,000-replicate mean bootstrap, distance-to-neutral, a KS test and a
+# quantile regression across eight outputs -- and seven of those reached no reader. It
+# now emits the median contrast (whose fold CI METHODS.Rmd quotes) and the ECDF grid
+# figS_effect_distribution draws, so the name describes those. The OUTPUT DIRECTORY was
+# renamed with it rather than left behind: only two readers name it, so the usual reason
+# to keep a stale path -- too many downstream readers to move safely -- does not apply.
+05_variant_classes/02_class_effect_distribution|05_variant_classes/02_shen_mean_effect_test

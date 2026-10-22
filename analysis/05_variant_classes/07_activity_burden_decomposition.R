@@ -52,7 +52,6 @@ betas <- data.table(
            "off-canonical {10,16}", "off-canonical {3,9,11,12}"),
   or_per_sd = round(c(act$or, can$or, hi$or, ot$or), 3),
   p = signif(c(act$p, can$p, hi$p, ot$p), 3))
-fwrite(betas, file.path(OUT, "decomposition_betas.csv"))
 
 sm <- data.table(
   metric = c("n_ess_stop", "dep_q1_pct", "dep_q4_pct",

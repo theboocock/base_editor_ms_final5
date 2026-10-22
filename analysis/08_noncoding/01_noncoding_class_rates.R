@@ -55,7 +55,6 @@ suppressPackageStartupMessages({library(data.table); library(qs2)})
 cbe_df <- data.table::copy(cbe_df)
 
 OUT  <- ms_results("08_noncoding", "01_noncoding_class_rates")
-ESS_COL <- c(Essential = "#FC8D62", `Non-essential` = "#66C2A5")
 
 d <- as.data.table(cbe_df)[is_variant_rep == TRUE][CONSEQUENCE == "noncoding" & !is.na(estimate) & !is.na(FDR)]
 d[, dep      := FDR < 0.05 & estimate < 0]              # reported (measured callset)
@@ -98,12 +97,6 @@ edrho <- function(x) {
 # does a predictor separate depleted from non-depleted sites within a cell?
 # AUROC > 0.5 => higher score (more editing activity, or more conserved) tracks
 # depletion; AUROC ~ 0.5 => the predictor is blind to which sites deplete.
-auroc_dep <- function(score, pos) {
-  ok <- !is.na(score) & !is.na(pos); score <- score[ok]; pos <- as.logical(pos[ok])
-  if (length(unique(pos)) < 2L || sum(pos) < 10L) return(NA_real_)
-  r <- rank(score)
-  (sum(r[pos]) - sum(pos) * (sum(pos) + 1) / 2) / (sum(pos) * sum(!pos))
-}
 
 res <- copy(d)
 
@@ -189,7 +182,6 @@ print(ess_test, class = FALSE)
 
 edep <- d[, edrho(.SD), by = .(noncoding_subset, ess_lab),
           .SDcols = c("bases.edited", "forecast_be_score", "estimate")][!is.na(rho)][order(rho)]
-fwrite(edep, file.path(OUT, "edit_dependence_by_subclass.csv"))
 
 ## ── where in an intron the depleted variants sit ───────────────────────────
 # Depletion spikes only where the edited base lands on the splice consensus (0-2 bp
@@ -203,7 +195,6 @@ intron_splice <- it[!is.na(exon_bin), .(
   n = .N, n_dep = sum(dep), pct_dep = round(100 * mean(dep), 1),
   med_phylop = round(median(phylop_score, na.rm = TRUE), 2)),
   by = exon_bin][order(exon_bin)]
-fwrite(intron_splice, file.path(OUT, "intron_splice_localization.csv"))
 it[, at_splice := abs(nearest_exon_dist) <= 2]
 sft  <- fisher.test(table(it$at_splice, it$dep))        # reported
 sftc <- wald_cov(it, "at_splice")                       # sensitivity (covariates in model)
@@ -211,7 +202,6 @@ sftc <- wald_cov(it, "at_splice")                       # sensitivity (covariate
 ## ── conservation at depleted against non-depleted sites ───────────────────
 phylop <- res[!is.na(phylop_score),
               .(n = .N, median_phylop = round(median(phylop_score), 3)), by = dep]
-fwrite(phylop, file.path(OUT, "phylop_by_depletion.csv"))
 wp <- suppressWarnings(wilcox.test(phylop_score ~ dep, data = res)$p.value)  # reported
 ## sensitivity: the same "is phyloP higher at depleted sites?" question as a
 ## logistic on the same measured indicator with the editing nuisances as covariates
@@ -236,7 +226,6 @@ consv <- res[!is.na(phylop_score), .(
   wald_p_cov = wald_cov(.SD, "phylop_z")$p),
   by = noncoding_subset,
   .SDcols = c("dep", "phylop_z", COV)][order(-phylop_dep)]
-fwrite(consv, file.path(OUT, "conservation_by_subclass.csv"))
 ci <- function(sub) consv[noncoding_subset == sub]
 
 # named exemplar residual hits per class

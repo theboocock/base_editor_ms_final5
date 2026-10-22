@@ -46,7 +46,6 @@ vars <- d[model_gene_id %chin% hit$model_gene_id & dir != "ns",
             pct_per_gen = round(pct, 2), FDR = signif(FDR, 3),
             bases.edited, esm1b = round(esm1b_mean_llr, 2))]
 setorder(vars, alias, aa)
-fwrite(vars, file.path(OUT, "panel_variant_candidates.csv"))
 
 cat(sprintf("\n>=3 significant protein-altering variants, >=1 each direction: %d of %d genes\n\n",
             nrow(hit), nrow(gen)))

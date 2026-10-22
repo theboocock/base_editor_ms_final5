@@ -37,7 +37,6 @@ d[, be  := as.numeric(bases.edited)]
 d[, be_bin := factor(pmin(be, 4L), levels = 1:4, labels = c("1", "2", "3", "4+"))]
 rate <- d[, .(n = .N, n_dep = sum(dep), pct_dep = round(100 * mean(dep), 2)),
           by = .(CONSEQUENCE, be_bin)][order(CONSEQUENCE, be_bin)]
-fwrite(rate, file.path(OUT, "rate_by_count.csv"))
 
 ## ── marginal OR per additional in-window edit ────────────────────────────────
 ors <- rbindlist(lapply(CLASSES, function(cl) {
@@ -48,7 +47,6 @@ ors <- rbindlist(lapply(CLASSES, function(cl) {
              OR_lo = exp(co[1] - 1.96 * co[2]), OR_hi = exp(co[1] + 1.96 * co[2]),
              p = co[4])
 }))
-fwrite(ors, file.path(OUT, "per_class_or.csv"))
 
 ## ── numbers for the note ─────────────────────────────────────────────────────
 ## The note quotes the span of the trend for the two classes with the most data, and the

@@ -38,7 +38,7 @@ d <- data.table::copy(cbe_df)
 ## the row and the panel would look complete while missing a guide.
 absent <- PANEL[!guide %chin% d$guide]
 if (nrow(absent))
-  stop("[12] spacer(s) not found in cbe_df: ",
+  stop("[01] spacer(s) not found in cbe_df: ",
        paste(sprintf("%s (%s)", absent$label, absent$guide), collapse = ", "))
 
 KEEP <- c("panel_order", "label", "JB_DNA", "category", "guide", "guidePAM", "gstrand",

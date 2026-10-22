@@ -76,7 +76,6 @@ cov <- rbindlist(lapply(CLASSES, function(cl) {
   data.table(class = cl, clean_no_ot = round(r["A"], 4), clean_with_ot = round(r["B"], 4),
              delta_pp = round(100 * (r["B"] - r["A"]), 3))
 }))
-fwrite(cov, file.path(OUT, "covariate_test.csv"))
 
 ## ── summary for the supplement ──────────────────────────────────────
 otz_or <- round(exp(summary(glm(reformulate(c("n_be", "n_high", "n_other", "az", "ot_z"), "dep_raw"),

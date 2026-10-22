@@ -47,7 +47,7 @@ cb <- as.data.table(cbe_df)[is_variant_rep == TRUE &
 .ec <- attach_editing_covariates(cb); cb <- .ec$d
 COV <- .ec$cov
 cb[, class := relevel(factor(CONSEQUENCE), ref = "synonymous")]
-cat(sprintf("[02e] %d variants, %d genes; covariates: %s\n",
+cat(sprintf("[03] %d variants, %d genes; covariates: %s\n",
             nrow(cb), uniqueN(cb$model_gene_id), paste(COV, collapse = " + ")))
 
 BLOCKS <- list(unadjusted = character(0), adjusted = COV)

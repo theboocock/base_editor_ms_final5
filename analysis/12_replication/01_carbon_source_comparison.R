@@ -236,7 +236,6 @@ m[, class := fcase(
   default = "delta significant, neither arm alone")]
 m[, dir := fifelse(delta < 0, "more depleting on glucose", "more enriching on glucose")]
 summ <- m[, .N, by = .(class, dir)][order(class, -N)]
-fwrite(summ, file.path(OUT, "class_summary.csv"))
 
 ## WHERE EACH VARIANT SITS IN THE GLUCOSE ARM, as a percentile, so the prose can say
 ## "larger than X% of ..." for any variant it names without the number being typed in.
@@ -402,8 +401,6 @@ fwrite(m[order(FDR_d, -abs(pct_delta)),
            pct_delta = round(pct_delta, 3), z_d = round(z_d, 3),
            FDR_d = signif(FDR_d, 3), class, guide)],
        file.path(OUT, "table_S11_variant_condition.tsv.gz"), sep = "\t")
-fwrite(rg[, .(guide, z_d = round(z_d, 3), FDR_d = signif(FDR_d, 3))],
-       file.path(OUT, "rguide_z.csv"))
 
 ## THE EFFECT-SIZE CONTROL. The per-class correlations above are not comparable to each
 ## other as they stand, because agreement between conditions is bounded by how much
@@ -429,7 +426,6 @@ bycls_eff <- m[, {
   .(n = .N, mean_GAL = round(mean(pct_gal), 3), mean_GLU = round(mean(pct_glu), 3),
     mean_delta = round(mean(pct_delta), 3), r_pearson = r, n_sig = sum(FDR_d < .05))
 }, by = .(cls, gal_tranche)][order(cls, gal_tranche)]
-fwrite(bycls_eff, file.path(OUT, "by_class_by_effect.csv"))
 
 ## the same table collapsed over class, so the magnitude trend that drives the confound
 ## is visible on its own
@@ -438,7 +434,6 @@ byeff <- m[, {
   .(n = .N, mean_GAL = round(mean(pct_gal), 3), mean_delta = round(mean(pct_delta), 3),
     r_pearson = r, n_sig = sum(FDR_d < .05))
 }, by = gal_tranche][order(gal_tranche)]
-fwrite(byeff, file.path(OUT, "by_effect_size.csv"))
 
 ## Essentiality label, used by the two blocks below. The grouping name must differ from
 ## the column it is built from: naming it `essential` makes `essential` inside j refer to
@@ -456,7 +451,6 @@ ess_corr <- m[, .(n = .N, r_pearson = round(cor(e_gal, e_glu), 3),
                   mean_GAL = round(mean(pct_gal), 3), mean_GLU = round(mean(pct_glu), 3)),
               by = ess_lab]
 ess_corr[, pct_of_tested := round(100 * n / sum(n), 1)]
-fwrite(ess_corr, file.path(OUT, "by_essentiality.csv"))
 
 ## THE SAME AGREEMENT, CLASS BY ESSENTIALITY, for the persistence supplementary figure.
 ## Essentiality is a property of the gene and not of the carbon source, so it is the
@@ -487,12 +481,9 @@ bycls_ess <- m[, {
     n_sig = sum(FDR_d < .05))
 }, by = .(cls_pooled, ess_strat)]
 setnames(bycls_ess, "cls_pooled", "cls")
-fwrite(bycls_ess[order(cls, ess_strat)],
-       file.path(OUT, "by_class_by_essentiality.csv"))
 ess_hits <- dcast(m[FDR_d < .05, .N, by = .(class, ess_lab)], class ~ ess_lab,
                   value.var = "N", fill = 0L)
 ess_hits[, pct_essential := round(100 * essential / (essential + `non-essential`), 1)]
-fwrite(ess_hits, file.path(OUT, "hits_by_essentiality.csv"))
 
 ## WHERE THE HITS COME FROM, split by essentiality. The magnitude table above shows the
 ## cross-condition correlation rising to 0.37 by the 2-5% bin and then COLLAPSING in the
@@ -513,7 +504,6 @@ hits_diag <- m[FDR_d < .05, .(n_sig = .N,
                               median_gal = round(median(pct_gal), 2),
                               median_glu = round(median(pct_glu), 2)),
                by = .(gal_tranche, ess_lab)][order(gal_tranche, ess_lab)]
-fwrite(hits_diag, file.path(OUT, "hits_by_effect_essentiality.csv"))
 
 ## GENE LEVEL, on the CLASS-BALANCED SCORE -- the same estimator the gene-level section
 ## of the manuscript uses (_scaffolds/class_balanced_score.R), scored once per condition

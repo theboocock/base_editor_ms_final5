@@ -150,7 +150,6 @@ for (lab in names(PREDS)) {
                                                   max(res$phylop_score, na.rm = TRUE) - 1e-9), 1))
 }
 h2h <- rbindlist(lapply(CLASSES, .h2h))
-fwrite(h2h, file.path(OUT, "phylop_vs_evo2.csv"))
 cat("\n-- phyloP vs Evo 2, alone and jointly (OR per within-class SD) --\n")
 print(h2h[, .(noncoding_subset, n, n_dep,
               evo2 = sprintf("%.2f (P=%.1g)", evo2_alone_OR, evo2_alone_p),
@@ -245,7 +244,6 @@ print(auc_tab[, .(predictor, noncoding_subset, n, n_dep, auc = round(auc, 3),
 }
 pt <- rbindlist(lapply(c("intron", "noncoding_gene", "five_prime_UTR",
                          "three_prime_UTR", "upstream", "downstream"), .paired))
-fwrite(pt, file.path(OUT, "auroc_paired_tests.csv"))
 cat("\n-- paired DeLong: phyloP vs Evo 2, same variants --\n")
 print(pt[, .(noncoding_subset, predictor, n_dep, auc_phylop = round(auc_phylop, 3),
              auc_other = round(auc_other, 3), delta = round(delta_auc, 3),
@@ -274,7 +272,6 @@ print(pt[, .(noncoding_subset, predictor, n_dep, auc_phylop = round(auc_phylop, 
 qr <- rbindlist(
   lapply(c("intron", "noncoding_gene", "five_prime_UTR", "three_prime_UTR"),
          .quart, pred = "evo2_delta_score", lower_tail = TRUE))
-fwrite(qr, file.path(OUT, "quartile_rates.csv"))
 cat("\n-- most-disruptive quartile vs rest (raw callset) --\n"); print(qr)
 
 ## ── why Evo 2 works where it works ──────────────────────────────────────────
@@ -287,7 +284,6 @@ cons <- res[, .(n = .N,
                 mean_phastcons = mean(phastcons_score, na.rm = TRUE),
                 sd_evo2        = sd(evo2_delta_score,  na.rm = TRUE)),
             by = noncoding_subset][order(-mean_phastcons)]
-fwrite(cons, file.path(OUT, "class_constraint.csv"))
 cat("\n-- constraint and Evo 2 dynamic range by class --\n"); print(cons)
 
 gv <- function(cl, lab, col) tab[noncoding_subset == cl & predictor == lab][[col]]

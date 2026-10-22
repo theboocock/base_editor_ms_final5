@@ -58,7 +58,7 @@ message(sprintf("%d SRP RNAs, alignment width %d", length(aln), W))
 scer <- sq[[SCER]]
 ours <- unique(fread(ms_frozen("scr1_fold.tsv"))$ref_seq)[1]
 if (gsub("[-.]", "", scer) != gsub("U", "T", toupper(ours)))
-  stop("[11] ", SCER, " is not our scR1 transcript; the column map would be wrong")
+  stop("[06] ", SCER, " is not our scR1 transcript; the column map would be wrong")
 
 ## column -> scR1 position
 sc_ch <- strsplit(scer, "")[[1]]
@@ -87,7 +87,6 @@ region <- prof[, .(n = .N, mean_occupancy = round(100 * mean(occupancy), 1),
                  tpos >= HELIX8[1] & tpos <= HELIX8[2], "helix 8 / domain IV",
                  tpos >= S_DOMAIN[1] & tpos <= S_DOMAIN[2], "S-domain, outside helix 8",
                  default = "Alu-domain"))]
-fwrite(region, file.path(RES, "region_summary.csv"))
 
 ## ── the measured variants on these scales ────────────────────────────────────
 v <- fread(ms_results("08_noncoding", "05_scr1_structure_domains") |>
@@ -98,10 +97,6 @@ v[, occupancy := vapply(ed, function(p) max(prof$occupancy[match(p, prof$tpos)])
 v[, identity  := vapply(ed, function(p) max(prof$identity [match(p, prof$tpos)]), numeric(1))]
 v[, universal := occupancy * identity]
 setorder(v, -pct_per_gen)
-fwrite(v[, .(edit_idx_1based, domain, pct_per_gen, FDR, hit, phylop,
-             occupancy = round(occupancy, 3), identity = round(identity, 3),
-             universal = round(universal, 3))],
-       file.path(RES, "variant_conservation.csv"))
 
 auroc <- function(x, y) {
   r <- rank(x); n1 <- sum(y); n0 <- sum(!y)
@@ -112,7 +107,6 @@ cmp <- rbindlist(lapply(c("phylop", "occupancy", "identity", "universal"), funct
   data.table(predictor = p, spearman_rho = round(unname(ct$estimate), 3),
              P = signif(ct$p.value, 3), AUROC_hit = round(auroc(v[[p]], v$hit), 3))
 }))
-fwrite(cmp, file.path(RES, "predictor_comparison.csv"))
 
 ## ── the helix 8 window, for display ──────────────────────────────────────────
 ## Alignment columns spanning scR1 320-375, so insertions other species carry inside the
@@ -126,7 +120,7 @@ TAX <- c(Bacteria = "Esch.coli._X01074", Bacteria = "Baci.subt._X52144",
          Eukarya  = "Cand.albi._GSP-237561",
          Eukarya  = "Kluy.lact._CR382126", Eukarya  = SCER)
 if (any(!TAX %chin% names(aln)))
-  warning("[11] display taxa not in the alignment, dropped: ",
+  warning("[06] display taxa not in the alignment, dropped: ",
           paste(TAX[!TAX %chin% names(aln)], collapse = ", "))
 TAX <- TAX[TAX %chin% names(aln)]
 h8 <- data.table(

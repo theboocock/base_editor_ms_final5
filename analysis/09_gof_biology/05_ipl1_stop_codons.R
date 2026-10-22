@@ -36,7 +36,7 @@ KINASE <- c(104L, 355L)                # kinase domain, as the paragraph states 
 
 d <- data.table::copy(cbe_df)
 s <- d[GENEID == GENE & CONSEQUENCE == "stop_gained"]
-if (!nrow(s)) stop("[33] no stop_gained variants for ", GENE)
+if (!nrow(s)) stop("[05] no stop_gained variants for ", GENE)
 
 ## PROTEINLOC is a list column; a stop sits at one codon, so take the first element.
 s[, codon := vapply(PROTEINLOC, function(x) as.integer(unlist(x)[1]), integer(1))]
@@ -45,23 +45,15 @@ s[, `:=`(pct       = pct_per_gen(estimate),
 s[, abs_z := abs(statistic)]           # setorder takes columns, not expressions
 setorder(s, codon, -abs_z)
 
-keep <- intersect(c("codon", "REFAA", "VARAA", "in_kinase", "pct", "estimate", "FDR",
-                    "statistic", "statistic_screen_121725", "statistic_screen_042326",
-                    "nbarcodes_screen_121725", "nbarcodes_screen_042326",
-                    "is_variant_rep", "good_guide", "forecast_be_score",
-                    "guide_efficiency_score",
-                    "bystander_tier1_pass", "bystander_tier2_pass", "guide", "vcf_id"),
-                  names(s))
 tab <- s[, ..keep]
-fwrite(tab, file.path(OUT, "ipl1_stops.csv"))
 
 ## The two Q146* rows, strongest-|z| first (that is the 33-barcode guide, and it is the
 ## one NOT flagged is_variant_rep -- see the header).
 q146 <- s[codon == 146]
-if (nrow(q146) != 2L) stop("[33] expected two Q146* guides, got ", nrow(q146))
-w33  <- s[codon == 33];  if (nrow(w33)  != 1L) stop("[33] expected one W33* row")
-q148 <- s[codon == 148]; if (nrow(q148) != 1L) stop("[33] expected one Q148* row")
-if (!q146$in_kinase[1]) stop("[33] Q146 is not inside the stated kinase domain")
+if (nrow(q146) != 2L) stop("[05] expected two Q146* guides, got ", nrow(q146))
+w33  <- s[codon == 33];  if (nrow(w33)  != 1L) stop("[05] expected one W33* row")
+q148 <- s[codon == 148]; if (nrow(q148) != 1L) stop("[05] expected one Q148* row")
+if (!q146$in_kinase[1]) stop("[05] Q146 is not inside the stated kinase domain")
 
 ## Row 1 is the dropped (better-powered) guide, row 2 the retained one. Supplementary
 ## note "repguide" reads BOTH, including the forecast scores the tie-break ran on and
@@ -91,9 +83,9 @@ num <- data.table(
 ## (|z| ordering is guaranteed by the sort above; what is NOT guaranteed is that the
 ## weaker row is the one the pipeline kept, or that the tie-break ran on forecast.)
 if (!(isTRUE(q146$is_variant_rep[2]) && isFALSE(q146$is_variant_rep[1])))
-  stop("[33] the representative Q146* guide is no longer the weaker measurement")
+  stop("[05] the representative Q146* guide is no longer the weaker measurement")
 if (!(q146$forecast_be_score[2] > q146$forecast_be_score[1]))
-  stop("[33] the retained Q146* guide is no longer the higher-forecast one")
+  stop("[05] the retained Q146* guide is no longer the higher-forecast one")
 fwrite(num, file.path(OUT, "numbers.csv"))
 
 cat("=== IPL1 premature stops ===\n")

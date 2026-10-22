@@ -29,10 +29,10 @@ if (!exists("FIG_ROOT")) source("figures/_setup.R")
 
 fig_ipl1_traces <- function(cache = file.path(
       ms_results("11_validation_panel", "05_sanger_genotyping"),
-      "traces", "traces_IPL1.rds")) {
+      "traces", "traces_IPL1.qs")) {
   if (!file.exists(cache))
-    stop("[18] no cached IPL1 traces; run analysis/11_validation_panel/09_sanger_chromatograms.R")
-  tr <- readRDS(cache)
+    stop("[ipl1_traces] no cached IPL1 traces; run analysis/11_validation_panel/09_sanger_chromatograms.R")
+  tr <- qs2::qs_read(cache)
   D <- tr$D; A <- tr$A
   ## the genotype calls, so the strip counts come from the same table the caption reads
   gen <- read.csv(file.path("results", "11_validation_panel",

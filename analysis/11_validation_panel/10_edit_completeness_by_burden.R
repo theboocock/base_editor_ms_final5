@@ -38,7 +38,7 @@ OUT <- ms_results("11_validation_panel", "10_edit_completeness_by_burden")
 
 f <- file.path(ms_results("11_validation_panel", "05_sanger_genotyping"),
                "per_colony_calls.csv")
-if (!file.exists(f)) stop("[15] run 05_sanger_genotyping.R first: ", f)
+if (!file.exists(f)) stop("[10] run 05_sanger_genotyping.R first: ", f)
 d <- fread(f)
 
 EDITING <- c("EDITED", "PARTIAL_MULTI", "MIXED", "TRANSVERSION")  # any conversion at target
@@ -66,7 +66,6 @@ cb <- d[, .(n_colonies   = .N,
                                               c("EDITED", "PARTIAL_MULTI")]), 3),
             n_guides = uniqueN(label)),
         by = n_intended][order(n_intended)]
-fwrite(cb, file.path(OUT, "completeness_by_burden.csv"))
 
 ## ---- 3. trend test, conditional on the colony showing any editing ----------------
 e  <- d[any_edit == TRUE]
