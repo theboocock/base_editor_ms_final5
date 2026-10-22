@@ -472,26 +472,50 @@ compare. Fixed by forcing the plot first. It was the only site in the tree.
 
 ## Next steps, in order
 
-Steps 1, 2 and 6 of the previous list are done (escapes cleared, producers ported,
-requirements written) and have been folded into the sections above. What is left:
+**The tree builds end to end as of 2026-10-21.** Analysis (66 scripts + the root
+`abstract_numbers.R`, 267 result files), 24 figure scripts producing 55 PNGs all
+byte-identical to the pre-prune set, the PyMOL render, the fourteen-tab workbook with
+no empty tab, and `manuscript.Rmd` knitting to 9.4 MB with **0 R errors, 0 `hc()`
+fallback spans and 0 bare NAs in prose**. What is left is small:
 
-1. **The zero-diff knit.** This is the only outstanding thing that would actually prove
-   today's pruning changed nothing a reader sees. 149 names came out of
-   `manuscript.Rmd`, two scripts were removed and two were rewritten, and every check so
-   far has been on the INPUTS -- identical columns, identical files. The document itself
-   has not been rendered since. Knit the pre-prune copy (kept in the session scratchpad)
-   and the current one against the same `results/`, and diff.
-2. **Finish the clean run started 2026-10-21** with `--skip 03_shen_median_adjusted` and
-   that script's directory restored. It is the first run ever to reach the figures, the
-   PyMOL render and the supplementary workbook: the first clean run died at script 20
-   of 65, and before that `08_render_interface.py` and `build_supplementary_tables.py`
-   had never been in `run_all.R` at all.
-3. **Rebuild the 24 figures** and re-confirm the 21-identical / 3-explained split.
-   `figS_effect_distribution` now reads 03 rather than 02 and needs checking against its
-   old PNG; the other 23 should be untouched.
-4. Decide what to do about the **105 orphan result files** (see the dead-weight section).
-   The recommendation is to leave them: no script is wholly dead, and the ones worth
-   acting on were the two where the COMPUTATION was dead, both now cut.
+1. **Two citations resolve in no tree.** `@despres_2020` and `@bloom_ackermann_2014`
+   are cited in the manuscript and appear in no `references.bib` -- not ms_final,
+   ms_final2, ms_final3 or ms_final4. They render as `?` in ms_final4 too. Pre-existing
+   and reader-visible; it needs the actual references, not invented entries.
+2. **15 scripts print a log tag that contradicts their filename**, left over from
+   ms_final4's numbering: `09_gof_biology/04_protein_domains.R` announces itself as
+   `[32]`, and seven tags are used by two scripts each, so a failure in the log cannot
+   be traced to a script by its tag. Nothing parses them -- console output only -- so
+   they are free to fix.
+3. **`02_shen_mean_effect_test.R` no longer tests a mean.** After the 2026-10-21 cuts it
+   computes a median contrast and an ECDF grid. The name is now wrong, and renaming it
+   means moving its output directory or accepting the divergence this tree already
+   tolerates for stability (`_manifest/rename_map.txt`).
+4. **105 orphan result files.** See the dead-weight section. The recommendation stands:
+   leave them. No script is wholly dead, and the two where the COMPUTATION was dead are
+   both cut.
+
+## The one expensive fit, and why it is cached rather than frozen
+
+`03_shen_median_adjusted` is 1,797s of the tree's runtime -- three times every other
+script combined -- because it is 800 full-n weighted linear programs over 145k-227k
+rows. Everything else together is about 10 minutes.
+
+Freezing its output would have been the wrong fix. `data/frozen/` means inputs that
+cannot be derived from anything in the tree; putting a bootstrap result there turns an
+inference from computed into shipped, and it goes stale in silence the moment `cbe_df`
+moves -- which is exactly how `09_class_balanced_gene_score` and
+`survival_vs_screen.csv` came to render stably wrong.
+
+`_scaffolds/cache.R` hashes the content the fit depends on (the rows, the covariate
+blocks, the replicate count, the seed, the clustering variable) and recomputes whenever
+any of it changes. Measured: cold 1,864s, warm **16s**, output byte-identical, and each
+of the five key components verified to invalidate the hash. The cache lives in
+`.cache/` at the tree root rather than under `results/`, so clearing `results/` for a
+clean run keeps it; it is gitignored, so a fresh clone computes everything.
+
+`run_all.R --skip PAT` still exists and is the blunter tool: it keeps whatever is on
+disk whether or not it is still valid. Prefer the cache.
 
 ## How to check the tree, cheaply
 
