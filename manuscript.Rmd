@@ -394,13 +394,6 @@ pva <- local({
 ## Stops vs missense within a gene (source: 09_gof_biology/08_stop_vs_missense_sign.R).
 ## Tests every scored variant of either class, significant or not, so it does not
 ## condition on the callset the way a count of significant calls would.
-svm_csv <- read_csv(paste0("results/09_gof_biology/08_stop_vs_missense_sign/",
-                           "stop_vs_missense_sign.csv"), show_col_types = FALSE)
-svm <- function(g, col) {
-  r <- svm_csv[svm_csv$group == g, ]
-  if (!nrow(r)) stop("no stop-vs-missense row for ", g)
-  r[[col]][1]
-}
 ## read_csv parses the value column as numeric, so a rate that lands on a whole
 ## number ("3.0") would print as "3" beside its one-decimal neighbours. Always read
 ## the present/absent rates through this.
@@ -423,9 +416,6 @@ svm <- function(g, col) {
 # Off-target editing QC across significant hits
 # (source: 04_fitness_genomewide/03_offtarget_edit_predictions.R, OT_MODE=significant)
 # Predicted editing efficiency by variant class (figS_bystander A)
-effc <- read_csv("results/figures_supp/figS_bystander/efficiency_by_class.csv",
-                 show_col_types = FALSE)
-effcls <- function(k) effc$median[effc$cls == k]
 # Off-target confounder test (source: 04_fitness_genomewide/02_offtarget_confound.R)
 otc <- setNames(
   read_csv("results/04_fitness_genomewide/02_offtarget_confound/summary.csv",
@@ -452,23 +442,6 @@ pwc_df <- read_csv("results/05_variant_classes/04_count_power_simulation/numbers
                    show_col_types = FALSE)
 pwc <- setNames(as.numeric(pwc_df$value), pwc_df$metric)
 ## RESTORED 2026-10-21, same reason: both are quoted in METHODS.Rmd only.
-pwc_lam_shift <- local({
-  cc <- read_csv("results/05_variant_classes/04_count_power_simulation/lambda_calibration.csv",
-                 show_col_types = FALSE)
-  base <- cc$se_median_null[cc$chosen]
-  top  <- cc$se_median_null[cc$lam == max(cc$lam)]
-  if (length(base) != 1 || length(top) != 1) NA_real_ else 100 * abs(top / base - 1)
-})
-pwc_s80 <- local({
-  s <- read_csv("results/05_variant_classes/04_count_power_simulation/power_curve_by_stratum.csv",
-                show_col_types = FALSE)
-  d80 <- vapply(split(s, list(s$stratum, s$level), drop = TRUE), function(g) {
-    g <- g[order(g$delta_pct_gen), ]
-    if (all(g$power < 0.8) || all(g$power > 0.8)) return(NA_real_)
-    approx(g$power, g$delta_pct_gen, xout = 0.8, ties = "ordered")$y
-  }, numeric(1))
-  c(lo = min(d80, na.rm = TRUE), hi = max(d80, na.rm = TRUE), n = sum(!is.na(d80)))
-})
 ## How much the STRUCTURE of the overdispersion matters. 03c simulates it independent
 ## across barcode and timepoint (lambda = 0, the row flagged `chosen`); lambda = 1 puts
 ## all of it in a Gamma factor shared across a barcode's timepoints. The percentage
@@ -1481,9 +1454,6 @@ resolution.
 ## position and haplotype attributability) went with the off-window figure on
 ## 2026-10-05: BE-Hive is a BE4/mouse-ES model used nowhere else in the paper, and
 ## nothing quotes those values any more.
-ot_bins <- read_csv("results/figures_supp/figS_offtarget/nearcognate_site_counts.csv",
-                    show_col_types = FALSE)
-ot_bin  <- function(b) ot_bins$pct[ot_bins$bin == b]
 ```
 
 To generate targeted point mutations across the yeast genome, we used the CRISPR base
@@ -1753,7 +1723,6 @@ ucg <- function(k, fmt = "%.1f") if (is.null(.ung)) hc("NA") else
   cp(sprintf(fmt, .ung[[k]] * log(2)))
 ## Magnitude form: the prose supplies the direction ("reduced growth by"), so the
 ## signed value would read "reduced growth by -6.1%".
-uci <- function(k) if (is.null(.ung)) hc("NA") else cp(nf_(.ung[[k]]))
 ucp <- function(k) if (is.null(.ung)) hc("NA") else pfmtc(.ung[[k]])
 
 ## Editing completeness against the number of programmed bases
@@ -1790,24 +1759,6 @@ sg <- function(k) if (is.null(sang)) hc("NA") else cp(nf_(sang[[k]]))
 ## "cleanly edited": call == "EDITED" with no bystander in the window, the protospacer
 ## or the PAM. R34K is a protospacer bystander, so a colony carrying it is edited but
 ## not clean, which is exactly the distinction the trace panel draws.
-sang_t <- local({
-  f <- "results/11_validation_panel/05_sanger_genotyping/per_colony_calls.csv"
-  t <- if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
-  function(lab, k) {
-    if (is.null(t)) return(hc("NA"))
-    x  <- t[t$label == lab, ]
-    ed <- x[x$call == "EDITED", ]
-    cl <- ed$bystander_window == 0 & ed$bystander_proto == 0 & ed$bystander_pam == 0
-    switch(k,
-      n        = cp(nf_(nrow(x))),
-      n_edited = cp(nf_(nrow(ed))),
-      n_clean  = cp(nf_(sum(cl))),
-      n_bys    = cp(nf_(sum(!cl))),
-      pct_lo   = cp(sprintf("%.0f", 100 * min(ed$edit_frac_mean))),
-      pct_hi   = cp(sprintf("%.0f", 100 * max(ed$edit_frac_mean))),
-      hc("NA"))
-  }
-})
 ## Wild-type fraction against colony formation: the internal consistency check that
 ## surviving colonies of a lethal guide are the unedited ones (08 emitter).
 swt <- local({

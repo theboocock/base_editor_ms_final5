@@ -18,7 +18,6 @@
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(cowplot) })
 FIG <- file.path("figures_final", "supplementary")
-RES <- ms_results("figures_supp", "figS_offtarget")
 
 th <- theme_classic(base_size = 10) +
   theme(axis.text = element_text(colour = "black"),
@@ -30,7 +29,6 @@ ot[, bin := factor(fifelse(n_near_le3 >= 3L, "3+", as.character(n_near_le3)),
                    levels = c("0", "1", "2", "3+"))]
 cnt <- ot[, .(n = .N), by = bin][order(bin)]
 cnt[, pct := 100 * n / sum(n)]
-fwrite(cnt, file.path(RES, "nearcognate_site_counts.csv"))
 p_A <- ggplot(cnt, aes(bin, pct)) +
   geom_col(fill = "#8DA0CB", width = 0.7) +
   geom_text(aes(label = sprintf("%.1f%%", pct)), vjust = -0.4, size = 3) +

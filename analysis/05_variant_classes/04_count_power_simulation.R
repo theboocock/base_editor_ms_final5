@@ -453,7 +453,6 @@ cal_curve <- rbindlist(lapply(c(0, 0.5, 1), function(lm_) {
 }))
 LAM <- as.numeric(Sys.getenv("POWER_LAM", "0"))
 cal_curve[, chosen := lam == LAM]
-fwrite(cal_curve, file.path(OUT, "lambda_calibration.csv"))
 SE_SIM_NULL <- cal_curve[lam == LAM, se_median_null]
 if (!length(SE_SIM_NULL)) SE_SIM_NULL <- NA_real_
 cat(sprintf("[calib] LAM = %.2f -> median null se %.5g (%.3fx observed)\n",

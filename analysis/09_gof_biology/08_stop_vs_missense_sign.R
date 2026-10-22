@@ -72,7 +72,6 @@ res <- rbindlist(lapply(grps, function(g) {
 }))
 res[, diff_pct_pos := pct_pos_stop - pct_pos_nonsyn]
 
-fwrite(res, file.path(OUT, "stop_vs_missense_sign.csv"))
 cat("\n== fraction with a positive point estimate, stops vs nonsynonymous ==\n")
 print(res[, .(group, n_stop, n_nonsyn, pct_pos_stop, pct_pos_nonsyn,
               diff_pct_pos, or_sign = round(or_sign, 2), p_sign = signif(p_sign, 3))])

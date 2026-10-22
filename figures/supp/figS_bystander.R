@@ -20,7 +20,6 @@
 
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(cowplot) })
-RES <- ms_results("figures_supp", "figS_bystander")
 FIG <- file.path("figures_final", "supplementary")
 
 th <- theme_classic(base_size = 10) +
@@ -38,12 +37,6 @@ eff <- data.table::copy(cbe_df)[
   is_variant_rep == TRUE & !is.na(estimate) & !is.na(forecast_be_score) &
   CONSEQUENCE %in% CLS]
 eff[, cls := factor(CONSEQUENCE, levels = CLS)]
-eff_sum <- eff[, .(n = .N,
-                   q25    = quantile(forecast_be_score, 0.25),
-                   median = median(forecast_be_score),
-                   q75    = quantile(forecast_be_score, 0.75)), by = cls][order(cls)]
-kw <- kruskal.test(forecast_be_score ~ cls, eff)
-fwrite(cbind(eff_sum, kruskal_p = kw$p.value), file.path(RES, "efficiency_by_class.csv"))
 
 p_A <- ggplot(eff, aes(cls, forecast_be_score, fill = CONSEQUENCE)) +
   geom_violin(scale = "width", width = 0.85, linewidth = 0.25, colour = "grey30") +

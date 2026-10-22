@@ -144,6 +144,10 @@ enr <- sig[dir == "enriched",
 ctx <- per_gene[, .(model_gene_id, essential, n_sig, n_enr_mis, n_enr_stop, n_dep_mis,
                     n_dep_stop, n_stops_scored, median_stop_pct)]
 
+## emit() NO LONGER WRITES ITS TABLES. Both fwrite()s went on 2026-10-22: all four
+## enriching_in_{essential,depleting}_{genes,alleles}.csv files were read by nothing.
+## Its RETURN VALUE is what the script uses (ess_set / dep_set below), so the
+## function stays and only the side effect goes.
 emit <- function(keep, tag) {
   al <- merge(enr[model_gene_id %chin% keep], gl, by = "model_gene_id")
   al <- merge(al, ctx, by = "model_gene_id")
@@ -153,8 +157,6 @@ emit <- function(keep, tag) {
          by = .(model_gene_id, ALIAS, essential, gene_pct, padj, n_dep_mis, n_dep_stop,
                 n_stops_scored, median_stop_pct)]
   setorder(gn, -best_enr)
-  fwrite(gn, file.path(OUT, sprintf("%s_genes.csv", tag)))
-  fwrite(al, file.path(OUT, sprintf("%s_alleles.csv", tag)))
   list(genes = gn, alleles = al)
 }
 

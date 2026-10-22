@@ -65,7 +65,22 @@ for (f in files) {
   d <- dirname(f); b <- basename(f)
   ## A script may read a sibling's output, so the writer is excluded by name rather
   ## than assumed: results/<section>/<dir>/ is written by analysis/<section>/<dir>.R.
+  ##
+  ## EXCEPT WHEN THE WRITER IS ALSO THE READER, which is not an orphan at all and was
+  ## reported as one four times. 12_replication/03_coupled_crispr copies four frozen
+  ## tables into results/ verbatim -- deliberately, "so the frozen inputs are auditable"
+  ## -- and then freads them back; 08_render_interface writes _markers.png and reads it
+  ## again to locate each label by colour. Excluding the writer unconditionally makes
+  ## both look dead, and deleting either would have broken the script that needs it.
+  ## A file whose writer reads it is counted as read.
   writer <- grepl(paste0("/", basename(d), "[.](R|py)$"), readers)
+  if (any(writer)) {
+    ws <- paste(src[writer], collapse = "\n")
+    nread <- length(gregexpr(paste0("(fread|read_csv|read\\.csv|readRDS|qs_read|read_delim|",
+                                    "read_tsv|readPNG|image_read|Image\\.open)[^\\n]{0,80}",
+                                    gsub("([.])", "[.]", b)), ws)[[1]])
+    if (nread > 0L && !grepl("^-1$", nread)) next
+  }
   hit <- vapply(readers, function(r) {
     s <- src[[r]]
     if (grepl(f, s, fixed = TRUE)) return(TRUE)
