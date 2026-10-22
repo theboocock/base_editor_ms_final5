@@ -66,10 +66,23 @@ d[, sub := factor(noncoding_subset, levels = sub_levels)]
 ## x layout (lay) existed only to draw panels A and B of the standalone render. The
 ## adjusted rates the supplement reports come from 03_subclass_rate_adjustment.R, which
 ## fits the same model and writes subclass_adjusted_rates.csv.
+## THE CONTROL ROW IS READ, NOT RECOMPUTED (2026-10-21). This derived it from
+## rguide_df, and so did abstract_numbers.R, which is how the same 24-of-980 reached
+## fig2A from here and fig1C from there by two separate code paths. It now comes from
+## 05_variant_classes/01_class_severity_stats.R, the script that computes depletion
+## rates, which carries it and its Clopper-Pearson interval as a row of its rate table.
+## rg itself stays: the control's per-variant EFFECT SIZES below (ctrl_eff) are this
+## script's own business and are computed nowhere else. Only the RATE is read.
 rg <- data.table::copy(rguide_df)[!is.na(estimate) & !is.na(FDR)]
-rgd <- sum(rg$FDR < 0.05 & rg$estimate < 0); rgn <- nrow(rg); rgb <- binom.test(rgd, rgn)
-ctrl <- data.table(block = "Control", sub = "control", rate = 100 * rgd / rgn,
-                   lo = 100 * rgb$conf.int[1], hi = 100 * rgb$conf.int[2], n = rgn, n_dep = rgd)
+.ctl <- data.table::fread(
+  "results/05_variant_classes/01_class_severity_stats/adjusted_class_essential_rates.csv")[class == "rguide_control"]
+stopifnot(nrow(.ctl) == 1L)
+## rate from the COUNTS, not from .ctl$raw_pct, which the source table rounds to 2 dp.
+## The counts are exact there; the rate is derived here at full precision, so this file
+## is unchanged to the digit from when the script computed the whole thing itself.
+ctrl <- data.table(block = "Control", sub = "control",
+                   rate = 100 * .ctl$n_dep / .ctl$n,
+                   lo = .ctl$lo, hi = .ctl$hi, n = .ctl$n, n_dep = .ctl$n_dep)
 
 
 

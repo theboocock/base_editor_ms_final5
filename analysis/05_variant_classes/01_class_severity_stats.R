@@ -93,7 +93,12 @@ print(adj[, .(step, n, or = round(or, 2), p = signif(p, 3),
 ## pct_cov = the same rate predicted by the covariate-augmented class × essential
 ## model at the covariate mean (all standardized covariates 0), i.e. editing held
 ## at a common value on the SAME callset.
-rate_rows <- d[, .(raw_pct = round(100 * mean(depleted_raw), 2), n = .N),
+## n_dep comes from the data, NOT from round(n * raw_pct / 100). Reconstructing it
+## from a percentage already rounded to 2 dp moves counts by one or two -- 2104 for
+## 2103, 3014 for 3015 -- which is exactly the kind of silent drift this table exists
+## to prevent.
+rate_rows <- d[, .(raw_pct = round(100 * mean(depleted_raw), 2),
+                   n = .N, n_dep = sum(depleted_raw)),
                by = .(class = as.character(CONSEQUENCE),
                       essential = ifelse(ess == 1L, "essential", "non-essential"))]
 .grid <- unique(d[, .(class, ess)])
@@ -115,6 +120,28 @@ ess_test <- rbindlist(lapply(CLASSES, function(cl) {
              or_ess_cov = round(exp(coa[1]), 2), p_ess_cov = signif(coa[4], 3))
 }))
 rate_rows <- merge(rate_rows, ess_test, by = "class", all.x = TRUE)
+
+## THE NON-TARGETING CONTROL ROW LIVES HERE, 2026-10-21, because this is the script
+## that computes depletion rates. It was computed TWICE before: abstract_numbers.R
+## derived it for per_class_rates.csv (as a rounded STRING, "2.4%", no interval) and
+## 08_noncoding/02_noncoding_rates_and_loci.R derived it again for its pooled table
+## (numeric, with a Clopper-Pearson interval). One number, two code paths, two main
+## figures -- fig1C took the first and fig2A the second. Both now read this row.
+##
+## n_dep and the interval are emitted for EVERY row, not just the control, so a reader
+## that wants the counts behind a rate does not have to go to a different table for it.
+## The covariate columns are NA for the control: there is no class x essentiality model
+## for guides that target nothing, and filling them would invent a fit.
+rg <- as.data.table(rguide_df)[!is.na(estimate) & !is.na(FDR)]
+.rgd <- sum(rg$FDR < 0.05 & rg$estimate < 0); .rgn <- nrow(rg)
+.rgb <- binom.test(.rgd, .rgn)$conf.int
+rate_rows <- rbind(rate_rows,
+  data.table(class = "rguide_control", essential = NA_character_,
+             raw_pct = round(100 * .rgd / .rgn, 2), n = .rgn, pct_cov = NA_real_,
+             or_ess = NA_real_, p_ess = NA_real_, or_ess_cov = NA_real_,
+             p_ess_cov = NA_real_, n_dep = .rgd), fill = TRUE)
+rate_rows[, `:=`(lo = NA_real_, hi = NA_real_)]
+rate_rows[class == "rguide_control", `:=`(lo = 100 * .rgb[1], hi = 100 * .rgb[2])]
 fwrite(rate_rows, file.path(OUT, "adjusted_class_essential_rates.csv"))
 
 ## synonymous-vs-nonsynonymous depletion contrast within each essentiality

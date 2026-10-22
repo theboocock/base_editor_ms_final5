@@ -41,56 +41,35 @@ cat(sprintf("[library]  targeting guides: %s   library total (incl. controls): %
             format(n_targeting, big.mark = ","),
             format(n_library,   big.mark = ",")))
 
-# ---- 2. Raw variant calls --------------------------------------------------
-dt <- as.data.table(cbe_df)[is_variant_rep == TRUE][!is.na(estimate) & !is.na(FDR)]
+# ---- 2. Per-class rates: READ, DO NOT RECOMPUTE ----------------------------
+# This script used to derive all of this from cbe_df itself, which made it a second,
+# parallel computation of numbers that analysis scripts already produce. They agreed
+# to the digit, so nothing was ever wrong -- but two code paths to one number is the
+# drift this tree keeps getting bitten by, and it is why 06_gene_level/01 carries a
+# comment about staying consistent with the DFE paragraph. There is one path now.
+#
+# WHAT WENT, AND WHERE IT LIVES:
+#   per-class x essential rates   -> 05_variant_classes/01_class_severity_stats
+#   genome-wide FDR<0.05 totals   -> 04_fitness_genomewide/01_overall_sig_counts
+#   non-targeting control rate    -> 05_variant_classes/01 (as a row of the same table)
+# A console-only block also went with it: `dt`/`tab` loaded cbe_df, aggregated, and
+# print()ed, feeding nothing that is written.
+#
+# WHAT STAYS THIS SCRIPT'S OWN: the guide-level counts in section 4b. They are taken
+# over every scored guide with NO is_variant_rep dedup, because the abstract reports
+# guide counts and that dedup is a variant-level convention introduced in Results.
+# Nothing else in the tree computes them.
+RATES <- data.table::fread(
+  "results/05_variant_classes/01_class_severity_stats/adjusted_class_essential_rates.csv")
+stopifnot(nrow(RATES) == 9L)
 
-dt[, depleted := FDR < 0.05 & estimate < 0]
-dt[, enriched := FDR < 0.05 & estimate > 0]
-dt[, sig_any  := FDR < 0.05]
-
-# Class buckets matching abstract framing
-dt[, class := fcase(
-  CONSEQUENCE == "stop_gained",   "PTC",
-  CONSEQUENCE == "nonsynonymous", "nonsynonymous",
-  CONSEQUENCE == "synonymous",    "synonymous",
-  default = "noncoding"
-)]
-
-# ---- 3. Per-class x essential breakdown ------------------------------------
-tab <- dt[, .(
-  n         = .N,
-  n_dep_fdr = sum(depleted, na.rm = TRUE)
-), by = .(class, essential)][order(class, essential)]
-tab[, frac_dep := n_dep_fdr / n]
-
-cat("\n[per-class x essential, raw FDR < 0.05 depleted]\n")
-print(tab)
-
-# ---- 3b. Per-class callset for the VARIANT-CLASS section + Fig 1C -----------
-# Row set = the four targeting classes with complete editing covariates, which is
-# the set every per-class rate in the manuscript is computed over.
-TARGET_CLASSES <- c("nonsynonymous", "stop_gained", "synonymous", "noncoding")
-adj <- as.data.table(cbe_df)[is_variant_rep == TRUE & CONSEQUENCE %in% TARGET_CLASSES &
-                     !is.na(forecast_be_score) & !is.na(bases.edited) &
-                     !is.na(essential) & !is.na(estimate) & !is.na(FDR)]
-adj[, class := fcase(
-  CONSEQUENCE == "stop_gained",   "PTC",
-  CONSEQUENCE == "nonsynonymous", "nonsynonymous",
-  CONSEQUENCE == "synonymous",    "synonymous",
-  default = "noncoding")]
-adj[, depleted_raw := FDR < 0.05 & estimate < 0]
-tab_rep <- adj[, .(n = .N, n_dep_fdr = sum(depleted_raw, na.rm = TRUE)),
-               by = .(class, essential)][order(class, essential)]
-tab_rep[, frac_dep := n_dep_fdr / n]
-cat("\n[per-class x essential, FDR < 0.05 depleted]\n")
-print(tab_rep)
-
-abstract_rates <- tab_rep[, .(
-  class, essential,
-  rate_pct = sprintf("%.1f%%", 100 * frac_dep),
-  n_dep    = n_dep_fdr,
-  n_total  = n
-)]
+.cls <- RATES[class != "rguide_control"]
+.cls[, `:=`(class     = fifelse(class == "stop_gained", "PTC", class),
+            essential = essential == "essential")]
+setorder(.cls, class, essential)
+abstract_rates <- .cls[, .(class, essential,
+                           rate_pct = sprintf("%.1f%%", 100 * n_dep / n),
+                           n_dep, n_total = n)]
 
 # Non-targeting rguide control floor (the grey control bar in Fig 1C): the same
 # variant-level FDR<0.05 depletion rate, on control guides that install no edit.
@@ -100,29 +79,45 @@ abstract_rates <- tab_rep[, .(
 # Controls install no edit, so they have no editing covariates and no
 # covariate-adjusted counterpart. The class-vs-control comparison in the Rmd is
 # therefore reported on measured rates alone, by construction not by choice.
-rg <- as.data.table(rguide_df)[!is.na(estimate) & !is.na(FDR)]
+# READ, DO NOT RECOMPUTE (2026-10-21). This derived the rate from rguide_df itself
+# until now, and so did 08_noncoding/02_noncoding_rates_and_loci.R -- one number, two
+# code paths, feeding two different main figures (fig1C from here, fig2A from there).
+# It now comes from 05_variant_classes/01_class_severity_stats.R, which is the script
+# that computes depletion rates, and which carries it as an ordinary row of its rate
+# table. Nothing stops the two from agreeing any more; there is only one of them.
+.ctl <- data.table::fread("results/05_variant_classes/01_class_severity_stats/adjusted_class_essential_rates.csv")[class == "rguide_control"]
+stopifnot(nrow(.ctl) == 1L)
 abstract_rates <- rbind(abstract_rates, data.table(
   class     = "rguide_control",
   essential = NA,
-  rate_pct  = sprintf("%.1f%%", 100 * mean(rg$FDR < 0.05 & rg$estimate < 0)),
-  n_dep     = sum(rg$FDR < 0.05 & rg$estimate < 0),
-  n_total   = nrow(rg)))
+  ## from the COUNTS, not from .ctl$raw_pct. raw_pct is already rounded to 2 dp, and
+  ## rounding that again to 1 dp turns 24/980 = 2.44897959 into "2.5%" by way of 2.45.
+  ## The counts are exact in the source table, so the one-decimal string is derived
+  ## from them and the printed value is unchanged.
+  rate_pct  = sprintf("%.1f%%", 100 * .ctl$n_dep / .ctl$n),
+  n_dep     = .ctl$n_dep,
+  n_total   = .ctl$n))
 
 readr::write_csv(abstract_rates, file.path(OUT_DIR, "per_class_rates.csv"))
 
-# ---- 4. Genome-wide totals (FDR < 0.05) -------------------------------------
-# Same row set as the per-class rates above, so the totals and the per-class cells
-# are one arithmetic system: summing n_dep over the cells reproduces n_depleted.
-adj[, `:=`(enriched_raw = FDR < 0.05 & estimate > 0,
-           sig_any_raw  = FDR < 0.05)]
-n_scored   <- nrow(adj)
-n_depleted <- sum(adj$depleted_raw, na.rm = TRUE)
-n_enriched <- sum(adj$enriched_raw, na.rm = TRUE)
-n_sig_any  <- sum(adj$sig_any_raw,  na.rm = TRUE)
-
-frac_depleted   <- n_depleted / n_scored
-frac_enriched   <- n_enriched / n_scored
-frac_sig_any    <- n_sig_any  / n_scored
+# ---- 4. Genome-wide totals (FDR < 0.05): READ ------------------------------
+# Same row set as the per-class cells above, so summing n_dep over the cells still
+# reproduces n_depleted -- 04_fitness_genomewide/01 computes over exactly those rows.
+SIG <- data.table::fread(
+  "results/04_fitness_genomewide/01_overall_sig_counts/sig_summary.csv")
+.s <- function(dir) SIG[column == "FDR" & direction == dir][1]
+n_scored   <- .s("any")$n
+n_sig_any  <- .s("any")$n_sig
+n_depleted <- .s("depleted")$n_sig
+n_enriched <- .s("enriched")$n_sig
+## fractions from the COUNTS, not from sig_summary.csv's frac_sig column. fwrite
+## writes it at ~15 significant digits, so reading it back loses the last digit of the
+## double -- 0.05838339368672214 came back as 0.0583833936867221. The counts are exact
+## integers in that file; dividing here reproduces the original bit for bit. The rule
+## that keeps coming up: single-source the counts, derive the rates.
+frac_depleted <- n_depleted / n_scored
+frac_enriched <- n_enriched / n_scored
+frac_sig_any  <- n_sig_any  / n_scored
 
 # ---- 4b. Guide-level totals (NO dedup) -------------------------------------
 # The abstract reports guide-level counts (every scored guide, not collapsed to
@@ -136,8 +131,8 @@ n_guides_enriched <- gt[FDR < 0.05 & estimate > 0, .N]
 frac_guides_sig   <- n_guides_sig / n_guides_scored
 
 # Noncoding all-cells total (measured callset)
-n_noncoding_dep <- sum(tab_rep[class == "noncoding", n_dep_fdr])
-n_noncoding     <- sum(tab_rep[class == "noncoding", n])
+n_noncoding_dep <- sum(abstract_rates[class == "noncoding", n_dep])
+n_noncoding     <- sum(abstract_rates[class == "noncoding", n_total])
 
 cat(sprintf("\n[genome-wide]  scored = %s\n", format(n_scored, big.mark = ",")))
 cat(sprintf("               significant (any direction, FDR<0.05) = %s (%.2f%%)\n",
@@ -170,22 +165,22 @@ cat(sprintf("  enriched (gain of fitness):       %s (%.1f%% of sig)\n\n",
             format(n_enriched, big.mark = ","),
             100 * n_enriched / n_sig_any))
 cat("Per-class essential-gene rates:\n")
-ess_rows <- tab_rep[essential == TRUE]
+ess_rows <- abstract_rates[essential == TRUE]
 for (i in seq_len(nrow(ess_rows))) {
   cat(sprintf("  %-15s essential:  %.1f%%  (%s / %s)\n",
               ess_rows$class[i],
-              100 * ess_rows$frac_dep[i],
-              format(ess_rows$n_dep_fdr[i], big.mark = ","),
-              format(ess_rows$n[i],         big.mark = ",")))
+              100 * ess_rows$n_dep[i] / ess_rows$n_total[i],
+              format(ess_rows$n_dep[i],   big.mark = ","),
+              format(ess_rows$n_total[i], big.mark = ",")))
 }
 cat("\nPer-class non-essential-gene rates (for floor framing):\n")
-ne_rows <- tab_rep[essential == FALSE]
+ne_rows <- abstract_rates[essential == FALSE]
 for (i in seq_len(nrow(ne_rows))) {
   cat(sprintf("  %-15s non-essential: %.1f%%  (%s / %s)\n",
               ne_rows$class[i],
-              100 * ne_rows$frac_dep[i],
-              format(ne_rows$n_dep_fdr[i], big.mark = ","),
-              format(ne_rows$n[i],         big.mark = ",")))
+              100 * ne_rows$n_dep[i] / ne_rows$n_total[i],
+              format(ne_rows$n_dep[i],   big.mark = ","),
+              format(ne_rows$n_total[i], big.mark = ",")))
 }
 cat(sprintf("\nNoncoding (essential + non-essential) depleted total: %s\n",
             format(n_noncoding_dep, big.mark = ",")))

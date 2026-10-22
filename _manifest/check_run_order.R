@@ -41,6 +41,20 @@ key <- sub("^analysis/(.*)\\.R$", "\\1", scripts)
 ##    message, which is how a renumbered script came to be dropped silently.
 missing <- scripts[!file.exists(scripts)]
 
+## 1b. AND EVERY SCRIPT ON DISK MUST BE LISTED. This check validated only the scripts
+##     IN the list for its first few hours of life, and so could not see the opposite
+##     failure: a script sitting in analysis/ that nothing ever runs. There were five,
+##     every one of them live -- 08_noncoding/02_noncoding_rates_and_loci feeds fig2A,
+##     a MAIN figure panel, plus three analysis scripts; 09_gof_biology/06_panel_criterion
+##     feeds manuscript.Rmd; 11_validation_panel/03_editing_survival feeds two scripts
+##     that ARE listed. The tree as listed could not build itself, and no clean run
+##     would have said so until it reached them.
+##
+##     _archive/ and _-prefixed helpers are excluded: they are deliberately not run.
+ondisk <- list.files("analysis", recursive = TRUE, pattern = "[.]R$")
+ondisk <- ondisk[!grepl("_archive|(^|/)_", ondisk)]
+unlisted <- setdiff(file.path("analysis", ondisk), scripts)
+
 ## 2. results/<section>/<dir> is produced by analysis/<section>/<dir>.R, so a read of
 ##    one whose producer sits LATER in the list is a forward dependency. Both spellings
 ##    are matched: the literal path, and the ms_results("<section>", "<dir>") form.
@@ -73,6 +87,12 @@ if (length(missing)) {
   for (m in missing) message("  ", m)
   message("")
 }
+if (length(unlisted)) {
+  ok <- FALSE
+  message("ON DISK BUT NEVER RUN: ", length(unlisted), "\n")
+  for (m in unlisted) message("  ", m)
+  message("\nAdd each to ANALYSIS in run_all.R, or move it to analysis/_archive/.\n")
+}
 if (length(bad)) {
   ok <- FALSE
   b <- do.call(rbind, bad)
@@ -83,5 +103,5 @@ if (length(bad)) {
   message("\nMove the producer earlier, or the consumer later, in run_all.R's ANALYSIS.")
 }
 if (ok) message("RUN ORDER OK: ", length(scripts),
-                " scripts, all present, no forward dependencies")
+                " scripts, all present, all of analysis/ listed, no forward dependencies")
 quit(status = if (ok) 0 else 1)

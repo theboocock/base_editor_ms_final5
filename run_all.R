@@ -135,6 +135,14 @@ run_pymol <- function(path, label) {
 ANALYSIS <- c(
   "analysis/01_modular_platform/01_wetlab_optimization.R",
   "analysis/02_screen_design/01_library_composition.R",
+  ## FIVE SCRIPTS WERE ON DISK AND NOT IN THIS LIST until 2026-10-21, every one of them
+  ## live: 08_noncoding/02_noncoding_rates_and_loci feeds fig2A (a MAIN figure panel)
+  ## and three analysis scripts, 09_gof_biology/06_panel_criterion feeds manuscript.Rmd,
+  ## 11_validation_panel/03_editing_survival feeds two scripts that ARE listed. The tree
+  ## as listed could not build itself. They were invisible because the order check only
+  ## validated the scripts IN the list and never asked what was on disk but absent --
+  ## the same blind spot that let abstract_numbers.R sit at the root unlisted.
+  "analysis/02_screen_design/02_multi_edit_breakdown.R",
   "analysis/02_screen_design/03_gedit_reproducibility.R",
   "analysis/02_screen_design/04_cbe_targetable_saturation.R",
   "analysis/02_screen_design/05_gene_coverage_by_orf_class.R",
@@ -145,6 +153,17 @@ ANALYSIS <- c(
   "analysis/04_fitness_genomewide/01_overall_sig_counts.R",
   "analysis/04_fitness_genomewide/02_offtarget_confound.R",
   "analysis/05_variant_classes/01_class_severity_stats.R",
+  ## ROOT SCRIPT. abstract_numbers.R is not under analysis/, so every sweep that walked
+  ## analysis/ missed it -- including this list, until 2026-10-21. It writes
+  ## results/abstract_numbers/per_class_rates.csv, which
+  ## 06_gene_level/01_ptc_essential_validation.R reads with a bare fread(), so a clean
+  ## run died at script 20 of 61 on a missing file.
+  ##
+  ## IT GOES HERE AND NOT EARLIER: it reads 02_screen_design/01_library_composition's
+  ## table AND, since 2026-10-21, the non-targeting control row from
+  ## 05_variant_classes/01_class_severity_stats. It is not a leaf, and placing it at
+  ## the top of the list would have recreated the same bug one script earlier.
+  "abstract_numbers.R",
   "analysis/05_variant_classes/02_shen_mean_effect_test.R",
   "analysis/05_variant_classes/03_shen_median_adjusted.R",
   "analysis/05_variant_classes/04_count_power_simulation.R",
@@ -167,6 +186,8 @@ ANALYSIS <- c(
   ## script's RNA-locus table, so a clean run needs it first. It is a leaf producer --
   ## it reads no other section's results -- so running it early costs nothing.
   "analysis/10_natural_variants/03_noncoding_gene_scores.R",
+  "analysis/08_noncoding/02_noncoding_rates_and_loci.R",
+  "analysis/08_noncoding/07_srp54_interface.R",
   "analysis/08_noncoding/03_subclass_rate_adjustment.R",
   "analysis/08_noncoding/04_predictor_by_class.R",
   ## OUT OF NUMERIC ORDER ON PURPOSE. 05_variant_classes/09 reads
@@ -180,6 +201,7 @@ ANALYSIS <- c(
   "analysis/08_noncoding/05_scr1_structure_domains.R",
   "analysis/08_noncoding/06_srpdb_global_alignment.R",
   "analysis/09_gof_biology/01_ung1_variant_numbers.R",
+  "analysis/09_gof_biology/06_panel_criterion.R",
   "analysis/09_gof_biology/02_mating_pathway_comprehensive.R",
   "analysis/09_gof_biology/03_stop_enriched_missense_depleted.R",
   "analysis/09_gof_biology/04_protein_domains.R",
@@ -190,6 +212,7 @@ ANALYSIS <- c(
   "analysis/10_natural_variants/02_natural_occurrence_by_effect.R",
   "analysis/11_validation_panel/01_guide_estimates.R",
   "analysis/11_validation_panel/02_primer_design.R",
+  "analysis/11_validation_panel/03_editing_survival.R",
   "analysis/11_validation_panel/04_survival_vs_screen.R",
   "analysis/11_validation_panel/05_sanger_genotyping.R",
   "analysis/11_validation_panel/06_panel_identity.R",
