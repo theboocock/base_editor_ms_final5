@@ -23,6 +23,12 @@
 #                      INSIDE pymol rather than under python -- hence its own runner
 #                      in run_all.R -- and makes the two PNGs figS_srp54_structure
 #                      draws. A clean run without it produces a figure with no input.
+#   pillow             08_render_interface.py again: once PyMOL has rendered the
+#                      markers it reads that PNG back and locates each label by
+#                      colour, so label positions move with the molecule instead of
+#                      being typed in. It is imported 360 lines down, long after the
+#                      first PNG is written -- which is why its absence looked like a
+#                      success and only surfaced three figures later.
 #   primer3-py         the thermodynamics under primer3_panel
 #   primer3_panel      baseeditor/primer3_panel, used by
 #                      analysis/11_validation_panel/02_primer_design.R
@@ -41,5 +47,6 @@ dependencies:
   - pip
   - pip:
       - openpyxl==3.1.5
+      - pillow
       - primer3-py==2.3.0
       - -e ../primer3_panel

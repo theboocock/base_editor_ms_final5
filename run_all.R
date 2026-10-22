@@ -122,7 +122,16 @@ run_pymol <- function(path, label) {
   launcher <- Sys.getenv("MS5_PYMOL", unset = "conda run -n pymol pymol")
   parts <- strsplit(launcher, " +")[[1]]
   t0 <- Sys.time()
-  st <- system2(parts[1], c(parts[-1], "-cq", shQuote(path)), stdout = "", stderr = "")
+  ## PYMOL RETURNS 0 AFTER AN UNCAUGHT TRACEBACK, so the exit code cannot be trusted.
+  ## On 2026-10-21 the render died at `from PIL import Image` -- 360 lines in, after two
+  ## of its four outputs were already on disk -- and pymol still exited 0. run_all
+  ## printed "ok 4s" and carried on; the failure surfaced three figures later, as
+  ## figS_scr1_conservation stopping on a PNG that was never written. Capturing the
+  ## output and failing on a Traceback moves the error back to where it happened.
+  out <- system2(parts[1], c(parts[-1], "-cq", shQuote(path)), stdout = TRUE, stderr = TRUE)
+  st  <- attr(out, "status"); st <- if (is.null(st)) 0L else st
+  writeLines(out)
+  if (any(grepl("Traceback (most recent call last)", out, fixed = TRUE))) st <- 1L
   dt <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")))
   if (st != 0L)
     stop(sprintf("[%s] FAILED: %s\n  Needs PyMOL (conda env `pymol`, pymol-open-source 3.1.0).\n  Override the launcher with MS5_PYMOL.",

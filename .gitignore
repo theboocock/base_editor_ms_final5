@@ -2,6 +2,11 @@
 # below, so tracking it would version the same information twice and make every run a
 # diff. The point of the tree is that these are reproducible.
 results/
+
+# Content-hashed cache for the one genuinely expensive fit (see _scaffolds/cache.R).
+# NOT under results/, so clearing results/ for a clean run keeps it -- that is exactly
+# when it is most useful. A fresh clone has none and computes everything.
+.cache/
 figures_final/
 supplementary_tables.xlsx
 manuscript.html

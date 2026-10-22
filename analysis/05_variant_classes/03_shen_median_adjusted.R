@@ -29,6 +29,7 @@
 
 source("load_frozen.R")
 source("_scaffolds/units.R")  # HOURS_PER_GENERATION, pct_per_gen()
+source("_scaffolds/cache.R")  # ms_cache()
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({ library(data.table); library(quantreg) })
 
@@ -80,13 +81,32 @@ fit_median <- function(d, blocks, lab, stratum) {
 }
 
 STRATA <- list(list("all guides", cb), list("bases.edited==1", cb[bases.edited == 1]))
-res <- rbindlist(lapply(STRATA, function(s)
-  rbindlist(lapply(names(BLOCKS), function(k) {
-    bl <- BLOCKS[[k]]
-    ## bases_edited_z is constant on the single-edit stratum
-    if (s[[1]] == "bases.edited==1") bl <- setdiff(bl, "bases_edited_z")
-    fit_median(s[[2]], bl, k, s[[1]])
-  }))))
+
+## CACHED, 2026-10-21. These four fits are 1797 of the tree's ~2400 seconds -- three
+## times every other script combined -- and they are 800 full-n weighted linear
+## programs over 145k-227k rows. Nothing about them changes when an unrelated script
+## is edited, which is most of what happens during a working day.
+##
+## The key is the CONTENT the fits depend on: the two strata's rows, the covariate
+## block definitions, the replicate count, the seed and the clustering variable. Change
+## any one and the hash changes and all four refit. A cache that can go stale would be
+## worse than no cache -- see _scaffolds/cache.R for why this is not a freeze.
+##
+## The seed is in the key because set.seed(1L) above governs the bootstrap draws; if it
+## moves, the intervals move, and a cache that ignored it would hand back the old ones.
+res <- ms_cache(
+  key = list(what = "03_shen_median_adjusted/res",
+             rows = lapply(STRATA, function(s) s[[2]]),
+             blocks = BLOCKS, R_BOOT = R_BOOT, seed = 1L,
+             cluster_on = "model_gene_id", tau = 0.5, method = "fn"),
+  label = "shen_median_adjusted",
+  expr = rbindlist(lapply(STRATA, function(s)
+    rbindlist(lapply(names(BLOCKS), function(k) {
+      bl <- BLOCKS[[k]]
+      ## bases_edited_z is constant on the single-edit stratum
+      if (s[[1]] == "bases.edited==1") bl <- setdiff(bl, "bases_edited_z")
+      fit_median(s[[2]], bl, k, s[[1]])
+    })))))
 
 ## observed (unconditional) class medians, so the adjusted shift can be read against
 ## the descriptive numbers the main text quotes
