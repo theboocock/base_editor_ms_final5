@@ -1,0 +1,128 @@
+# ms_final5 R dependencies
+
+# Versions are what the tree was last verified against, on R 4.5.1.
+# Generated 2026-10-21 by scanning library()/require()/pkg:: across the tree,
+# then corrected by hand -- see the two notes at the bottom, both of which cost
+# a real bug.
+
+## Core data and IO
+data.table                             1.18.4
+qs2                                    0.2.2
+qs                                     0.27.3
+readr                                  2.2.0
+readxl                                 1.4.5
+tibble                                 3.3.1
+dplyr                                  1.2.0
+
+## Document
+knitr                                  1.50
+rmarkdown                              2.29
+
+## Graphics
+ggplot2                                4.0.2
+ggrepel                                0.9.6
+ggbeeswarm                             0.7.3
+gggenes                                0.7.0
+ggseqlogo                              0.2.2
+patchwork                              1.3.2
+cowplot                                1.2.0
+scales                                 1.4.0
+ragg                                   1.4.0
+png                                    0.1.8
+hexbin                                 1.28.6
+
+## Statistics
+lme4                                   1.1.38
+fixest                                 0.13.2
+quantreg                               6.1
+car                                    3.1.3
+epitools                               0.5.10.1
+pROC                                   1.19.0.1
+PRROC                                  1.4
+
+## Bioconductor: sequence and annotation
+GenomicRanges                          1.62.1
+GenomicFeatures                        1.62.0
+VariantAnnotation                      1.56.0
+rtracklayer                            1.69.1
+Biostrings                             2.78.0
+pwalign                                1.6.0
+BSgenome.Scerevisiae.UCSC.sacCer3      1.4.0
+sangerseqR                             1.46.0
+
+## Bioconductor: enrichment
+clusterProfiler                        4.18.4
+AnnotationDbi                          1.71.1
+GO.db                                  3.22.0
+org.Sc.sgd.db                          3.22.0
+
+## Local packages
+## yeastannot            baseeditor/yeastannot -- R CMD INSTALL. Owns the GO annotation:
+##                       snapshot_go_annotation() builds data/frozen/go_annotation.qs,
+##                       build_gene2go()/go_terms() read it.
+
+## NOTE ON GO.db AND org.Sc.sgd.db. They are BUILD-TIME only for the two
+## over-representation tests: freeze/07 takes the snapshot, and after that
+## 09_gof_biology/07_panel_criterion_go.R and 12_replication/02_condition_pathway_enrichment.R
+## read the snapshot and never touch either database. That is the point -- org.Sc.sgd.db
+## reships a new ORF->GO mapping twice a year, so an unpinned enrichment gives different
+## answers on different machines.
+##
+## 06_gene_level/05_gsea.R IS STILL UNPINNED. It calls gseGO(OrgDb = org.Sc.sgd.db)
+## directly, inside a tryCatch that returns NULL on error -- so a release that moves the
+## annotation writes an EMPTY CSV rather than failing. GSEA runs on a ranked list rather
+## than a gene set, so converting it is a real change, not a swap. Outstanding.
+
+## Two things a scan cannot find
+
+## 1. hexbin IS NOT NAMED ANYWHERE IN THIS TREE.
+## figure1 panel B and figS_reproducibility panel A call ggplot2::geom_hex(), which
+## loads hexbin at DRAW time. Without it ggplot2 emits a warning, not an error -- the
+## figure saves with an empty panel and the build reports success. figure1 and
+## figS_reproducibility both shipped that way until 2026-10-21, and the only reason it
+## was caught is that their PNGs were byte-compared against ms_final4. A static scan of
+## library()/:: calls will never list it. Any package reached through a ggplot geom or
+## stat has the same problem.
+
+## 2. org.Sc.sgd.db AND GO.db ARE NO LONGER RUNTIME DEPENDENCIES  (changed 2026-10-21).
+## All three GO consumers now read the pinned snapshot through yeastannot, so the two
+## Bioconductor annotation packages are touched only by freeze/07, which rebuilds it.
+## Install them to REBUILD the snapshot; you do not need them to run the tree.
+## The three, because an earlier version of this note listed one and was wrong:
+## 09_gof_biology/07_panel_criterion_go.R, 06_gene_level/05_gsea.R (converted from
+## gseGO(OrgDb=) to GSEA(TERM2GENE=), and its tryCatch removed -- it swallowed every
+## error and wrote an EMPTY CSV) and 12_replication/02_condition_pathway_enrichment.R,
+## which had been reading the database live and was on nobody's list.
+##
+## yeastannot IS a runtime dependency, and it is not on CRAN:
+##     R CMD INSTALL <path to baseeditor>/yeastannot
+
+## Also required outside R  (run_all.R checks each before it runs the step)
+##
+## ALL FOUR ARE IN environment.yml BESIDE THIS FILE, as one conda env:
+##     conda env create -f environment.yml    # from THIS directory -- the editable
+##     conda activate ms_final5               # primer3_panel path is relative to cwd
+## Built and verified 2026-10-21: python 3.11.17, openpyxl 3.1.5, primer3-py 2.3.0,
+## primer3_panel 0.1.0 (editable, resolving to the sibling checkout), pymol 3.1.0.
+##
+## primer3-panel          baseeditor/primer3_panel -- pip install -e, needs primer3-py.
+##                        analysis/11_validation_panel/02_primer_design.R
+## openpyxl               build_supplementary_tables.py, which writes the fourteen-tab
+##                        supplementary_tables.xlsx the manuscript promises the reader.
+## PyMOL                  pymol-open-source 3.1.0, conda-forge. It is why the env is
+##                        python 3.11: the package is built per interpreter version.
+##                        analysis/08_noncoding/08_render_interface.py; its two PNGs are
+##                        what figS_srp54_structure draws.
+## ImageMagick            only for comparing figures against ms_final4, not for building
+##
+## MS5_PYTHON  names the interpreter for the python steps
+## MS5_PYMOL   names the PyMOL launcher
+## MS5_PRIMER3 names the primer3-panel console script, if not on PATH
+##
+## SET MS5_PYTHON EVEN IF python3 IS ON PATH. The default resolves the FIRST python3 on
+## PATH, and on the machine this was verified on that is /usr/bin/python3, which has
+## neither openpyxl nor primer3 -- while the interpreter that has them sits further down
+## the same PATH. The gate in run_all.R catches it with a clear error rather than a bad
+## workbook, but the fix is to name the environment's interpreter:
+##     export MS5_PYTHON=$(conda run -n ms_final5 python -c 'import sys;print(sys.executable)')
+##     export MS5_PYMOL="conda run -n ms_final5 pymol"

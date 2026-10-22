@@ -1,0 +1,27 @@
+# ms_final5 script/output renames, for byte-comparing against ms_final4.
+#
+# WHY THIS FILE EXISTS. Comparing results/<section>/<dir> against the SAME path in
+# ms_final4 is wrong wherever a script was renumbered: the output directory is named
+# after the script, so a rename moves the output too. Comparing 06_gene_level/05_gsea
+# against ms_final4's 06_gene_level/05_gsea finds an unrelated old directory and reports
+# a difference that is not one. Use this mapping instead.
+#
+# format:  <ms_final5 path>|<ms_final4 path>
+# Anything not listed here kept its name.
+
+# ---- 06_gene_level: 17 scripts collapsed to 6, renumbered ----
+06_gene_level/02_gene_score|06_gene_level/09_class_balanced_gene_score
+06_gene_level/03_gene_reproducibility|06_gene_level/08b_gene_reproducibility
+06_gene_level/04_gene_score_numbers|06_gene_level/15_balanced_score_numbers
+06_gene_level/05_gsea|06_gene_level/10_gsea_class_balanced
+06_gene_level/06_gal_pathway_recovery|06_gene_level/03_gal_pathway_recovery
+
+# ---- figures: the supplementary tree was restructured ----
+# ms_final4 wrote supplementary figure results under results/11_supplementary_figures/;
+# ms_final5 writes them under results/figures_supp/.
+figures_supp/figS_screen_design|11_supplementary_figures/11_screen_design
+
+# ---- note: 12_replication/02b ----
+# NOT a rename. 01_carbon_source_comparison.R writes to 01_carbon_source_comparison/ in
+# BOTH trees -- the output directory simply does not match the script name. Listed here
+# only so the next person does not go looking for a missing producer.

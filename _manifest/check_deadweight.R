@@ -1,0 +1,118 @@
+#!/usr/bin/env Rscript
+## ms_final5/check_deadweight.R
+##
+## THE INCLUSION TEST, AUTOMATED. check_selfcontained.R asks whether a path escapes the
+## tree. This asks the other question the tree exists to answer: does a reader actually
+## depend on this? Two kinds of dead weight, which are the same bug at two depths:
+##
+##   A. RESULT FILES NOTHING READS. A script computes and writes a table, and no Rmd,
+##      figure, downstream script or the workbook ever opens it.
+##   B. Rmd VARIABLES NOTHING PRINTS. The document reads a file into a name and the
+##      name is never used -- so the file passes test A on a technicality while still
+##      reaching no reader. This is how `.ppmv`, `scr1v` and the five `shen_*` names
+##      survived; a read is not a use.
+##
+## IT WORKS FROM WHAT WAS PRODUCED, NOT FROM WHAT THE CODE SAYS. Resolving
+## file.path(OUT, "x.csv") back to a results path means parsing every writer's OUT, and
+## `numbers.csv` alone is written by thirty scripts, so basenames cannot be matched on
+## their own. Walking results/ instead gives every file at its real path for free.
+## Run it after a build; it needs results/ to be populated.
+##
+##     Rscript check_deadweight.R              # against results/
+##     Rscript check_deadweight.R <dir>        # against a snapshot of results/
+##
+## A FINDING IS A QUESTION, NOT A VERDICT. Four of these are load-bearing by a route
+## the scan cannot see -- a file read by a path this builds from a variable, say -- so
+## read each one before cutting it. It has been wrong in that direction before.
+
+args <- commandArgs(trailingOnly = TRUE)
+## Lives in _manifest/ rather than the tree root: it is a cleanup helper, not part of
+## what ships. So the root is one level up from this file, not the file's own directory.
+setwd(file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=",
+                        commandArgs(FALSE), value = TRUE)[1]))), ".."))
+RES <- if (length(args)) args[1] else "results"
+if (!dir.exists(RES)) stop("no results directory: ", RES, "\n  Build the tree first.")
+
+## Everything that could possibly read a result. freeze/ is excluded: it writes the
+## frozen inputs and never consumes results.
+readers <- c(list.files(".", pattern = "[.]Rmd$", full.names = TRUE),
+             list.files(c("analysis", "figures", "R", "_scaffolds"), recursive = TRUE,
+                        pattern = "[.](R|py)$", full.names = TRUE),
+             list.files(".", pattern = "[.]py$", full.names = TRUE))
+readers <- readers[!grepl("_archive|check_deadweight", readers)]
+src <- lapply(readers, function(f) paste(readLines(f, warn = FALSE), collapse = "\n"))
+names(src) <- readers
+
+## ---- A. result files nothing reads ------------------------------------------------
+## MATCHING ON THE BASENAME ALONE IS RIGHT FOR MOST FILES AND WRONG FOR A FEW.
+## Readers rarely spell the whole path. They build it -- fread(file.path(M("03_top_
+## features"), "xgb_top_features.csv")), or .rd("08_noncoding", "04_predictor_by_class",
+## "predictor_by_class.csv"), or a file.path() split over two lines -- so the directory
+## and the basename never appear as one string and often not even on one line. A first
+## version of this check demanded both and called 106 of 255 files dead; three of the
+## first six spot-checked were live, every one of them read through a helper.
+##
+## So the basename is the match, EXCEPT where it is ambiguous. `numbers.csv` is written
+## by thirty scripts and read by full path thirty times, so a basename hit there means
+## nothing. Those are detected rather than listed by hand: any basename produced in more
+## than one results directory must match the directory too.
+files <- list.files(RES, recursive = TRUE, full.names = FALSE)
+files <- files[!grepl("^[.]", files)]
+ambig <- names(which(table(unique(data.frame(b = basename(files),
+                                             d = dirname(files)))$b) > 1L))
+orphan <- character(0)
+for (f in files) {
+  d <- dirname(f); b <- basename(f)
+  ## A script may read a sibling's output, so the writer is excluded by name rather
+  ## than assumed: results/<section>/<dir>/ is written by analysis/<section>/<dir>.R.
+  writer <- grepl(paste0("/", basename(d), "[.](R|py)$"), readers)
+  hit <- vapply(readers, function(r) {
+    s <- src[[r]]
+    if (grepl(f, s, fixed = TRUE)) return(TRUE)
+    if (!grepl(b, s, fixed = TRUE)) return(FALSE)
+    !(b %in% ambig) || grepl(basename(d), s, fixed = TRUE)
+  }, logical(1))
+  if (!any(hit & !writer)) orphan <- c(orphan, f)
+}
+
+if (length(orphan)) {
+  message("A. RESULT FILES NO READER OPENS: ", length(orphan), " of ", length(files), "\n")
+  for (d in unique(dirname(orphan))) {
+    message("  ", d)
+    for (b in basename(orphan[dirname(orphan) == d])) message("      ", b)
+  }
+  message("")
+} else message("A. every result file has a reader (", length(files), " checked)\n")
+
+## ---- B. Rmd names assigned and never used -----------------------------------------
+## Top-level assignments only: `name <- ...` in column 1 of a chunk. A name that occurs
+## exactly once in the whole document occurs only in its own assignment. Multi-line
+## assignments repeat the name on continuation lines, so those score higher and are
+## reported as "check" rather than dead -- the scan does not guess.
+dead <- list()
+for (f in list.files(".", pattern = "[.]Rmd$")) {
+  L <- readLines(f, warn = FALSE)
+  whole <- paste(L, collapse = "\n")
+  nm <- unique(na.omit(sub("^([.A-Za-z][.A-Za-z0-9_]*)\\s*<-.*$", "\\1",
+                           grep("^[.A-Za-z][.A-Za-z0-9_]*\\s*<-", L, value = TRUE))))
+  ## \b IS THE WRONG BOUNDARY HERE, and it inverts the result rather than loosening it.
+  ## A dot is not a word character, so "\b\.sup\b" cannot match ` .sup` -- every
+  ## dot-prefixed name scored zero and was reported dead. This document's whole helper
+  ## layer is dot-prefixed (.refs, .anchor, .panels, .unfence), so the first run of this
+  ## check flagged most of the machinery the manuscript depends on. Lookarounds over the
+  ## identifier characters are what R names need.
+  for (v in nm) {
+    pat <- paste0("(?<![A-Za-z0-9._])", gsub("([.])", "\\\\\\1", v), "(?![A-Za-z0-9._])")
+    m <- gregexpr(pat, whole, perl = TRUE)[[1]]
+    n <- if (m[1] == -1L) 0L else length(m)
+    if (n <= 1L) dead[[length(dead) + 1]] <- data.frame(file = f, name = v, n = n)
+  }
+}
+if (length(dead)) {
+  d <- do.call(rbind, dead)
+  message("B. Rmd NAMES ASSIGNED AND NEVER USED: ", nrow(d), "\n")
+  for (f in unique(d$file)) {
+    message("  ", f)
+    for (v in d$name[d$file == f]) message("      ", v)
+  }
+} else message("B. every Rmd name assigned is used")

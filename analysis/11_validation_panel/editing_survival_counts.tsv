@@ -1,0 +1,23 @@
+batch	culture_id	label_as_given	guide_as_given	glu_count	gal_count	survival_reported	reported_unit	alt_glu_raw	alt_glu_scaled	alt_survival	note
+1	NA	CYR1	NA	134	1	0.75	percent	NA	NA	NA	
+1	NA	175-BSP1	NA	150	103	68.67	percent	NA	NA	NA	
+1	NA	177-YRB1	NA	111	89	80.18	percent	NA	NA	NA	
+1	NA	179-TSH1	NA	124	124	100.00	percent	NA	NA	NA	
+1	NA	Control	NA	184	182	98.91	percent	NA	NA	NA	
+2	A1	UNG1	NA	186	125	0.6720430108	ratio	NA	NA	NA	
+2	B1	RPO1	NA	331	7	0.0211480363	ratio	78	780	0.008974359	second glu count supplied; scaling from 78 to 780 is inferred, not stated
+2	C1	YGR079W	NA	95	11	0.1157894737	ratio	NA	NA	NA	Uncharacterized big effect (totally weird); count up dilution; really little colonies
+2	D1	COG4	NA	152	82	0.5394736842	ratio	NA	NA	NA	
+2	E1	ACT1	NA	92	0.3	0.0032608696	ratio	NA	NA	NA	non-integer gal count, dilution-corrected
+2	F1	PPM1	NA	242	262	1.0826446281	ratio	NA	NA	NA	
+2	G1	SSD1	NA	90	60	0.6666666667	ratio	NA	NA	NA	
+2	H1	POL13	NA	119	72	0.6050420168	ratio	NA	NA	NA	
+2	A2	CYR1	NA	128	0	0	ratio	NA	NA	NA	second independent measurement of CYR1
+2	B2	IPL1	NA	97	109	1.1237113402	ratio	NA	NA	NA	
+2	C2	SMC2	NA	96	1.2	0.0125	ratio	NA	NA	NA	non-integer gal count, dilution-corrected
+2	D2	BEM2	NA	336	386	1.1488095238	ratio	NA	NA	NA	
+3	1-1	YRB1_2	gagaagacagcagaggatgg	209	153	0.7320574163	ratio	NA	NA	NA	
+3	2-1	IPL1_2	CGCATCCTGAGAAATGTTAC	279	297	1.064516129	ratio	NA	NA	NA	
+3	3-1	APC11_1	acagcaagttgataccatcc	318	314	0.9874213836	ratio	NA	NA	NA	
+3	4-1	SCR_1	TCCCCTAACAGCGGTGAAGG	104	114	1.0961538462	ratio	NA	NA	NA	might be a mixup, sequencing will tell
+3	5-1	SCR_2	CTCCACCTTCACCGCTGTTA	437	55	0.1258581236	ratio	NA	NA	NA	4 and 5 are mixed up

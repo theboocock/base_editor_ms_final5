@@ -1,0 +1,45 @@
+# ms_final5 Python environment.
+#
+# requirements.txt beside this file is the R list. The two together are the tree's
+# whole dependency surface. Create this one from the ms_final5 directory:
+#
+#     conda env create -f environment.yml
+#     conda activate ms_final5
+#
+# WHY CONDA AND NOT A PIP requirements FILE. PyMOL is one of the three dependencies
+# and pymol-open-source ships through conda-forge, not PyPI, so a pip file cannot
+# express the set. Everything else here is pip because that is where it lives --
+# which is also how it was installed on the machine this tree was verified on.
+#
+# PYTHON IS 3.11 BECAUSE PYMOL PICKS IT. pymol-open-source 3.1.0 is built per
+# interpreter version (the verified build is py311h410d754_8), so the interpreter is
+# not free. The analysis side had been running on 3.10 in a separate environment;
+# nothing it does is version-sensitive, and one environment beats two.
+#
+# WHAT EACH ONE IS FOR
+#   openpyxl           build_supplementary_tables.py -> supplementary_tables.xlsx,
+#                      the fourteen-tab workbook both Rmds tell the reader to open
+#   pymol-open-source  analysis/08_noncoding/08_render_interface.py, which runs
+#                      INSIDE pymol rather than under python -- hence its own runner
+#                      in run_all.R -- and makes the two PNGs figS_srp54_structure
+#                      draws. A clean run without it produces a figure with no input.
+#   primer3-py         the thermodynamics under primer3_panel
+#   primer3_panel      baseeditor/primer3_panel, used by
+#                      analysis/11_validation_panel/02_primer_design.R
+#
+# THE SIBLING PATH IS DELIBERATE. primer3_panel is a hard dependency with no vendored
+# fallback: one source of truth, nothing that can drift. The editable install below
+# assumes ms_final5 sits beside primer3_panel in the baseeditor repo, which is how it
+# ships, and is why the env is created from THIS directory -- the relative path
+# resolves against the working directory, not against this file.
+name: ms_final5
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pymol-open-source=3.1.0
+  - pip
+  - pip:
+      - openpyxl==3.1.5
+      - primer3-py==2.3.0
+      - -e ../primer3_panel

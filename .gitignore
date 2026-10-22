@@ -1,0 +1,20 @@
+# Build products. Everything here is produced by `Rscript run_all.R` from the inputs
+# below, so tracking it would version the same information twice and make every run a
+# diff. The point of the tree is that these are reproducible.
+results/
+figures_final/
+supplementary_tables.xlsx
+manuscript.html
+manuscript.pdf
+METHODS.html
+
+# Frozen and vendored INPUTS. These are NOT reproducible from anything in the tree --
+# freeze/*.R rebuilds them from the pipeline repo, which a public user will not have --
+# so they are the one thing that genuinely has to ship with it. They are excluded here
+# only because 235 MB does not belong in git history; distribute them alongside.
+data/
+
+.Rproj.user/
+.Rhistory
+.RData
+*.Rproj

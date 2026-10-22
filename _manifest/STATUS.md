@@ -1,0 +1,582 @@
+# ms_final5 — where this is up to
+
+Written 2026-10-20, updated 2026-10-21. Read this first; `README.md` beside it explains the rules, this file
+says what is done, what is broken, and what to do next.
+
+## The goal
+
+ms_final5 is the public, reproducible tree: **only analyses that appear in the text or
+the supplement**, able to run end to end for someone who has never seen the pipeline.
+`ms_final4` is the source and stays untouched.
+
+The test for inclusion is not "is it in run_all.R" and not even "does something read
+it". It is: **does a number, figure or table a reader sees depend on it.**
+
+## Numbers as of now
+
+| | |
+|---|---|
+| analysis scripts | **69** + root `abstract_numbers.R` (from 180 in ms_final4) |
+| figure scripts | 57 (5 main + 12 main panels + 19 supp + 15 supp panels + 5 `_lib`) |
+| manifest | 69 needed / 107 droppable |
+| frozen data | 190 MB |
+| vendored data | 46 MB |
+| external package | `baseeditor/primer3_panel`, a hard dependency |
+| figures | **24 of 24 build**; 21 byte-identical, 3 explained |
+| requirements | `requirements.txt`, R 4.5.1 + 38 packages |
+| self-containment | **PASSES** — 136 files, no path escapes ms_final5/ |
+
+## Sections finished and byte-verified against ms_final4
+
+| section | scripts | result |
+|---|---|---|
+| `01_modular_platform` | 1 | 1 file identical |
+| `02_screen_design` | 6 | 20 files identical |
+| `04_fitness_genomewide` | 1 | 3 files identical (`02_offtarget_confound`) |
+| `05_variant_classes` | 15 | 53 of 55 identical (see 03b note) |
+| `06_gene_level` | 6 | 8 of 9 identical (`numbers.csv` differs by design: 9 metrics not 60) |
+| `07_coding_biology` | 4 | 51 files identical (before 5 were later dropped as dead) |
+| `08_noncoding` | 8 | **38 files identical, section complete** |
+| `09_gof_biology` | 4 | 14 files identical (10, 34, 35, 36) |
+| `10_natural_variants` | 1 | 2 files identical (`03_noncoding_gene_scores`) |
+| `11_validation_panel` | 5 | 8 of 9 identical (01, 02, 04, 05; see the stale note) |
+
+Everything else is ported but **not run**.
+
+## What is broken right now
+
+### 5 escaping paths, 3 files
+
+(The two `.ab1` files each report both the joined absolute path and its
+`data/sanger/ab1` tail, which are one escape — so 9 distinct inputs remain.)
+
+The mechanical ones are **cleared** (2026-10-21). `02_offtarget_confound` now reproduces
+ms_final4 byte for byte, which closes the silent `ot_loose = 0` failure `freeze/04`
+documents. What is left all needs data this tree does not carry yet:
+- `data/cache/guide_efficiency_model_result.qs` (59 MB) + `crispr_tool_scores.csv` (88 MB) — `03_yeast_grna_model/02_efficiency_model_auroc.R`
+- `data/foldx/uniprot_orf_map.tsv`, `data/interpro/yeast_uniprot_domains.tsv` — `09_gof_biology/04_protein_domains.R`
+- `data/3000/output_multi_allelic.vcf.gz` — `10_natural_variants/08_clean_edit_validation_targets.R`
+
+### The checker was blind to a multi-line `file.path()` — fixed
+
+`figS_ipl1_traces.R` read its trace cache from `ms_final4/results/` through
+
+    fig_ipl1_traces <- function(cache = file.path(
+          "ms_final4", "results", "12_validation_panel", ...
+
+and the check reported 25 escapes and not this one. The single-line joiner `freeze/04`
+prompted never fired: the opening line holds no literal and no continuation line holds a
+slash, so every line was skipped twice over. `check_selfcontained.R` now glues a call to
+its continuation lines first. **Re-run it after any change to that file** — the count
+went 25 → 26 the moment the hole closed, and that 26th was real.
+
+Two more escapes were only ever caught by the absolute `ROOT` literal sitting beside
+them, not by the path itself: `11_sanger_chromatograms.R` (ms_final4 numbering) sourced **ms_final4's**
+`figures/_setup.R` and wrote its supplementary PDF into **ms_final4's** `figures_final/`,
+both through `file.path(ROOT, ...)`, which the joiner leaves alone because the first
+argument is a variable. Anything built on a variable root is still unchecked.
+
+### Where the chromatograms now go
+
+`09_sanger_chromatograms.R` writes its per-target PNGs to
+`figures_final/supplementary/chromatograms/` instead of ms_final4's `plots/`, beside the
+`figS_sanger_traces.pdf` they compose — together they are the `sanger_traces.zip` the
+supplement offers at `manuscript.Rmd:3261`. Its trace cache moved to
+`results/11_validation_panel/05_sanger_genotyping/traces/`, which is what `figS_ipl1`
+panel C reads.
+
+### Seven diagnostic plots were dropped, not repointed
+
+`08_stop_vs_missense_sign` (2), `07_sanger_report` (3) and `08_sanger_vs_survival` (2)
+each ended in a ggplot block writing PNGs into ms_final4's `plots/`. No figure in the
+registry and no line of either Rmd reads any of them; the manuscript takes only the CSVs,
+and `fig5B_stop_vs_missense` / `figS_validation` panel D draw their own versions. Under
+the inclusion test the blocks go. Nothing downstream used the objects they built. They
+are recoverable from ms_final4 if any turn out to be wanted.
+
+### ~~6 producers are missing~~ — ported back 2026-10-21
+
+All six are in the tree and byte-verified. Two needed data vendoring (`data/external/pdb/2v3c.pdb`,
+`data/external/srpdb/srp54_ali.fasta`), one needed a package (below), and one was a
+Python script, not R.
+
+### Two files were missing that NOTHING reported
+
+`analysis/11_validation_panel/validation_panel.tsv` was absent while **three live scripts
+read it**, and `_primer3_design.py` likewise. The self-containment check could not see
+either: it tests that paths do not *escape*, never that in-tree paths *exist*. It now
+checks committed inputs for existence too, and that immediately found a third problem —
+`figS_gene_level_repro.R` still named `03_gene_reproducibility_numbers.R` in its `ms_read`
+provenance hint, a casualty of the 06_gene_level renumbering. Exactly the rename trap
+below, surviving in the one place that is a label rather than a path.
+
+### openxlsx is out of the tree
+
+Three workbook writes across `01_guide_estimates` and `02_primer_design` were bench
+hand-offs — IDT order sheets and a formatted copy of tables that ship as CSV beside
+them. Read by no script and by neither Rmd. Dropping them removes an R dependency from
+the public tree.
+
+### ms_final4's `survival_vs_screen.csv` is stale — ms_final5 is right
+
+One cell differs: `flag` for CYR1. ms_final4 says "2 plates pooled at the count level";
+ms_final5 says "". That string does not occur anywhere in today's `editing_survival.csv`,
+and 05 only passes `flag` through from it. The dates settle it — 04's output was
+regenerated 2026-10-13, 05's output is from 2026-10-08 and was never re-run. **Do not
+"fix" this to match ms_final4.**
+
+### `primer3_panel` is now a separate package
+
+`analysis/11_validation_panel/_primer3_design.py` was a private sidecar inside one
+analysis folder, invoked through one hardcoded absolute miniforge interpreter — the
+single line in that script that could not run on another machine. It is now
+**`baseeditor/primer3_panel`**, pip-installable, with a `primer3-panel` console script
+and five tests. ms_final5 treats it as a hard dependency with **no vendored fallback**
+(James's call): one source of truth, nothing that can drift.
+
+    pip install -e <path to baseeditor>/primer3_panel
+    # if it lands somewhere off PATH:
+    MS5_PRIMER3=/path/to/bin/primer3-panel Rscript analysis/11_validation_panel/02_primer_design.R
+
+Output is byte-identical through the packaged worker. It belongs in `requirements.txt`
+when that gets written (step 6), alongside primer3-py.
+
+`08_render_interface.py` stays in `analysis/`: it is a driver that renders a figure, not
+a reusable worker.
+
+### `guide_tally_summary.csv`: RESOLVED 2026-10-21 — it came from nobody
+
+11 MB, read by `figS_screen_design` panels B and C, and **written by no script in any
+tree**. Searched ms_final, ms_final2, ms_final3, ms_final4 and the pipeline: the name
+occurs only in the two scripts that READ it. Summarised once by hand and committed as a
+result — the second instance of the `09_class_balanced_gene_score` pattern.
+
+`freeze/12_guide_tally.R` now rebuilds it **byte-identically**.
+
+What it actually is: `data/121725_BE/CBE_longdata.qs` is a NAMED LIST of 353,268
+data.tables, one per guide, keyed `<gRNA, barcode>` with `value` (UMIs), `t`
+(0/24/48/72/96) and `tot`. One row of the CSV per list element:
+
+    n_barcodes = uniqueN(barcode)      t0_umi = sum(value[t == 0])      total_umi = sum(value)
+
+**The source IS the post-filter table** — the per-guide data the Poisson fits consumed —
+so the freeze only aggregates and never re-derives min30/min3. That is exactly the trap
+ms_final4's comment warned about ("would answer a different question"), and it does not
+arise.
+
+**Legacy `qs`, not `qs2`.** `qs2::qs_read` refuses the file outright and the read takes
+~4 minutes. That is the one reason `qs` is in `requirements.txt`.
+
+The freeze hard-asserts the published check — barcode median **28**, IQR **24-33** — and
+refuses to write if it moves, because those numbers are printed straight into panel B.
+
+### PPM1 is NOT pooled, and should not be (confirmed 2026-10-21)
+
+Four runs, and they do not measure one quantity:
+
+| run | est | 95% CI | n | |
+|---|---|---|---|---|
+| aug24 | 13.15 | -22.63 to 48.93 | 3 | n.s.; transformed pools, not an isolate |
+| **sep30** | **9.48** | **4.56 to 14.39** | **10** | **the reported run** |
+| oct02 | 20.43 | 14.95 to 25.91 | 10 | |
+| oct03 | 37.53 | 32.03 to 43.02 | 10 | **bad run** |
+
+sep30 and oct02 have **non-overlapping** intervals. Pooled: 20.6 (6.72-34.47),
+**I2 = 95.5%**, p_het 2e-14 — essentially all variance is between runs. Two further
+reasons never to print the pooled figure: it **includes oct03**, the rejected run, which
+is its largest upward contributor; and it moves the claim from +6.6 to +14.3 %/gen on the
+screen's scale. Dropping the two weak runs does not rescue it — sep30 and oct02 still
+disagree.
+
+`figS_plate_reader` **overrides** PPM1's and UNG1's aug24 rows with sep30. BEM2 was never
+re-run, so it stays on aug24 (3 clones, +10.60, 7.44-13.76, P_adj 0.0028) and clears the
+replication criterion there. PPM1 clears it only on sep30; on aug24 its interval spans
+zero.
+
+### UNG1: two different experiments, both used correctly
+
+- **`UNG1 M13I`, the edited variant** -> `figS_plate_reader`, sep30 +2.68 (-1.03 to 6.40).
+  **Fails** the replication criterion on every run, which the panel states outright. Its
+  four runs are mutually consistent, so the no-pooling argument is specific to PPM1.
+- **`ung1`-delta deletion vs BE3 with no guide** -> `06_ung1_editor_cost`, printed at
+  `manuscript.Rmd:2504-2506`: galactose (editor ON) **+9.81 %/gen** (3.91-15.71,
+  P 0.0060), glucose (editor OFF) +0.39 (-3.04 to 3.83, P 0.79), n 5.
+
+The section's claim rests on the DELETION, not on M13I, and only the deletion reaches the
+prose. Nothing UNG1 was lost in the rewrite.
+
+### Plate-reader: DONE 2026-10-21 — vendored, 6 runs, 254 KB
+
+`data/external/plate_reader/results/<run>/`, mirroring the package layout so `PLATE_DIR`
+points straight at it (and still overrides). 254 KB against 52 MB of whole run
+directories or 150 MB for the project's `results/`.
+
+| run | files | why |
+|---|---|---|
+| `be_validation_sep19` | `well_metrics` | 06 -> `scr1_wells.csv` -> **fig2 panel C** |
+| `be_validation_sep19` | `stats_contrasts` | 08 -> the pooled table |
+| `be_validation_aug24` | `stats_contrasts`, `well_metrics` | 08 -> pooled table + `wells.csv` |
+| `be_validation_sep30_by_genotype` | `stats_contrasts` | 11 -> `per_run.csv` -> `figS_plate_reader` |
+| `be_validation_oct02_by_genotype` | `stats_contrasts` | 11 -> the heterogeneity record, below |
+| `be_validation_oct03_by_genotype` | `stats_contrasts` | 11 -> same |
+| ~~`cbe_control_gal`~~ | — | **DROPPED**: `be3_cost_*` printed nowhere, `be3_cost_wells.csv` read by nothing |
+
+**I changed my mind about oct02/oct03, and the data proved it right.** I had them as
+DROP because no printed number depends on them. But script 11's pooled block exists so
+"the heterogeneity that motivated reporting one run stays computable" — the I² across
+four runs IS the documented basis for quoting sep30 alone. A methodological
+justification is a use. For 19 KB it stays auditable, and carrying them is what let me
+show the decision still holds after the upstream refit below.
+
+**THE UPSTREAM PACKAGE HAS MOVED SINCE ms_final4.** Two schema changes and one refit:
+
+- `stats_contrasts.csv` now carries only `growth_vs_control_pct` and `mu_geom`. There is
+  **no `auc_vs_control_pct`**, and `summary_by_strain.csv` has lost `lag_h_mean` and
+  `od_max_mean`. 06 and 08 both broke on it.
+- **aug24 was refit.** PPM1 reads 13.15 %/gen where ms_final4 has 17.20; UNG1's SE moves
+  4.03 -> 1.54. sep30, oct02 and oct03 are byte-identical.
+
+Every **reported** number survived: `ppm1_pct` 9.478, every CI, P, n, and all `ung1_*`
+unchanged. Only the three pooled summaries moved (I² 95.47 -> 95.52, pooled 21.39 ->
+20.60, p_het 2.75e-14 -> 1.97e-14) and they say the same thing.
+
+**06 lost its contrast table.** It reported AUC, not rate, to work around a lag artefact
+on SCR_1. That block is gone: the metric no longer exists upstream, `scr1_strains.csv`
+was loaded by `fig2C` and never used (its own comment says so), `numbers.csv` fed `scr1v`
+whose helper is never called, and AUC is not the reported metric anyway. `scr1_wells.csv`
+— the live output — is byte-identical. **If the SCR1 AUC sentence is ever restored it
+cannot be rebuilt from the current package**; plate_reader_analyses would have to emit
+that contrast again.
+
+**08 lost its `auc` column** for the same reason; `correlations.csv`, `numbers.csv` and
+`wells.csv` are all byte-identical, and `plate_vs_screen_pooled.csv` differs by exactly
+that one dropped column.
+
+**10 lost `be3_cost_*`** with `cbe_control_gal`: 11 keys gone, **no shared key changed
+value**, `ade2_red_white.csv` and `ung1_vs_be3_wells.csv` byte-identical. Its colony
+input is now `freeze/08_plate_imaging.R` — 3 of 28 columns, 1.6 MB -> 74 KB, one colony
+per row so the Clopper-Pearson intervals are still computed inside the tree.
+
+### Glucose arm: DONE 2026-10-21 — and NO, it is not in `cbe_df`
+
+James asked. It is not: `cbe_df` carries the galactose (discovery) estimates, and its
+only glucose-ish columns — `costanzo_gal_fitness`, `gene_gal_2pct_log2_mean_fpkm` — are
+external annotations, not screen measurements. The glucose arm is a **separate per-guide robust
+Poisson refit** (the `fRP` in the filename), and `12_replication/01_carbon_source_comparison.R`
+is the only reader.
+
+`freeze/09_glucose_arm.R`: **19.6 MB and 14 columns down to 8.7 MB and 5**, 339,405 of
+351,932 rows. All 20 output files **byte-identical**, and it unblocked `figure4` and
+`figS_gal_condition`, both byte-identical too.
+
+Two things the reduction had to get right, both asserted in the freeze script:
+
+- **The 980 non-targeting controls must survive.** 02b's galactose side is cbe_df's
+  variant-representative guides PLUS `rguide_df` — the rguides are the null the
+  calibration reads. Keying the row filter on cbe_df alone would have dropped them and
+  the calibration would have quietly lost its null. The script stops if fewer than 900
+  come through.
+- **The shipped FDR is deliberately NOT carried.** 02b recomputes it with
+  `p.adjust(p_glu, "BH")` over the common-support set it is about to classify, which is
+  a different family from the whole-arm FDR the file ships. Freezing the shipped column
+  would invite someone to use the wrong one.
+
+The row restriction is lossless because 02b's merge is an INNER join on `guide`: a
+glucose row whose guide is absent from the galactose side never survived anyway.
+
+### Coupled CRISPR: DONE 2026-10-21 — 4 files of 7, 52 KB
+
+`data/external/coupled_crispr/results/be_replication/`, `COUPLED_DIR` pointing at it.
+All 7 produced files **byte-identical**; `figS_hdr` and `figS_volcano` both built
+byte-identical too.
+
+ms_final4 imported three more tables and two PNGs, none of them read:
+`agreement_by_window.csv` and `arbiter_predictor_correlations.csv` reach nothing at all,
+and `replication_by_tranche.csv` is **overwritten by the script itself** (the tranche
+bookkeeping fix) before it is read back, so the imported copy never survived. The two
+PNGs are the upstream project's own renders; this tree draws its panels from
+`cch_vs_be_per_variant.csv`, which is the only way figure and table cannot disagree.
+
+### Sanger traces: DONE 2026-10-21 — 152 of 192, 32 MB
+
+`data/external/sanger/ab1/<run>/`. The 40 left behind are exactly the ones
+`05_sanger_genotyping.R`'s `EXCLUDE` rules drop anyway: all 16 of `sep1526` (IPL1 only,
+entirely superseded) and 24 of `sep1426` (SSD1, IPL1, POL31). **Verified both ways** —
+06 run against the full 192 and against these 152 gives byte-identical `sample_sheet.csv`,
+`qc_reads.csv` and `per_position.csv`. The EXCLUDE rules stay in the script although they
+now match nothing: they are the record of why those traces are absent.
+
+These are reader-facing. The supplement offers `sanger_traces.zip` with "a manifest
+linking every trace to its row"; the rows are in `per_colony_calls.csv`, so the traces
+that have rows are exactly this set.
+
+Downstream: `06` (8 files), `10_edit_completeness_by_burden` (3) and `08`'s
+`correlations.csv` all **byte-identical**.
+
+**`08`'s `sanger_vs_survival.csv` differs, and ms_final4 is the stale one again.** The
+column is `n_unresolved`: 0 here, 2/1/7 there. `07_sanger_report.R`'s own header records
+that the unresolved category was **split in two on 2026-10-09**; ms_final4's file is
+dated 2026-10-08. It predates the change by one day. The manuscript reads only
+`correlations.csv` from this script, which matches.
+
+**A name collision from the figures restructure.** `09_sanger_chromatograms.R` reads a
+`panel` table, then sources `figures/_setup.R` for `add_variant_label()` and
+`name_scr1()` — and that file defines `panel()`, the helper that resolves a panel script
+by name. Sourcing it into the global environment shadowed the table with a function and
+the merge died with "cannot coerce class function to a data.frame". The local is `pnl`
+now. Worth remembering: any analysis script that sources `figures/_setup.R` inherits
+`panel`, `lib`, `compose` and the rest into its namespace.
+
+### Guide model: DONE 2026-10-21 — 148 MB to 2.9 MB, and AUROC dropped (James called it)
+
+`freeze/11_guide_efficiency_holdout.qs`. ms_final4 read two pipeline caches —
+`guide_efficiency_model_result.qs` (59 MB, the whole fitted result) and
+`crispr_tool_scores.csv` (88 MB) — to use four columns of one and three of the other,
+for the 10% holdout only.
+
+**AUROC is gone.** Nothing read `auroc.csv` — not the figure, not either Rmd; the only
+occurrence of the name is a *comment* in `manuscript.Rmd` pointing at the script. The
+paper quotes AUPRC, which is the right call anyway at a 3.45% positive rate: AUROC's
+no-skill baseline is 0.5 whatever the prevalence, while AUPRC's baseline IS the
+prevalence. Dropping it also removed the only thing that needed `res$xgb_all$roc`.
+
+**The script was renamed to match its output.** It was `02_efficiency_model_auroc.R`
+writing its live table to `02_efficiency_model_auprc/` — and that output path is a
+stable identifier both `manuscript.Rmd` and `figS_guide_model.R` hardcode, so the file
+moved to the path, not the other way round. `run_all.R` and the manifest updated in the
+same step.
+
+**`03_top_features.R` was never ported at all**, and `figS_guide_model` reads its
+`xgb_top_features.csv`. Now in, narrowed to that one output — its other four
+(`lr_top_features`, `overlap_top15`, `xgb_shap_direction`, `manuscript_features_audit`)
+are read by nothing.
+
+**The SHAP sample had to move into the freeze.** ms_final4 drew
+`sort(sample(nrow(features_all), 20000))` under `set.seed(1)` over all 351,185 rows.
+The same call against a subset draws a DIFFERENT set, so reproducing it downstream is
+impossible once the frame is reduced: the sampling happens in `freeze/11` against the
+full frame and the 20,000 sampled rows travel with the booster. 1.3 MB + 0.2 MB.
+
+`auprc.csv`, `xgb_top_features.csv`, `recovery_and_depletion.csv` and
+**`figS_guide_model.png` all byte-identical.**
+
+`01_recovery_and_depletion.R` needed the usual two repairs on the way:
+`cbe_full_export$df` -> `guide_universe`, and an explicit `library(dplyr)` — ms_final4
+got `%>%` from `devtools::load_all()` via `load_data.R`, which this tree does not have.
+
+### 3000-genomes VCF: DROPPED ENTIRELY 2026-10-21 (James called it)
+
+`freeze/05_population_zygosity.R` already existed to sever this, and says so in its own
+header: *"After this runs, nothing here needs it."* The repoint was never finished.
+
+- `08_clean_edit_validation_targets.R` shelled out to bcftools to dump
+  `zygosity_all_population.tsv`. Its one live consumer was `01_purifying_selection`'s
+  homozygote-count block; everything else it wrote (`clean_validation_targets_*.csv`) is
+  read by nobody. **Dropped.**
+- `09_candidate_summary.R` — four outputs, read by **nothing** but `run_all.R`. **Dropped.**
+- `01_purifying_selection.R` now reads the frozen `population_zygosity`. All **8 outputs
+  byte-identical**, and its own unread `purifying_selection.{png,pdf}` render went too.
+
+**The trap: use `AC_Hom`, not `n_hom`.** The frozen table carries both — `AC_Hom` counts
+ALLELES in homozygotes, `n_hom` halves it to an ISOLATE count. `01` has always used the
+allele count. Reaching for the convenient-looking `n_hom` would have silently halved a
+published number.
+
+### STE7/STE11 domain track: never drawn (James called it)
+
+`04_protein_domains` was pulling three genes for a MAPK-module domain track the
+manuscript does not carry. `figure5` is the cascade schematic plus stop-vs-missense and
+calls **nothing** from `figures/_lib/tracks.R`, though it sourced it; the only caller of
+`fig5_protein_track()` is `figS_ipl1.R`, for IPL1 alone. Narrowed to IPL1 (1 row of 5,852
+and 1 of 6,068 in `freeze/10`), dead `source(lib("tracks"))` removed from figure5, which
+still builds byte-identical.
+
+**`fwrite` quietly destroyed the domain names.** The UniProt export stores
+`/note="Protein kinase"` UNQUOTED; fwrite's default quoted the field and doubled the
+inner quotes, fread did not undo it, and 32's `/note="([^"]*)"` matched the empty string
+between a doubled pair. Coordinates right, every NAME blank. `quote = FALSE` plus a
+round-trip assertion now.
+
+### figS_ipl1 differs from ms_final4, and ms_final5 is right
+
+Panel A labels: `W33*`/`Q146*` here, `W33stop`/`Q146stop` there. The shorter strings
+shift the layout, which is why the whole figure reads as doubled in a diff. The
+manuscript prose and this figure's own caption both use `W33\*` — ms_final4's panel
+disagreed with its own caption.
+
+### figure2 panel B was NOT REPRODUCIBLE
+
+`fig2B_class_effects.R` used `geom_jitter()`, which draws from the session RNG and takes
+no seed argument. **Two consecutive runs of `figure2.R` produced different PNGs.** Every
+other jittered panel in the tree already passes `seed = 1` (`fig2C`, `fig3A`,
+`figS_ipl1_growth`) and `fig5B` uses deterministic `geom_quasirandom`; this was the only
+one. Now `position_jitter(..., seed = 1)`, and two runs agree.
+
+It will never match ms_final4's figure2 byte-for-byte — that cloud came from whatever RNG
+state that session happened to hold, which is the defect, not the baseline.
+
+### Figures: 20 of 24 build; 18 byte-identical, 2 explained
+
+    identical (18): figure1 figure3 figure4 figure5 figS_bystander
+                    figS_effect_distribution figS_external figS_gal_condition
+                    figS_hdr figS_library_design figS_offtarget figS_platform
+                    figS_power figS_predictor_auroc figS_ptc_position
+                    figS_reproducibility figS_scr1_conservation figS_volcano
+    figure2         differs by design -- the jitter is seeded now, ms_final4's was not
+    figS_gene_level differs by ONE pixel; it was identical on an earlier build, so this
+                    is antialiasing at a single edge, not content
+    blocked (4):    figS_validation   -> Sanger .ab1 traces
+                    figS_ipl1         -> 09_gof_biology/04_protein_domains (FoldX/InterPro)
+                    figS_guide_model  -> 03_yeast_grna_model/02_efficiency_model_auprc
+                    figS_screen_design-> guide_tally_summary.csv
+
+Every one of the eight is blocked on **data, not code**. PNG rendering through ragg is
+otherwise deterministic, which is what made the hexbin and jitter findings possible.
+
+**A MISSING PACKAGE EMPTIED A PANEL AND THE BUILD SAID OK.** `hexbin` was not installed.
+`geom_hex()` loads it at draw time, and ggplot2 downgrades the failure to a *warning* —
+so figure1 saved with panel B completely blank and the sweep reported success.
+figS_reproducibility panel A went the same way. **Nothing short of comparing the PNG
+would have caught it**: no error, no missing file, correct dimensions, correct axes,
+correct `r = 0.68` annotation, no data. Installing hexbin made three figures go from
+differing to byte-identical. `hexbin` is named nowhere in the tree, so the requirements
+scan could not find it either — see the note in `requirements.txt`.
+
+Seven code faults were fixed to get here, all port or rename damage: `.MS_ROOT` for
+`.MS5_ROOT` in six files; a `TMPA_scr1_strains` placeholder from the panel renumbering;
+two figures still expecting the scR1 constants at the top of `fig2D_scr1_map.R` rather
+than in `_lib/scr1.R`; `figS_gene_level.R` sourcing a panel that no longer exists; two
+double-writes into a `plots/` dir this tree lacks; a dead `scr1_strains.csv` read in
+`fig2C`; and `figures/art/` missing two of its three BioRender panels.
+
+### A failed figure used to leave a PNG behind
+
+`ggsave()` creates the file and only then evaluates its `plot` argument, so
+`ggsave(path, figS_gal_condition())` left a blank 2580x750 PNG whenever the panel
+errored — a failed figure that looks built, and that a comparison loop would happily
+compare. Fixed by forcing the plot first. It was the only site in the tree.
+
+## Next steps, in order
+
+1. ~~Clear the mechanical escapes.~~ **Done 2026-10-21**, and the four sections they
+   unblocked run byte-identical: `02_offtarget_confound` (3 files),
+   `08_stop_vs_missense_sign` (1), `03_noncoding_gene_scores` (2) and the
+   `03_subclass_rate_adjustment` that was waiting on it (11).
+2. ~~Port the 6 missing producers.~~ **Done 2026-10-21**, all byte-identical, including
+   the two ray-traced PyMOL PNGs. `08_render_interface` was misnamed here: the script is
+   `08_noncoding/08_render_interface.py`, and that is the results directory it writes.
+3. Freeze the remaining inputs, largest first: plate-reader, Sanger `.ab1`, glucose arm,
+   model caches, 3000-genomes VCF, FoldX/InterPro. **James, 2026-10-21: the plating and
+   editing-survival data can go through the `plate_reader_analyses` package rather than
+   being frozen; unfreezing is a final step, so porting ahead of it is fine. And when it
+   happens, bring in ONLY the RUNS actually used — not the project's data directory, and
+   the unit is the run, not the well. The inclusion test applies to inputs exactly as it
+   does to scripts. The worked answer is the table above: 4 runs, not 7.**
+4. Run `run_all.R` on an **empty `results/`**. A from-scratch run is what caught the
+   `09_class_balanced_gene_score` bug; incremental runs hide stale outputs.
+5. Compare the figures against ms_final4 — **14 of 15 buildable ones done and identical**;
+   the other 9 need step 3 first. Use `_manifest/rename_map.txt`: comparing by identical
+   path is wrong wherever a script was renumbered, and it cost me a false alarm on
+   `06_gene_level/05_gsea`.
+6. ~~Write the requirements file.~~ **Done 2026-10-21** — `requirements.txt`, R 4.5.1 and
+   38 pinned packages, plus the two things a scan cannot find (hexbin; org.Sc.sgd.db
+   still being live). Four packages were missing from this machine and are now installed:
+   `hexbin`, `gggenes`, `ggseqlogo`, `sangerseqR`. `gggenes` would have been the next
+   wall — `_lib/tracks.R` needs it and `figS_ipl1` needs tracks.
+
+## Things that will bite you
+
+**A green run proves nothing.** Both real bugs found here ran clean and wrote
+ordinary-looking output. Byte-compare everything, and before trusting a difference,
+check ms_final4 reproduces its own shipped file — twice the "difference" was a stale
+ms_final4 output, and once it was ms_final4 being unable to run at all.
+
+**The manifest sweep walked `analysis/` only.** `abstract_numbers.R` sits at the tree
+ROOT and writes `results/abstract_numbers/per_class_rates.csv`, which
+`06_gene_level/01_ptc_essential_validation.R` reads with a bare `fread`. It was missing
+from the tree entirely and from both manifest lists. Check the root, not just `analysis/`.
+
+**Renaming must update `_manifest/analysis_needed.txt` in the same step.** It did not
+once, and the next bulk port re-created five files I had just renamed, as duplicates.
+
+**An empty results directory is a script that DIED, and a byte-compare will not see
+it.** `ms_results()` calls `dir.create` before the script does any work, so a failure
+leaves a directory that looks like a section that ran — and a comparison loop over
+`results/<dir>/*` finds no files, compares nothing, and reports nothing wrong. That is
+how `06_gene_level/01_ptc_essential_validation` was counted as part of a verified
+section while producing zero files. Run this after any batch:
+
+    find results -mindepth 2 -maxdepth 2 -type d -empty
+
+**Start from what is printed, not from inputs.** Tracing inputs forward found dead code
+one argument at a time. Extracting the eight metric keys the document actually prints
+collapsed 60 metrics to 9, and took the Costanzo block, the permutation null and three
+scripts with it, in one pass.
+
+**The sweep has errors in both directions.** Of 41 candidates it called droppable, 12
+were live. It also kept `08_gene_level_go_enrichment`, which is dead. Six-agent section
+audits have been reliable; the automated graph was not (validated 12/29 and 6/12 against
+known answers, and was discarded).
+
+## Notable findings so far
+
+- `09_class_balanced_gene_score.R` **had not run since ms_final3** — a `dcast` naming
+  `est_raw` 23 lines before it is created. Its output was a month older than the script.
+  The *reported* gene score, Table S10, two figure panels and eight printed numbers all
+  rested on a CSV no committed code could rebuild. `est_raw` was dead weight; dropping it
+  from the `dcast` reproduces the CSV byte-identically.
+- `ms_plots()` does not exist in this tree, and all 17 supplementary figure scripts called
+  it on roughly their twentieth line. They had never been run since the move.
+- **GO is fully pinned as of 2026-10-21, and the code moved to `yeastannot`.** It took
+  three passes to find all three consumers, and each earlier version of this bullet
+  claimed completion too early — the last one said only `07_panel_criterion_go` was
+  converted, which was right at the time. All three now take the snapshot:
+  `09_gof_biology/07_panel_criterion_go.R` (identical: 311 terms, max |ΔNES| 0),
+  `06_gene_level/05_gsea.R` (converted from `gseGO(OrgDb=)` to `GSEA(TERM2GENE=)`, both
+  outputs identical; its `tryCatch` is gone — it swallowed every error and wrote an empty
+  CSV, the exact failure the pinning exists to prevent) and
+  `12_replication/02_condition_pathway_enrichment.R`, which had been reading
+  `org.Sc.sgd.db` live the whole time and was never on anyone's list.
+  `freeze/07_go_annotation.R` is now a wrapper over `yeastannot::snapshot_go_annotation()`
+  and `R/go_annotation.R` is deleted — the problem belongs to the annotation database,
+  not to one paper's tree.
+- **`freeze/07` does not byte-reproduce the shipped `go_annotation.qs`, and that is
+  fine — checked, 2026-10-21.** Same content exactly (94,359 direct / 752,584 propagated
+  / 8,162 term rows) but different row order in two tables, and the shipped file stores
+  them as `data.table` where the package writes `data.frame`. Neither reaches a result:
+  `build_gene2go()` is identical from either across all eight ontology × propagate
+  combinations. `go_terms()` was NOT — it handed back whatever class the snapshot held,
+  so `tm[i, "term"]` was a character vector from one snapshot and a one-column data.table
+  from the other, while the live-GO.db branch had always returned a plain data.frame.
+  Fixed in `yeastannot::go_terms()` (class, row names and data.table's `.internal.selfref`
+  all normalised); both vintages now return `identical()` objects. Both consumers used `$`
+  and were never affected — `05_gsea` and `02_condition` re-ran byte-identical after it.
+  Still true that `go_terms()` returns SNAPSHOT order, not `ids` order, where the live
+  branch returns `ids` order; both consumers `match()` on `GO` so neither cares, and
+  changing it would be a behaviour change, not a contract fix.
+- `03b_condition_specific_pathways` hardcoded 22 gene names, wrote them to a CSV, and a
+  panel read them back to filter on six set names it also hardcoded. Lists now live once.
+- `12_class_balanced_permutation`'s `padj_analytic` is identical to `02_gene_score`'s own
+  `padj` (max diff 1e-15 over 5,919 genes). The 20-round permutation fed nothing printed.
+
+## Open questions for James
+
+- `02h_simpson_vs_entropy` survives only to emit three integers about the alignment panel;
+  the Simpson-vs-entropy comparison it is named for is read by nothing. Its results
+  directory name is hardcoded in `manuscript.Rmd`.
+- **PPM1 prose — traced 2026-10-21, NOT a port regression.** ms_final4 never called
+  `ppm()`/`ppmi()`/`ppmp()` either; the sentence went in ms_final4 commit `e722b9f`
+  ("Methods reorganisation"). It read: *"Individual base-editing assays reproduced growth
+  benefits associated with guides targeting two of these genes: BEM2 Q1790stop (...) and
+  PPM1 G77K (...)"*, and sat in the UNG1 section, which now runs straight from the gene
+  count to UNG1. **Both halves went** — BEM2 and PPM1 are each absent from the prose now.
+  The data is intact: sep30, +6.6 %/gen on the screen's scale, P 0.0038, n 10.
+  James reviewed the surrounding handling 2026-10-21 and called it OK. **Still open: the
+  `.ppmv` block at `manuscript.Rmd:932-945` is a dead read** (assigned, three helpers
+  defined, none called). Restore the sentence or strip the block — do not leave it.
+- The SCR1 AUC number is the same shape, and worse: it **cannot** be restored, because
+  plate_reader_analyses no longer emits the AUC contrast at all (see the plate-reader
+  section).
+- `03b_power_simulation` was dropped: nothing in the paper reads it (`pws` and `pmde` are
+  assigned and never used). Its numbers also depend on `POWER_CORES`, which is recorded
+  nowhere.

@@ -1,0 +1,77 @@
+# Scripts ms_final5 NEEDS (68 of 180 analysis/ + the root-level abstract_numbers.R)
+# Derived: producers of every results/ dir reachable from an artifact the
+# manuscript embeds, closed transitively. See _manifest/README.md.
+#
+# abstract_numbers.R IS AT THE ROOT, not under analysis/. The sweep that built this
+# list walked analysis/ only, so it never saw the one script that writes
+# results/abstract_numbers/per_class_rates.csv -- which 06_gene_level/01 reads.
+abstract_numbers.R
+analysis/01_modular_platform/01_wetlab_optimization.R
+analysis/02_screen_design/01_library_composition.R
+analysis/02_screen_design/02_multi_edit_breakdown.R
+analysis/02_screen_design/03_gedit_reproducibility.R
+analysis/02_screen_design/04_cbe_targetable_saturation.R
+analysis/02_screen_design/05_gene_coverage_by_orf_class.R
+analysis/02_screen_design/06_guide_array_table.R
+analysis/03_yeast_grna_model/01_recovery_and_depletion.R
+analysis/03_yeast_grna_model/02_efficiency_model_auprc.R
+analysis/03_yeast_grna_model/03_top_features.R
+analysis/04_fitness_genomewide/01_overall_sig_counts.R
+analysis/04_fitness_genomewide/02_offtarget_confound.R
+analysis/05_variant_classes/01_class_severity_stats.R
+analysis/05_variant_classes/02_shen_mean_effect_test.R
+analysis/05_variant_classes/03_shen_median_adjusted.R
+analysis/05_variant_classes/04_count_power_simulation.R
+analysis/05_variant_classes/05_syn_vs_missense_cross_species.R
+analysis/05_variant_classes/06_syn_nonsyn_robustness.R
+analysis/05_variant_classes/07_activity_burden_decomposition.R
+analysis/05_variant_classes/08_bystander_position_justification.R
+analysis/05_variant_classes/09_auroc_vs_logistic_sensitivity.R
+analysis/05_variant_classes/10_inwindow_count_justification.R
+analysis/06_gene_level/01_ptc_essential_validation.R
+analysis/06_gene_level/02_gene_score.R
+analysis/06_gene_level/03_gene_reproducibility.R
+analysis/06_gene_level/04_gene_score_numbers.R
+analysis/06_gene_level/05_gsea.R
+analysis/06_gene_level/06_gal_pathway_recovery.R
+analysis/07_coding_biology/01_ptc_position_dependence.R
+analysis/07_coding_biology/02_missense_logistic_enrichment.R
+analysis/07_coding_biology/03_independence_vs_esm1b.R
+analysis/07_coding_biology/04_predictor_auroc.R
+analysis/08_noncoding/01_noncoding_class_rates.R
+analysis/08_noncoding/02_noncoding_rates_and_loci.R
+analysis/08_noncoding/03_subclass_rate_adjustment.R
+analysis/08_noncoding/04_predictor_by_class.R
+analysis/08_noncoding/05_scr1_structure_domains.R
+analysis/08_noncoding/06_srpdb_global_alignment.R
+analysis/08_noncoding/07_srp54_interface.R
+analysis/08_noncoding/08_render_interface.py
+analysis/09_gof_biology/01_ung1_variant_numbers.R
+analysis/09_gof_biology/02_mating_pathway_comprehensive.R
+analysis/09_gof_biology/03_stop_enriched_missense_depleted.R
+analysis/09_gof_biology/04_protein_domains.R
+analysis/09_gof_biology/05_ipl1_stop_codons.R
+analysis/09_gof_biology/06_panel_criterion.R
+analysis/09_gof_biology/07_panel_criterion_go.R
+analysis/09_gof_biology/08_stop_vs_missense_sign.R
+analysis/10_natural_variants/01_purifying_selection.R
+analysis/10_natural_variants/02_natural_occurrence_by_effect.R
+analysis/10_natural_variants/03_noncoding_gene_scores.R
+analysis/11_validation_panel/01_guide_estimates.R
+analysis/11_validation_panel/02_primer_design.R
+analysis/11_validation_panel/03_editing_survival.R
+analysis/11_validation_panel/04_survival_vs_screen.R
+analysis/11_validation_panel/05_sanger_genotyping.R
+analysis/11_validation_panel/06_panel_identity.R
+analysis/11_validation_panel/07_sanger_report.R
+analysis/11_validation_panel/08_sanger_vs_survival.R
+analysis/11_validation_panel/09_sanger_chromatograms.R
+analysis/11_validation_panel/10_edit_completeness_by_burden.R
+analysis/12_replication/01_carbon_source_comparison.R
+analysis/12_replication/02_condition_pathway_enrichment.R
+analysis/12_replication/03_coupled_crispr.R
+analysis/12_replication/04_scr1_validation.R
+analysis/12_replication/05_arrayed_validation_pooled.R
+analysis/12_replication/06_ung1_editor_cost.R
+analysis/12_replication/07_ppm1_replication.R
+build_supplementary_tables.py
