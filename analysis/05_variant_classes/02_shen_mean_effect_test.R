@@ -43,6 +43,63 @@ cat(sprintf("[02c] %d variants, %d genes, %d non-targeting controls\n",
             nrow(cb), uniqueN(cb$model_gene_id), length(ctrl)))
 
 
+## THE MEDIAN BOOTSTRAP IS BACK (2026-10-21, same day it was cut). Collapsing this
+## script to the ECDF grid was wrong: METHODS.Rmd:745-747 quotes the fold and its 95%
+## CI -- shen_med$fold, $fold_ci_lo, $fold_ci_hi -- and the fold interval exists only
+## here. 03's bootstrap puts its interval on the DIFFERENCE in %/gen, not on the ratio,
+## so it cannot stand in. The cut was made on a scan that read manuscript.Rmd alone;
+## METHODS.Rmd is a CHILD document, so names defined in the parent are in scope for it
+## and a name used only in the child looked dead. The knit caught it, nothing else did.
+##
+## WHAT STAYED CUT, because it really is unread: the 2,000-replicate mean bootstrap,
+## the per-essentiality repeat of this median bootstrap, the quantile regression, the
+## distance-to-neutral table and the syn-vs-nonsyn KS. 950s -> ~45s, not -> 9s.
+
+## not a ratio of sums, so there are no sufficient statistics to resample: gene ->
+## row indices are precomputed once and the values gathered per replicate. Fewer
+## replicates than the mean bootstrap because each one is far more expensive.
+boot_class_medians <- function(d, n_boot = 1000L) {
+  genes <- unique(d$model_gene_id)
+  idx   <- split(seq_len(nrow(d)), d$model_gene_id)
+  cls   <- d$CONSEQUENCE; est <- d$estimate
+  out <- matrix(NA_real_, n_boot, length(KEEP), dimnames = list(NULL, KEEP))
+  for (i in seq_len(n_boot)) {
+    rows <- unlist(idx[sample(genes, length(genes), replace = TRUE)], use.names = FALSE)
+    e <- est[rows]; c2 <- cls[rows]
+    for (cl in KEEP) {
+      v <- e[c2 == cl]
+      if (length(v)) out[i, cl] <- stats::median(v)
+    }
+  }
+  out
+}
+
+STRATA <- list(list("all guides", cb), list("bases.edited==1", cb[bases.edited == 1]))
+
+## Median contrast: the direct analogue of Shen's reported statistic. Difference and
+## fold are both bootstrapped within replicate, so the gene resampling is shared.
+med <- rbindlist(lapply(STRATA, function(s) {
+  d  <- s[[2]]; bm <- boot_class_medians(d)
+  ok <- is.finite(bm[, "synonymous"]) & is.finite(bm[, "nonsynonymous"])
+  dif  <- bm[ok, "nonsynonymous"] - bm[ok, "synonymous"]
+  fold <- bm[ok, "nonsynonymous"] / bm[ok, "synonymous"]
+  ms <- stats::median(d[CONSEQUENCE == "synonymous",    estimate])
+  mn <- stats::median(d[CONSEQUENCE == "nonsynonymous", estimate])
+  data.table(set = s[[1]], n_boot = sum(ok),
+             median_syn_pct_gen    = pct_per_gen(ms),
+             median_nonsyn_pct_gen = pct_per_gen(mn),
+             diff_pct_gen  = pct_per_gen(mn - ms),
+             diff_ci_lo    = pct_per_gen(unname(quantile(dif, 0.025))),
+             diff_ci_hi    = pct_per_gen(unname(quantile(dif, 0.975))),
+             fold          = mn / ms,
+             fold_ci_lo    = unname(quantile(fold, 0.025)),
+             fold_ci_hi    = unname(quantile(fold, 0.975)),
+             p_boot = max(2 * min(mean(dif >= 0), mean(dif <= 0)), 1 / sum(ok)))
+}))
+fwrite(med, file.path(OUT, "median_contrast.csv"))
+cat("\n=== MEDIAN contrast (Shen's reported statistic), gene-bootstrap ===\n")
+print(med, class = FALSE, digits = 3)
+
 ## ── effect distribution per class, for the main figure ──────────────────────
 ## A fine quantile grid rather than raw estimates: it pins the ECDF exactly, keeps
 ## the figure script self-contained (no variant cache), and is a few kB. The

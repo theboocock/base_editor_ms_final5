@@ -102,6 +102,31 @@ PAT <- 'file\\.path\\(\\s*"[^"]+"(?:\\s*,\\s*"[^"]+")*\\s*\\)'
 ## no single file, so it is skipped rather than guessed at.
 INPUT_DIRS <- c("analysis/", "data/", "R/", "_scaffolds/", "figures/", "freeze/")
 
+## YAML DECLARES INPUTS TOO, and a scan over quoted R strings cannot see them.
+## manuscript.Rmd carries `bibliography: references.bib`, that file was never copied
+## into the tree, and nothing noticed until the first successful knit died in
+## pandoc-citeproc with error 83 -- after every other check in here had passed. The
+## keys that name a file are checked for existence the same way a committed input is.
+.yaml_inputs <- function() {
+  out <- character(0)
+  for (f in list.files(".", pattern = "[.]Rmd$")) {
+    L <- readLines(f, warn = FALSE)
+    e <- grep("^---\\s*$", L); if (length(e) < 2L) next
+    for (l in L[(e[1] + 1L):(e[2] - 1L)]) {
+      m <- regmatches(l, regexec("^\\s*(bibliography|csl|reference_docx|template|includes)\\s*:\\s*\"?([^\"#]+?)\"?\\s*$", l))[[1]]
+      if (length(m) == 3L) out <- c(out, setNames(trimws(m[3]), paste0(f, " [", m[2], "]")))
+    }
+  }
+  out
+}
+.ymiss <- .yaml_inputs()
+.ymiss <- .ymiss[!file.exists(.ymiss)]
+if (length(.ymiss)) {
+  message("MISSING YAML INPUT: ", length(.ymiss), "\n")
+  for (i in seq_along(.ymiss)) message("  ", names(.ymiss)[i], ": ", .ymiss[i])
+  message("")
+}
+
 bad <- list()
 gone <- list()
 for (f in files) {

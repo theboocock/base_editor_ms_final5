@@ -73,6 +73,14 @@ source("_scaffolds/units.R")
 # The values were bit-identical either way (an rq() on a single two-level factor IS the
 # per-class sample median), but taking them from one row means the unadjusted-to-adjusted
 # move in the supplementary note is a like-for-like comparison within one estimator.
+## RESTORED 2026-10-21. These were pruned as unused and they are not: METHODS.Rmd
+## quotes shen_med$fold with its 95% CI, and METHODS.Rmd is a CHILD document, so a
+## name defined here and used only there is in scope and is NOT dead. The scan that
+## removed them read this file alone. 03's interval is on the difference in %/gen,
+## not on the ratio, so it cannot supply a fold CI.
+shen_medc  <- read_csv("results/05_variant_classes/02_shen_mean_effect_test/median_contrast.csv",
+                       show_col_types = FALSE)
+shen_med    <- shen_medc[shen_medc$set == "all guides", ][1, ]
 shen_medadj <- read_csv("results/05_variant_classes/03_shen_median_adjusted/median_contrast_by_model.csv",
                         show_col_types = FALSE)
 .mrow <- function(st, mo) shen_medadj[shen_medadj$stratum == st & shen_medadj$model == mo, ][1, ]
@@ -443,6 +451,24 @@ pctc <- function(x) cp(paste0(round(x, 1), "%"))   # value already in percent
 pwc_df <- read_csv("results/05_variant_classes/04_count_power_simulation/numbers.csv",
                    show_col_types = FALSE)
 pwc <- setNames(as.numeric(pwc_df$value), pwc_df$metric)
+## RESTORED 2026-10-21, same reason: both are quoted in METHODS.Rmd only.
+pwc_lam_shift <- local({
+  cc <- read_csv("results/05_variant_classes/04_count_power_simulation/lambda_calibration.csv",
+                 show_col_types = FALSE)
+  base <- cc$se_median_null[cc$chosen]
+  top  <- cc$se_median_null[cc$lam == max(cc$lam)]
+  if (length(base) != 1 || length(top) != 1) NA_real_ else 100 * abs(top / base - 1)
+})
+pwc_s80 <- local({
+  s <- read_csv("results/05_variant_classes/04_count_power_simulation/power_curve_by_stratum.csv",
+                show_col_types = FALSE)
+  d80 <- vapply(split(s, list(s$stratum, s$level), drop = TRUE), function(g) {
+    g <- g[order(g$delta_pct_gen), ]
+    if (all(g$power < 0.8) || all(g$power > 0.8)) return(NA_real_)
+    approx(g$power, g$delta_pct_gen, xout = 0.8, ties = "ordered")$y
+  }, numeric(1))
+  c(lo = min(d80, na.rm = TRUE), hi = max(d80, na.rm = TRUE), n = sum(!is.na(d80)))
+})
 ## How much the STRUCTURE of the overdispersion matters. 03c simulates it independent
 ## across barcode and timepoint (lambda = 0, the row flagged `chosen`); lambda = 1 puts
 ## all of it in a Gamma factor shared across a barcode's timepoints. The percentage
@@ -621,6 +647,12 @@ un <- function(k) if (is.null(ung1)) hc("[ung1 missing]") else cp(unname(ung1[k]
 ## be applied to the raw value rather than to un()'s output.
 ungw <- function(k) if (is.null(ung1)) hc("[ung1 missing]") else cp(nw(as.numeric(ung1[k])))
 
+## RESTORED 2026-10-21, same reason: cbn is read in METHODS.Rmd only.
+cbn_path <- "results/06_gene_level/04_gene_score_numbers/numbers.csv"
+cbn <- if (file.exists(cbn_path)) {
+  .t <- read_csv(cbn_path, show_col_types = FALSE)
+  setNames(as.numeric(.t$value), .t$metric)
+} else NULL
 ## ---- class-balanced gene score (source: 06_gene_level/04_gene_score_numbers.R)
 ## Replaces the variant-count-weighted joint score for the gene-level section. 13_
 ## gene_score_validation.R shows the balanced estimator wins on all three criteria that
@@ -1616,7 +1648,13 @@ galdep <- local({
 })
 gd <- function(a, col = "pct_per_gen", fmt = "%.2f") {
   if (is.null(galdep)) return(hc("NA"))
-  v <- galdep[[col]][galdep$alias == a]
+  ## which(), NOT a bare logical. galdep used to be gal_pathway_recovery's nine-row
+  ## table, every row aliased; it is now the full 5,919-gene score table, where 12 rows
+  ## have an NA alias. `alias == a` returns NA for each of those, subsetting keeps them,
+  ## and v[1] is NA rather than the gene -- so GAL3 rendered as "Padj = NA" and not even
+  ## as a highlighted hc() fallback, because v had length 13 rather than 0.
+  ## gal_req_bound() below was never affected: %in% is NA-safe where == is not.
+  v <- galdep[[col]][which(galdep$alias == a)]
   ## bare value, as in cvar()/gpc(): the prose supplies its own "FDR = "
   if (!length(v)) hc("NA") else if (col == "padj") pnumc(v[1]) else cp(sprintf(fmt, v[1]))
 }

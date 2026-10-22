@@ -89,10 +89,23 @@ if (length(orphan)) {
 ## exactly once in the whole document occurs only in its own assignment. Multi-line
 ## assignments repeat the name on continuation lines, so those score higher and are
 ## reported as "check" rather than dead -- the scan does not guess.
+## A CHILD DOCUMENT SHARES THE PARENT'S SCOPE, and reading each Rmd on its own gets
+## this exactly backwards. manuscript.Rmd pulls METHODS.Rmd in with
+## ```{r methods, child="METHODS.Rmd"}, so a name defined in the parent and used only
+## in the child is LIVE -- and to a per-file scan it looks dead. Four were removed on
+## that reasoning (shen_med, pwc_lam_shift, pwc_s80, cbn) and the knit caught them one
+## at a time; shen_med had taken a reported Methods statistic down with it, because the
+## fold CI it carries exists in no other table.
+##
+## So usage is counted against every Rmd at once. Definitions stay per-file, since that
+## is where the name would be deleted from, but a use anywhere in the set counts.
+.rmds <- list.files(".", pattern = "[.]Rmd$")
+.all_rmd <- paste(unlist(lapply(.rmds, readLines, warn = FALSE)), collapse = "\n")
+
 dead <- list()
-for (f in list.files(".", pattern = "[.]Rmd$")) {
+for (f in .rmds) {
   L <- readLines(f, warn = FALSE)
-  whole <- paste(L, collapse = "\n")
+  whole <- .all_rmd
   nm <- unique(na.omit(sub("^([.A-Za-z][.A-Za-z0-9_]*)\\s*<-.*$", "\\1",
                            grep("^[.A-Za-z][.A-Za-z0-9_]*\\s*<-", L, value = TRUE))))
   ## \b IS THE WRONG BOUNDARY HERE, and it inverts the result rather than loosening it.
