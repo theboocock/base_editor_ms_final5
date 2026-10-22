@@ -179,19 +179,12 @@ fwrite(tab, file.path(OUT, "correlations.csv"))
 m[, replicated := (lo > 0 | hi < 0) & sign(rate) == sign(screen_pct)]
 .pooled <- tab[set == "pooled"]
 fwrite(data.table(
+  ## Spearman is not reported (the prose quotes Pearson), and neither the confirmed
+  ## enriched-stop count nor the run tally reached the document.
   metric = c("n_strains", "n_concordant", "pct_sign_rate", "n_replicated",
-             "rho_rate", "rho_rate_p", "r_rate", "r_rate_p",
-             "n_enriched_confirmed", "n_runs"),
+             "r_rate", "r_rate_p"),
   value  = c(.pooled$n, .pooled$agree_n, .pooled$agree_pct, sum(m$replicated),
-             .pooled$spearman, .pooled$spearman_p, .pooled$pearson, .pooled$pearson_p,
-             ## enriched premature stops, derived from the panel's own consequence
-             ## call rather than hardcoded, so it cannot drift from the callset
-             { .vp <- fread(file.path(ms_results("11_validation_panel",
-                                                 "01_guide_estimates"),
-                                      "validation_guide_estimates.csv"))
-               .st <- .vp[CONSEQUENCE == "stop_gained" & estimate > 0, label]
-               m[label %chin% .st & screen_pct > 0, .N] },
-             uniqueN(m$run))),
+             .pooled$pearson, .pooled$pearson_p)),
   file.path(OUT, "numbers.csv"))
 cat("\nwrote numbers.csv for the manuscript\n")
 

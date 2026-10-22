@@ -102,17 +102,19 @@ cat(sprintf("Main BE3 screen recovered: %.1f%% (n=%s of functional)\n",
             pct_recovered, format(n_recovered, big.mark = ",")))
 
 out_tbl <- tibble::tibble(
-  metric = c("n_designed","n_quantified","pct_quantified",
+  ## n_designed and n_recovered_BE3_screen went unread; the prose quotes the two
+  ## percentages built from them.
+  metric = c("n_quantified","pct_quantified",
              "n_depleted_Z3","pct_depleted_Z3",
              "OR_targeting_vs_rguide","Fisher_P_targeting_vs_rguide",
              "n_rguide_quantified",
              "n_functional_retained","n_retained_empirical","n_retained_model",
-             "n_recovered_BE3_screen","pct_recovered_BE3_screen"),
-  value  = c(n_design, n_quant, round(pct_quant, 2),
+             "pct_recovered_BE3_screen"),
+  value  = c(n_quant, round(pct_quant, 2),
              n_depleted, round(pct_depleted, 2),
              round(ft_target$estimate, 3), ft_target$p.value,
              n_rguide_quant,
              n_functional, n_retained_empirical, n_retained_model,
-             n_recovered, round(pct_recovered, 2)))
+             round(pct_recovered, 2)))
 data.table::fwrite(out_tbl, file.path(OUT, "recovery_and_depletion.csv"))
 cat(sprintf("\nsaved: %s/recovery_and_depletion.csv\n", OUT))

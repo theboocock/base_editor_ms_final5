@@ -81,13 +81,12 @@ cov <- rbindlist(lapply(CLASSES, function(cl) {
 otz_or <- round(exp(summary(glm(reformulate(c("n_be", "n_high", "n_other", "az", "ot_z"), "dep_raw"),
                      d[CONSEQUENCE == "nonsynonymous"], family = binomial()))$coef["ot_z", 1]), 2)
 sm <- data.table(
-  metric = c("ot_pct_multi_strict", "ot_pct_loose", "or_loose_missense",
-             "or_loose_synonymous", "p_loose_synonymous", "covar_max_delta_pp",
-             "covar_missense_or"),
-  value  = c(round(100 * mean(d$ot_strict), 1), round(100 * mean(d$ot_loose), 1),
-             assoc[class == "nonsynonymous", OR_loose], assoc[class == "synonymous", OR_loose],
-             assoc[class == "synonymous", p_loose], max(abs(cov$delta_pp)),
-             otz_or))
+  ## One row, because the prose quotes one number from here. The per-class odds ratios
+  ## it used to restate are quoted straight from the per-class table instead, via
+  ## otcls(); the strict-PAM percentage and the two covariate-shift summaries had no
+  ## reader at all.
+  metric = "ot_pct_loose",
+  value  = round(100 * mean(d$ot_loose), 1))
 fwrite(sm, file.path(OUT, "summary.csv"))
 
 cat("=== off-target association per class (measured callset; adj. activity + tiered burden) ===\n"); print(assoc, class = FALSE)

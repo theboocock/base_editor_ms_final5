@@ -144,10 +144,14 @@ enr <- sig[dir == "enriched",
 ctx <- per_gene[, .(model_gene_id, essential, n_sig, n_enr_mis, n_enr_stop, n_dep_mis,
                     n_dep_stop, n_stops_scored, median_stop_pct)]
 
-## emit() NO LONGER WRITES ITS TABLES. Both fwrite()s went on 2026-10-22: all four
-## enriching_in_{essential,depleting}_{genes,alleles}.csv files were read by nothing.
-## Its RETURN VALUE is what the script uses (ess_set / dep_set below), so the
-## function stays and only the side effect goes.
+## emit() WRITES ONE TABLE, NOT FOUR. On 2026-10-22 both fwrite()s were removed here on
+## the claim that all four enriching_in_{essential,depleting}_{genes,alleles}.csv files
+## were read by nothing. That was wrong for one of them: manuscript.Rmd reads
+## enriching_in_essential_alleles.csv for IPL1 W33*, the opposing-effects result in the
+## main text, and from then until it was restored the effect size and its P rendered as
+## NA. The check that was supposed to catch this asks "does every file on disk have a
+## reader"; a file that has been DELETED is not on disk, so it was never asked about.
+## The other three have no reader and are not written.
 emit <- function(keep, tag) {
   al <- merge(enr[model_gene_id %chin% keep], gl, by = "model_gene_id")
   al <- merge(al, ctx, by = "model_gene_id")
@@ -157,6 +161,8 @@ emit <- function(keep, tag) {
          by = .(model_gene_id, ALIAS, essential, gene_pct, padj, n_dep_mis, n_dep_stop,
                 n_stops_scored, median_stop_pct)]
   setorder(gn, -best_enr)
+  if (tag == "enriching_in_essential")
+    fwrite(al, file.path(OUT, paste0(tag, "_alleles.csv")))
   list(genes = gn, alleles = al)
 }
 

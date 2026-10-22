@@ -169,16 +169,6 @@ if (length(gone)) {
   message("")
 }
 
-## ---------------------------------------------------------------------------
-## C. PACKAGE DEPENDENCIES. Path checking cannot see these. The tree calls two
-## sibling packages by namespace; if neither is installed every path in the tree
-## still resolves and this check still passed, which is how a "self-contained"
-## tree can fail on a clean machine at the first yeastannot:: call.
-## ONLY R CODE COUNTS. A first pass scanned whole files and reported three missing
-## packages: CAN1, cp and hc. CAN1::HIS3MX is a yeast genotype in the Methods prose,
-## and .cp::before / .hc::before are CSS pseudo-elements in the Rmd style block. So an
-## Rmd contributes only the lines inside its ```{r} chunks, which is what "the tree
-## calls this package" actually means.
 .r_lines <- function(f) {
   L <- readLines(f, warn = FALSE)
   if (grepl("[.]Rmd$", f)) {
@@ -193,6 +183,77 @@ if (length(gone)) {
   }
   sub("(^|[^'\"])#.*$", "\\1", L)
 }
+
+## ---------------------------------------------------------------------------
+## B2. A READER WITH NO FILE. INPUT_DIRS deliberately excludes results/, because results
+## are generated and a fresh clone has none -- so a path under results/ was never
+## existence-checked. That is how manuscript.Rmd came to read
+## results/09_gof_biology/03_stop_enriched_missense_depleted/enriching_in_essential_alleles.csv
+## for months after the fwrite that produced it was deleted: the IPL1 W33* effect and its
+## P rendered as NA in the main text and every check passed. check_deadweight asks the
+## other direction -- does every file on disk have a reader -- and a deleted file is not
+## on disk, so nothing asked about it.
+##
+## Only meaningful on a populated tree, so it is skipped when results/ is empty.
+orphan <- list()
+if (dir.exists("results") && length(list.files("results", recursive = TRUE))) {
+  for (f in files) {
+    L <- .r_lines(f)
+    for (i in seq_along(L)) {
+      for (p in regmatches(L[i], gregexpr('"results/[^"]+"', L[i]))[[1]]) {
+        p <- gsub('"', "", p)
+        if (grepl("[%*?]|\\$\\{", p) || file.exists(p)) next
+        orphan[[length(orphan) + 1]] <- data.frame(file = f, line = i, path = p)
+      }
+    }
+  }
+}
+## AND THE SAME QUESTION FOR PATHS BUILT WITH file.path(). fig3B reads
+## ms_read(file.path(R, "ade2_red_white.csv")) -- no "results/..." literal anywhere, so
+## the scan above cannot see it. Matching on the BASENAME instead catches those: if a
+## reader names foo.csv and no foo.csv exists anywhere under results/, the reader is
+## pointing at nothing. Basenames are not unique across the tree, so this cannot say
+## WHICH directory was meant, only that none has it -- which is the question here.
+if (dir.exists("results") && length(list.files("results", recursive = TRUE))) {
+  ## data/ COUNTS TOO. A first pass built this set from results/ alone and flagged five
+  ## readers that were pointing at data/external and data/frozen -- ms_external("wetlab",
+  ## "optimization_tRNA.csv") and the like. A basename carries no directory, so the only
+  ## honest question it can answer is "does a file of this name exist anywhere the tree
+  ## produces or vendors data", and that means both roots.
+  have <- unique(c(basename(list.files("results", recursive = TRUE)),
+                   basename(list.files("data", recursive = TRUE))))
+  for (f in files) {
+    L <- .r_lines(f)
+    for (i in seq_along(L)) {
+      for (b in regmatches(L[i], gregexpr('"[A-Za-z0-9_.-]+[.]csv"', L[i]))[[1]]) {
+        b <- gsub('"', "", b)
+        if (b %in% have) next
+        ## only count it when the line is plainly reading, not writing
+        if (!grepl("read|fread|ms_read|scan|load", L[i])) next
+        orphan[[length(orphan) + 1]] <- data.frame(file = f, line = i, path = b)
+      }
+    }
+  }
+}
+
+if (length(orphan)) {
+  o <- do.call(rbind, orphan); o <- o[!duplicated(o$path), ]
+  message("READ BUT NEVER WRITTEN: ", nrow(o), " results path(s) nothing produces\n")
+  for (k in seq_len(nrow(o)))
+    message("      ", sub("^[.]/", "", o$file[k]), ":", o$line[k], "  ", o$path[k])
+  message("")
+}
+
+## ---------------------------------------------------------------------------
+## C. PACKAGE DEPENDENCIES. Path checking cannot see these. The tree calls two
+## sibling packages by namespace; if neither is installed every path in the tree
+## still resolves and this check still passed, which is how a "self-contained"
+## tree can fail on a clean machine at the first yeastannot:: call.
+## ONLY R CODE COUNTS. A first pass scanned whole files and reported three missing
+## packages: CAN1, cp and hc. CAN1::HIS3MX is a yeast genotype in the Methods prose,
+## and .cp::before / .hc::before are CSS pseudo-elements in the Rmd style block. So an
+## Rmd contributes only the lines inside its ```{r} chunks, which is what "the tree
+## calls this package" actually means.
 pkgs <- sort(unique(unlist(lapply(files, function(f) {
   L <- .r_lines(f)
   regmatches(L, gregexpr("(?<![A-Za-z0-9._])[a-zA-Z][a-zA-Z0-9.]*(?=::)", L, perl = TRUE))
@@ -215,7 +276,7 @@ if (!length(bad)) {
   message("SELF-CONTAINED: ", length(files), " files, no path escapes ms_final5/")
   message("DEPENDENCIES:   ", length(pkgs), " packages, all installed",
           if (length(missing_pkgs)) paste0(" EXCEPT ", length(missing_pkgs)) else "")
-  quit(status = if (length(gone) || length(missing_pkgs)) 1 else 0)
+  quit(status = if (length(gone) || length(missing_pkgs) || length(orphan)) 1 else 0)
 }
 b <- do.call(rbind, bad)
 message("NOT SELF-CONTAINED: ", nrow(b), " escaping path(s) in ",

@@ -54,14 +54,11 @@ betas <- data.table(
   p = signif(c(act$p, can$p, hi$p, ot$p), 3))
 
 sm <- data.table(
-  metric = c("n_ess_stop", "dep_q1_pct", "dep_q4_pct",
-             "or_activity", "p_activity",
-             "or_canonical_alone", "or_canonical_cond", "p_canonical_cond",
-             "or_high", "p_high", "or_other", "p_other"),
+  ## The seven burden-term odds ratios this also emitted -- canonical alone, canonical
+  ## conditioned, high tier, other tier, each with its P -- were read by nothing.
+  metric = c("n_ess_stop", "dep_q1_pct", "dep_q4_pct", "or_activity", "p_activity"),
   value = c(nrow(e), 100 * qt[q == "Q1", dep_rate], 100 * qt[q == "Q4", dep_rate],
-            round(act$or, 2), signif(act$p, 3),
-            round(can_alone_or, 2), round(can$or, 2), signif(can$p, 3),
-            round(hi$or, 2), signif(hi$p, 3), round(ot$or, 2), signif(ot$p, 3)))
+            round(act$or, 2), signif(act$p, 3)))
 fwrite(sm, file.path(OUT, "summary.csv"))
 
 cat("=== essential-stop depletion by forecast_be quartile ===\n"); print(qt)

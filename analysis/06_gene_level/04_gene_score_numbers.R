@@ -109,7 +109,6 @@ s2 <- balanced_score(d[, .(GENEID, CONSEQUENCE, x = estimate_screen_042326,
                            se = std.error_screen_042326)])
 rp <- merge(s1[, .(GENEID, e1 = eff)], s2[, .(GENEID, e2 = eff)], by = "GENEID")
 ct_r <- cor.test(rp$e1, rp$e2)
-add("reproducibility", "n_genes_repro", nrow(rp))
 add("reproducibility", "pearson_r", unname(ct_r$estimate))
 add("reproducibility", "pearson_p", ct_r$p.value)
 

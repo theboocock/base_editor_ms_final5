@@ -34,17 +34,19 @@ if (!dir.exists(SRC))
   stop("coupled CRISPR results not found at ", SRC,
        "\nset COUPLED_DIR to the project checkout")
 
-## copy the summary tables in verbatim, so the frozen inputs are auditable
-## FOUR FILES, NOT SEVEN. ms_final4 copied three more and none of them is read, here or
-## anywhere else: agreement_by_window.csv and arbiter_predictor_correlations.csv are read
-## by nothing at all, and replication_by_tranche.csv is OVERWRITTEN below (the tranche
-## bookkeeping fix) before it is read back, so the imported copy never survives to be
-## used. What remains is what this script or a figure actually opens.
-files <- c("agreement.csv", "cch_internal_windows.csv", "discrepancy_vs_covariates.csv",
-           ## per-variant pair, for the Figure 1E scatter. be_est and delta are both
-           ## per-HOUR ln rates on the same time base (both arms fit over 0-96 h), so
-           ## pct_per_gen() applies to each.
-           "cch_vs_be_per_variant.csv")
+## ONE FILE IS IMPORTED. The upstream project also ships agreement.csv,
+## cch_internal_windows.csv, discrepancy_vs_covariates.csv, replication_by_tranche.csv,
+## agreement_by_window.csv and arbiter_predictor_correlations.csv. None of them reaches
+## the manuscript or a figure, and the first three were only being restated as rows of
+## numbers.csv that nothing quoted. agreement.csv was worse than unread: it is computed
+## before COP1's duplicate row is dropped, so it reports 109 joined variants and 58
+## replicated against this tree's 108 and 57, and a public tree should not ship two
+## tables that answer the same question differently.
+##
+## What is left is the per-variant pair behind the Figure 1E scatter. be_est and delta
+## are both per-HOUR ln rates on the same time base (both arms fit over 0-96 h), so
+## pct_per_gen() applies to each.
+files <- c("cch_vs_be_per_variant.csv")
 for (f in files) file.copy(file.path(SRC, f), file.path(OUT, f), overwrite = TRUE)
 
 ## THE UPSTREAM PNGs ARE NOT IMPORTED. ms_final4 copied two of that project's own
@@ -127,56 +129,36 @@ fwrite(pv[, .(n = .N,
            by = .(be_tranche = .f(be_tranche))][order(be_tranche)],
        file.path(OUT, "replication_criteria_by_tranche.csv"))
 
-## agreement.csv is a metric/value long table whose metric labels contain commas, so it
-## arrives with the label split across fields; match on a prefix rather than equality.
-ag <- fread(file.path(OUT, "agreement.csv"), header = TRUE)
-setnames(ag, 1:2, c("metric", "value"))
-gv <- function(pat) as.numeric(ag$value[grep(pat, ag$metric, fixed = TRUE)][1])
-
-tr <- fread(file.path(OUT, "replication_by_tranche.csv"))
-iw <- fread(file.path(OUT, "cch_internal_windows.csv"), header = TRUE)
-setnames(iw, 1:2, c("metric", "value"))
-dc <- fread(file.path(OUT, "discrepancy_vs_covariates.csv"))
-
-## P for the reported Pearson r. agreement.csv carries the coefficient but not its
-## P, and the manuscript quotes one, so it is recomputed here on the joined per-variant
-## table rather than typed into the prose.
+## The Pearson r and its P, both recomputed on the deduped per-variant table.
 .pv <- fread(file.path(OUT, "cch_vs_be_per_variant.csv"))
 .pv <- .pv[is.finite(delta) & is.finite(be_est)]
 .ct <- suppressWarnings(cor.test(.pv$delta, .pv$be_est))
 
+## EVERY VARIANT HERE IS BE-SIGNIFICANT BY CONSTRUCTION -- the set is the depleted
+## callset -- so "replicated and also BE-significant" must equal n_replicated. That was
+## emitted as a row to be eyeballed; leaving the upstream value in place had made it 58
+## against a recomputed total of 57, which is impossible. An identity worth checking is
+## worth asserting, so it is asserted here and no longer written out.
+stopifnot(sum(.pv$cch_rep & .pv$be_hit) == sum(.pv$cch_rep))
+
 nums <- data.table(
+  ## FIVE ROWS, BECAUSE THE SECTION QUOTES FIVE. This emitted fifteen. The top-tranche
+  ## trio is quoted from replication_criteria_by_tranche.csv instead, via cctv(); cch_internal_r
+  ## and cch_internal_pct_sign restate cch_internal_windows.csv; the two discrepancy
+  ## correlations restate discrepancy_vs_covariates.csv; r_n repeats n_joined; and
+  ## ols_slope was already documented here as not quoted in the manuscript. All four of
+  ## those tables sit in this directory, so nothing became unreachable.
+  ##
   ## NO SPEARMAN. The manuscript reports the Pearson correlation only, and the Methods
-  ## sentence that once promised "Pearson and Spearman" was corrected on 2026-10-13, so
-  ## rho was left emitted with no reader and nothing describing it.
-  metric = c("n_joined", "r", "pct_sign_concordance", "n_replicated",
-             "n_replicated_also_be_sig", "ols_slope",
-             "n_top_tranche", "n_top_replicated", "pct_top_replicated",
-             "cch_internal_r", "cch_internal_pct_sign",
-             "r_discrepancy_vs_efficiency", "p_discrepancy_vs_efficiency",
-             "r_p", "r_n"),
-  ## RECOMPUTED ON THE DEDUPED TABLE, not read from the upstream agreement.csv, which
-  ## was computed before COP1's duplicate row was removed and so reports 109. Verified
-  ## 2026-10-13 that recomputing on the UNdeduped 109 reproduces upstream exactly
-  ## (r 0.4920, sign concordance 93.6, 58 replicated; Spearman 0.5140 against a rounded
-  ## 0.513), which is what licenses computing them here, as the tranche table already is.
-  ## `OLS slope` stays upstream: it is not quoted in the manuscript and not
-  ## reconstructible from this file alone. `of which BE-significant` IS recomputed,
-  ## because leaving it upstream made it 58 against a recomputed total of 57, which is
-  ## impossible. Every variant here is BE-significant by construction -- the set is the
-  ## depleted callset -- so it necessarily equals n_replicated; it is kept as a
-  ## consistency check rather than deleted.
+  ## sentence that once promised "Pearson and Spearman" was corrected on 2026-10-13.
+  metric = c("n_joined", "r", "pct_sign_concordance", "n_replicated", "r_p"),
+  ## On the DEDUPED table: 108 variants, after COP1's duplicate row is dropped.
   value = c(nrow(.pv), .ct$estimate,
             100 * mean(sign(.pv$delta) == sign(.pv$be_est)), sum(.pv$cch_rep),
-            sum(.pv$cch_rep & .pv$be_hit), gv("OLS slope"),
-            tr[be_tranche == "top10", n], tr[be_tranche == "top10", CCH_replicated],
-            tr[be_tranche == "top10", pct],
-            as.numeric(iw$value[grep("Pearson r", iw$metric, fixed = TRUE)][1]),
-            as.numeric(iw$value[grep("sign concordance", iw$metric, fixed = TRUE)][1]),
-            dc[covariate == "fbe", r], dc[covariate == "fbe", p.value],
-            .ct$p.value, nrow(.pv)))
+            .ct$p.value))
 fwrite(nums, file.path(OUT, "numbers.csv"))
 cat("=== orthogonal CRISPR-HDR replication of the base-editing callset ===\n")
 print(nums, class = FALSE)
-cat("\n=== replication by base-editing call strength ===\n"); print(tr, class = FALSE)
+cat("\n=== replication criteria by base-editing call strength ===\n")
+print(fread(file.path(OUT, "replication_criteria_by_tranche.csv")), class = FALSE)
 cat(sprintf("\nsaved: %s/\n", OUT))
