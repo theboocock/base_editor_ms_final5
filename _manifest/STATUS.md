@@ -8,61 +8,102 @@ explains the rules, this file says what is done, what is left, and what will bit
 | | |
 |---|---|
 | analysis scripts | **65** (from 180 in ms_final4) |
-| figure scripts | 57, producing 55 PNGs |
-| results | **89 MB, 154 files** (was 139 MB, 271) |
-| run order | PASSES — all listed, all of `analysis/` listed, no forward dependencies |
-| self-containment | PASSES — 134 files, no path escapes |
-| dead weight | PASSES — every result file has a reader; every Rmd name is used |
-| knit | **exit 0**, 0 R errors, 0 unresolved citations, 9.3 MB |
-| git | 14 commits, first check-in 2026-10-21 |
+| figure scripts | 57 files — 24 drivers, 15 panels, 5 libs, `_setup` — producing 55 PNGs |
+| results | **89 MB, 152 files** (was 139 MB, 271) |
+| run order | PASSES — all 65 listed, all of `analysis/` listed, no forward dependencies |
+| self-containment | PASSES — 132 files, no path escapes; 30 packages, all installed |
+| dead weight | PASSES — every result file has a reader (152); every Rmd name is used |
+| dead rows | PASSES — every stratum of every result table is quoted somewhere |
+| knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9.3 MB |
+| git | 18 commits, first check-in 2026-10-21 |
 
 The tree builds end to end: `run_all.R` → 65 analysis scripts → PyMOL render → 24
 figure scripts → the fourteen-tab workbook → `manuscript.Rmd`.
 
+**The three `hc` marks are the floor, not a backlog.** Two are the provenance legend
+demonstrating the marker; the third is the BE3 guide-library size cited from
+@schubert_2022, fixed by the literature and emitted by no script here. `hc()` is the
+knit-time alarm — a value falls back to it only when its table is missing — so a
+**fourth yellow mark means a script did not run**.
+
+`R/` no longer exists. Half of it was a byte-identical copy of a `yeastannot` function
+that had simply never been exported; the other half went to `yeastedit`. The boundary
+rule is in `README.md` under "The rule is about paths, not packages".
+
 ## Next steps, in order
 
-1. **Work through the remaining dead rows.** `_manifest/check_dead_rows.R` reports
-   **130 metrics computed and never quoted**, across 15 key/value tables. Two are
-   already done (the `09` noncoding domain, which retired a whole script, and
-   `abstract_numbers`, 16 metrics down to 4). The rest, largest first:
+The dead-row sweep that used to head this list is **done**, 2026-10-22: 13 tables, 99
+rows and 3 whole files, and `check_dead_rows` now reports zero. What is left is small.
 
-| `09_gof_biology/05_ipl1_stop_codons/numbers.csv` | 20 of 22 |
-| `11_validation_panel/10_edit_completeness_by_burden/numbers.csv` | 17 of 24 |
-| `12_replication/06_ung1_editor_cost/numbers.csv` | 14 of 24 |
-| `05_variant_classes/01_class_severity_stats/summary.csv` | 11 of 17 |
-| `09_gof_biology/01_ung1_variant_numbers/numbers.csv` | 11 of 16 |
-| `12_replication/03_coupled_crispr/numbers.csv` | 9 of 15 |
-| `06_gene_level/02_gene_score/summary.csv` | 8 of 12 |
-| `02_screen_design/05_gene_coverage_by_orf_class/numbers.csv` | 8 of 11 |
-| `05_variant_classes/07_activity_burden_decomposition/summary.csv` | 7 of 12 |
-| `12_replication/03_coupled_crispr/cch_internal_windows.csv` | 6 of 7 |
-| `12_replication/03_coupled_crispr/agreement.csv` | 6 of 7 |
-| `04_fitness_genomewide/02_offtarget_confound/summary.csv` | 6 of 7 |
-| `12_replication/05_arrayed_validation_pooled/numbers.csv` | 4 of 10 |
-| `03_yeast_grna_model/01_recovery_and_depletion/recovery_and_depletion.csv` | 2 of 13 |
-| `06_gene_level/04_gene_score_numbers/numbers.csv` | 1 of 9 |
-
-   Each needs reading before cutting: a reader can select a row through a variable,
-   which the scan cannot see. The pattern so far is that a script emits a full set of
-   diagnostics and the prose quotes two of them.
-
-2. **The Methods are the submitted ones and are shorter than what they replaced.**
-   `METHODS_before_port.Rmd` in the session scratchpad documents work done since
-   submission that the submitted text does not mention: base-editor platform
-   optimization, the arrayed validation panel, the colony-formation assay, UNG1
-   dependence, bystander annotation, cross-screen replication and the guide-level
-   sensitivity analyses. All of it still runs. Decide what to merge back.
-
-3. **Two citation gaps of your own making.** `@despres_2020` and
+1. **Two citation gaps of your own making.** `@despres_2020` and
    `@bloom_ackermann_2014` were cited in the submitted draft and in no tree's
    `references.bib`; both are added now from the PDF's reference list, but the
    metadata was transcribed, not fetched, so check it.
 
-4. **Figure scripts have not been trimmed** the way analysis scripts have. Only two
-   were touched (`figS_bystander`, `figS_offtarget`).
+2. **`yeastannot` and `yeastedit` are not under version control.** The tree now calls
+   into both — `attach_tiered_burden_z`, `attach_offtarget_flags`,
+   `fit_gene_level_with_controls`, `load_sgd_orf_status` — so a public, reproducible
+   tree currently depends on two working directories with no history and no pinned
+   version. James deferred this 2026-10-22; it does not block anything here, but it is
+   the largest remaining reproducibility hole and it is outside this tree, so nothing
+   in `_manifest/` will ever catch it.
 
-5. **Citation style** is author-year, not the submitted superscript numerals. James
+3. **The carbon-source comparison lost an argument in the port.** It is the only
+   section of the pre-port Methods whose *content* is missing rather than rephrased:
+   a calibration step the current text does not describe. Worth a read against the
+   pre-port Methods; everything else checked out (see below).
+
+   **The pre-port Methods is `git show 89cdcbd:METHODS.Rmd`** — 1,151 lines, against
+   276 now. Commit `4bddcd4` is the port. Use the git ref, not a scratchpad copy.
+
+4. **Citation style** is author-year, not the submitted superscript numerals. James
    called that acceptable drift, 2026-10-22.
+
+### The Methods are NOT short — checked properly, 2026-10-22
+
+An earlier revision of this file claimed the port had dropped seven Methods topics
+(platform optimization, the arrayed panel, the colony-formation assay, UNG1 dependence,
+bystander annotation, cross-screen replication, the guide-level sensitivity analyses).
+**That was wrong, and it was wrong by the same bug this tree keeps producing: the
+comparison was made on section HEADINGS.** Anything ported under a different heading, or
+folded into a neighbouring section, read as missing.
+
+Where they actually are:
+
+| claimed missing | actually |
+|---|---|
+| guide-level sensitivity analyses | **Supplementary Note 3**, 244 lines, titled "sensitivity of our results to guide-level features" — same six subsections, same order |
+| bystander annotation | same note (it is the note's own key) |
+| platform optimization | **Supplementary Note 1** |
+| cross-screen / within-screen replication | stated inline in Results — `manuscript.Rmd:1786, 1791, 1795, 2078, 2082`, each with *r*, the named Pearson test and *P* |
+| arrayed validation panel | stated inline — `manuscript.Rmd:1829-1835` |
+| UNG1 dependence | **in `METHODS.Rmd`** — lines 37, 71, 119, 125, as prose inside Strains and Plate-reader |
+| CRISPR-HDR validation screen | **in `METHODS.Rmd`** — its own section, line 105 |
+| off-window activity | **in `METHODS.Rmd`** — ported as "Grouping cytosines by position within the gRNA" |
+| oligo array design | **in `METHODS.Rmd`** as "Library design", and the better version: adds citations, the BsmBI/BsaI exclusion, the C-and-A requirement, live guide counts |
+
+**Compare on content, never on headings.** The check that settled it: extract every
+`###`/`####` subsection of `git show 89cdcbd:METHODS.Rmd`, strip inline R, and score each
+one's vocabulary against `METHODS.Rmd` + the supplementary notes + the body prose. 45
+subsections; everything above 80% is rephrasing. Only three fell below, and two are
+explained:
+
+- *Sensitivity of gene-level scores to guide-level features*, 73% — low because **the
+  analysis does not exist in this tree**. It describes a per-gene fixed-effect
+  regression score fitted with and without covariates; `grep` for it returns nothing in
+  `analysis/`, `figures/`, `_scaffolds/` or either Rmd. The class-balanced score is the
+  only gene score here. Nothing to restore.
+- *Gene-level fitness scores*, 70% — rationale, not method: why the centring step, what
+  the joint fit it replaced absorbed, the 5,146 genes called without it. The method is
+  at `METHODS.Rmd:257`. Keeping the rationale is editorial.
+- *Carbon-source comparison*, 80% — item 3 above, the only real one.
+
+**And a section does not need to exist for the method to be documented.** James,
+2026-10-22, on the galactose-pathway recovery test: *"i don't need a methods section to
+describe looking up 6 genes i can just say what i did in the paper."* That test is live
+(`manuscript.Rmd:2095-2100`, both arms, the a-priori split and all) and has no Methods
+section, correctly. Judge a topic by whether the reader can reconstruct it from
+somewhere, not by whether `METHODS.Rmd` has a heading for it.
 
 ## The goal
 
@@ -80,6 +121,45 @@ Nothing in it is currently broken: the five checks in "How to check the tree" al
 pass and the knit is clean. Read it for the failure modes, not for the status.
 
 ### What was broken, 2026-10-20 to 2026-10-22
+
+### The row trim, 2026-10-22 — what was retired, and the one number it corrected
+
+13 tables, 99 rows, 3 whole files. Commits `3974ab3` and `b76d7da`; everything named
+here is recoverable from git. **Four results were retired that were real analyses, not
+housekeeping** — if any of them is wanted back, this is the list:
+
+- the **edit-completeness-by-burden trend** (`11_validation_panel/10`, 24 rows → 7). The
+  by-burden analysis the script was *named for* was read by nothing; the script is now
+  `10_edit_completeness.R`.
+- the **IPL1 alternate-guide / W33 / Q148 detail block** (`09_gof_biology/05`, 22 rows →
+  2). The other 20 were written for a supplementary note, "repguide", that exists in
+  `ms_final4` and was never ported here.
+- the **UNG1 "missense exceeds every stop" mechanism numbers** (`12_replication/06`, 24
+  rows → 8).
+- the **BE3-vs-Cas editor cost**, same script — and that block **could never have run**:
+  its input was never vendored, so its `file.exists()` was always FALSE and the script
+  printed a message and carried on.
+
+Two scripts were broken outright and are now fixed. `12_replication/03_coupled_crispr.R`
+read a `replication_by_tranche.csv` that **no script writes**, so it could not run at
+all. `09_gof_biology/05_ipl1_stop_codons.R` hardcoded the kinase bounds as
+`c(104L, 355L)`; it now reads them from `04_protein_domains`.
+
+**One number in the paper changed.** `05_variant_classes/01_class_severity_stats`
+emitted `interaction_chisq` and `interaction_df` from the RAW fit and `interaction_p_cov`
+from the ADJUSTED one, and the prose presented all three under "remained significant
+with the covariates entered". All three now come from the adjusted fit `A`, and the
+**χ² reads 1386.2 where it read 1255.3**. This is the failure mode to watch for in any
+key/value table that emits both a raw and an adjusted fit: nothing in the file says
+which row came from which model.
+
+Deleted outright, for being provenance rather than results: `agreement.csv`,
+`cch_internal_windows.csv`, `discrepancy_vs_covariates.csv`, and the
+`n_replicated_also_be_sig` self-consistency row (now a `stopifnot`). `agreement.csv` is
+worth one note — it reported **109 joined / 58 replicated against the tree's 108 / 57**,
+because it was a verbatim upstream import computed before COP1's duplicate row was
+dropped. A vendored number and a recomputed one disagreeing by exactly one row is what
+that looks like.
 
 ### 5 escaping paths, 3 files
 
@@ -347,7 +427,9 @@ linking every trace to its row"; the rows are in `per_colony_calls.csv`, so the 
 that have rows are exactly this set.
 
 Downstream: `06` (8 files), `10_edit_completeness_by_burden` (3) and `08`'s
-`correlations.csv` all **byte-identical**.
+`correlations.csv` all **byte-identical**. (That script is now `10_edit_completeness.R`
+— renamed 2026-10-22 when the by-burden analysis it was named for turned out to be
+read by nothing.)
 
 **`08`'s `sanger_vs_survival.csv` differs, and ms_final4 is the stale one again.** The
 column is `n_unresolved`: 0 here, 2/1/7 there. `07_sanger_report.R`'s own header records
@@ -494,13 +576,18 @@ compare. Fixed by forcing the plot first. It was the only site in the tree.
 
 ## How to check the tree, cheaply
 
-Five scripts in `_manifest/`, none needing a run except the last two:
+Five checks in `_manifest/`, none needing a run except the last two:
 
-    Rscript _manifest/check_selfcontained.R     # no path escapes; YAML inputs exist
+    Rscript _manifest/check_selfcontained.R     # no path escapes; inputs exist; deps resolve
     Rscript _manifest/check_run_order.R         # listed == on disk; no forward deps
     Rscript _manifest/check_cut.R A.R B.R       # did a deletion leave a dangling ref
     Rscript _manifest/check_deadweight.R [dir]  # files and Rmd names with no reader
     Rscript _manifest/check_dead_rows.R [dir]   # rows inside a live file, unquoted
+
+and two tools that do the cutting:
+
+    Rscript _manifest/trace_rows.R <table.csv>  # each key beside the line that quotes it
+    Rscript _manifest/trim_script.R <s.R> <f>   # drop a write AND the work behind it
 
 They live in `_manifest/` rather than the tree root deliberately: they are cleanup
 helpers, not part of what ships.
@@ -509,13 +596,40 @@ helpers, not part of what ships.
 in two passes, including five live scripts in `analysis/` that `run_all.R` never ran --
 one of them feeding fig2A, a main figure. `check_cut` was written after the same
 deletion mistake three times in one day and immediately found a fourth. `check_dead_rows`
-was written last and found the largest seam: 142 metrics computed for nobody, including
-a whole 290-line script kept alive by a row no one quoted.
+found the largest seam: 142 metrics computed for nobody, including a whole 290-line
+script kept alive by a row no one quoted.
+
+**Two of them were systematically wrong until 2026-10-22, in the same way.**
+`check_dead_rows` and `trace_rows` matched keys with `fixed = TRUE`, so a key counted as
+read whenever a LONGER key containing it was quoted: `ade2_wt_gal_red` looked live
+because the prose names `ade2_wt_gal_red_pct`. **Every count/percentage pair in the tree
+hid behind that.** Both now match whole tokens,
+`(?<![A-Za-z0-9._])<key>(?![A-Za-z0-9._])`, which is why the unread count went UP from
+130 to 99 after 61 rows had already been cut. This is the fourth boundary-matching
+failure in this tree, after `\b` vs `.shen_all`, `class='hc'` under single vs double
+quotes, and `..keep` — and a fifth, done by hand, produced the bogus Methods audit
+recorded under "Next steps". **Assume substring matching is wrong here until proven
+otherwise.**
+
+**`check_deadweight` has a blind spot that cost a number in the main text.** It asks
+whether every file ON DISK has a reader. A file that has been *deleted* is not on disk,
+so nothing asks about it, and `check_selfcontained` skipped `results/` because results
+are generated. On 2026-10-22 commit `50f118d` removed both `fwrite`s from
+`09_gof_biology/03_stop_enriched_missense_depleted.R` as unread; `manuscript.Rmd:714`
+reads `enriching_in_essential_alleles.csv`, and **the IPL1 W33\* effect rendered as
+"NA% per generation" in the main text** until the knit was counted. `check_selfcontained`
+now has section **B2, READ BUT NEVER WRITTEN**, which asks the other direction, scanning
+`"results/..."` literals and bare `.csv` basenames with the `have` set built from both
+`results/` and `data/`. It was canary-tested in both directions before being trusted.
+
+**A check that has never failed has not been verified.** Every check added in this tree
+was tested by breaking something on purpose and confirming it fires. Do that.
 
 **What none of them can do is render the document.** The knit found three things every
 static check passed: four names wrongly pruned because `METHODS.Rmd` is a CHILD document
 and shares the parent's scope, `references.bib` missing entirely because it is declared
-in YAML, and `gd()` using `==` on a column with NAs. Run it.
+in YAML, and `gd()` using `==` on a column with NAs. It also caught the NA above, as a
+count of `class="hc"` going 3 → 5. Run it, and count the yellow marks.
 
 ## One source per number
 
@@ -720,9 +834,12 @@ known answers, and was discarded).
 
 ## Open questions for James
 
-- `02h_simpson_vs_entropy` survives only to emit three integers about the alignment panel;
-  the Simpson-vs-entropy comparison it is named for is read by nothing. Its results
-  directory name is hardcoded in `manuscript.Rmd`.
+- ~~`02h_simpson_vs_entropy` survives only to emit three integers about the alignment
+  panel~~ — **gone, 2026-10-22.** The script is out of the tree; the choice it justified
+  (`aa_simpson_overall`, unbiased Gini-Simpson, over `aa_entropy_overall`, plug-in
+  Shannon and biased low) survives as a comment at
+  `analysis/07_coding_biology/04_predictor_auroc.R:47`. If anyone asks why Simpson, that
+  comment is now the only answer in the tree.
 - **PPM1 prose — traced 2026-10-21, NOT a port regression.** ms_final4 never called
   `ppm()`/`ppmi()`/`ppmp()` either; the sentence went in ms_final4 commit `e722b9f`
   ("Methods reorganisation"). It read: *"Individual base-editing assays reproduced growth
@@ -730,9 +847,11 @@ known answers, and was discarded).
   PPM1 G77K (...)"*, and sat in the UNG1 section, which now runs straight from the gene
   count to UNG1. **Both halves went** — BEM2 and PPM1 are each absent from the prose now.
   The data is intact: sep30, +6.6 %/gen on the screen's scale, P 0.0038, n 10.
-  James reviewed the surrounding handling 2026-10-21 and called it OK. **Still open: the
-  `.ppmv` block at `manuscript.Rmd:932-945` is a dead read** (assigned, three helpers
-  defined, none called). Restore the sentence or strip the block — do not leave it.
+  James reviewed the surrounding handling 2026-10-21 and called it OK. ~~Still open: the
+  `.ppmv` block is a dead read~~ — **stripped, 2026-10-22**; the read and its
+  `ppm()`/`ppmi()`/`ppmp()` helpers are gone, and a comment at `manuscript.Rmd:735`
+  records it. **Still open is the choice itself:** BEM2 and PPM1 are absent from the
+  prose, and the data to restore the sentence is sitting there.
 - The SCR1 AUC number is the same shape, and worse: it **cannot** be restored, because
   plate_reader_analyses no longer emits the AUC contrast at all (see the plate-reader
   section).
