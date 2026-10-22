@@ -690,22 +690,13 @@ add("pct_ess_galspec",        ess_hits[class == "galactose-specific", pct_essent
 add("pct_ess_gluspec",        ess_hits[class == "glucose-specific", pct_essential])
 add("r_essential",            ess_corr[ess_lab == "essential", r_pearson])
 add("r_nonessential",         ess_corr[ess_lab == "non-essential", r_pearson])
-## The headline term for each direction. NOTE the set labels must match the ones the
-## enrichment block writes: they were "variant level: <direction>" when the galactose side
-## was split into filtered and unfiltered versions, and are now just "<direction>". A stale
-## label here fails silently -- nrow(gt) is 0, the add() never runs, and the Rmd renders
-## the metric as NA rather than erroring.
-if (file.exists(go_out)) {
-  gg <- fread(go_out)
-  pick <- function(st, tm, pre) {
-    r <- gg[set == st & term == tm]
-    if (!nrow(r)) { message("[02b] no enrichment row for ", st, " / ", tm); return(invisible()) }
-    add(paste0(pre, "_k"), r$k[1]); add(paste0(pre, "_n"), r$n[1])
-    add(paste0(pre, "_fdr"), r$fdr[1]); add(paste0(pre, "_genes"), r$n_genes_in_set[1])
-  }
-  pick("glucose-specific",   "negative regulation of Ras protein signal transduction", "ras")
-  pick("galactose-specific", "galactose catabolic process",                            "galcat")
-}
+## THE HEADLINE-TERM BLOCK THAT WAS HERE IS GONE (2026-10-21). It read go_out -- the
+## GO enrichment this script used to run, removed earlier the same day -- and wrote
+## ras_* and galcat_* into numbers.csv. Nothing asked cnd() for either; the Ras term
+## the manuscript quotes comes from 12_replication/02_condition_pathway_enrichment,
+## which does the same test properly and against a pinned annotation. Deleting the
+## enrichment left this behind referencing a name that no longer existed, which parse()
+## accepts and only fails at runtime -- found by _manifest/check_cut.R, not by a run.
 ## THE PER-GENE BURDEN RESULT, for the Results text. Only the glucose-specific null is
 ## quoted there: it is the direction the induction floor cannot manufacture, because a
 ## glucose-specific variant is flat in galactose and so was at full abundance when the

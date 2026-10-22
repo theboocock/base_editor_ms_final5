@@ -14,7 +14,6 @@
 #
 # Output:
 #   - results/abstract_numbers/abstract_numbers.csv  (machine-readable)
-#   - results/abstract_numbers/abstract_numbers.txt  (human-readable)
 #
 # Usage: Rscript ms_final/abstract_numbers.R
 #
@@ -144,53 +143,12 @@ cat(sprintf("[noncoding]    n = %s   depleted = %s\n",
             format(n_noncoding,     big.mark = ","),
             format(n_noncoding_dep, big.mark = ",")))
 
-# ---- 5. Write a citation-ready summary -------------------------------------
-sink(file.path(OUT_DIR, "abstract_numbers.txt"))
-on.exit(while (sink.number() > 0) sink(), add = TRUE)  # never leak a sink
-cat("Abstract source-of-truth numbers (measured callset, FDR < 0.05)\n")
-cat("==============================================================\n\n")
-cat(sprintf("Library guides (targeting):         %s\n",
-            format(n_targeting, big.mark = ",")))
-cat(sprintf("Library total (incl. controls):     %s\n\n",
-            format(n_library, big.mark = ",")))
-cat(sprintf("Scored variants:                    %s\n",
-            format(n_scored, big.mark = ",")))
-cat(sprintf("Significant at FDR < 0.05 (any):    %s (%.2f%%)\n",
-            format(n_sig_any, big.mark = ","),
-            100 * frac_sig_any))
-cat(sprintf("  depleted (loss of fitness):       %s (%.1f%% of sig)\n",
-            format(n_depleted, big.mark = ","),
-            100 * n_depleted / n_sig_any))
-cat(sprintf("  enriched (gain of fitness):       %s (%.1f%% of sig)\n\n",
-            format(n_enriched, big.mark = ","),
-            100 * n_enriched / n_sig_any))
-cat("Per-class essential-gene rates:\n")
-ess_rows <- abstract_rates[essential == TRUE]
-for (i in seq_len(nrow(ess_rows))) {
-  cat(sprintf("  %-15s essential:  %.1f%%  (%s / %s)\n",
-              ess_rows$class[i],
-              100 * ess_rows$n_dep[i] / ess_rows$n_total[i],
-              format(ess_rows$n_dep[i],   big.mark = ","),
-              format(ess_rows$n_total[i], big.mark = ",")))
-}
-cat("\nPer-class non-essential-gene rates (for floor framing):\n")
-ne_rows <- abstract_rates[essential == FALSE]
-for (i in seq_len(nrow(ne_rows))) {
-  cat(sprintf("  %-15s non-essential: %.1f%%  (%s / %s)\n",
-              ne_rows$class[i],
-              100 * ne_rows$n_dep[i] / ne_rows$n_total[i],
-              format(ne_rows$n_dep[i],   big.mark = ","),
-              format(ne_rows$n_total[i], big.mark = ",")))
-}
-cat(sprintf("\nNoncoding (essential + non-essential) depleted total: %s\n",
-            format(n_noncoding_dep, big.mark = ",")))
-cat("\n--- Numbers still requiring re-derivation against raw pipeline ---\n")
-## Natural-variant clause is now computed variant-level in
-## 10_natural_variants/01_purifying_selection.R (n_in_population / n_sig_total /
-## n_enriched, read into the abstract via nnat[]); no longer hardcoded here.
-cat("ClinVar pathogenic > benign           -> _TODO_human_orthologs/\n")
-cat("Base-editor modifier gene-level       -> _TODO_be_modifiers/\n")
-sink()
+# THE CITATION-READY .txt THAT WAS HERE IS GONE (2026-10-21). 74 lines of sink() and
+# sprintf() producing results/abstract_numbers/abstract_numbers.txt, which no Rmd,
+# figure, analysis script or supplementary-table tab ever opened -- a prose restatement
+# of abstract_numbers.csv, sitting beside it. It computed nothing the CSV did not
+# already have, so removing it costs no numbers and no time; it fails the tree's own
+# inclusion test, which asks whether a reader of the PAPER depends on it.
 
 readr::write_csv(
   data.frame(
@@ -215,6 +173,5 @@ readr::write_csv(
 )
 
 message("\nWrote:")
-message("  ", file.path(OUT_DIR, "abstract_numbers.txt"))
 message("  ", file.path(OUT_DIR, "abstract_numbers.csv"))
 message("  ", file.path(OUT_DIR, "per_class_rates.csv"))
