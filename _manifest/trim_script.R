@@ -39,7 +39,7 @@ SIDE <- c("fwrite", "write_csv", "write.csv", "saveRDS", "qs_save", "ggsave", "p
           "sink", "writeLines", "file.copy", "unlink", "system", "system2")
 
 occ <- function(v, txt) {
-  m <- gregexpr(paste0("(?<![A-Za-z0-9._])", gsub("([.])", "\\\\\\1", v),
+  m <- gregexpr(paste0("(?:(?<![A-Za-z0-9._])|(?<=\\.\\.))", gsub("([.])", "\\\\\\1", v),
                        "(?![A-Za-z0-9._])"), txt, perl = TRUE)[[1]]
   if (m[1] == -1L) 0L else length(m)
 }

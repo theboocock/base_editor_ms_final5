@@ -45,6 +45,19 @@ s[, `:=`(pct       = pct_per_gen(estimate),
 s[, abs_z := abs(statistic)]           # setorder takes columns, not expressions
 setorder(s, codon, -abs_z)
 
+## `keep` was removed by _manifest/trim_script.R and restored. It reads as dead to a
+## word-boundary search because its only use is data.table's `..keep`, and a lookbehind
+## that excludes a preceding dot never matches that. Both the trimmer and check_cut.R
+## now recognise the `..` prefix; this is the second time a dot has defeated a boundary
+## check here, after the dot-prefixed names in check_deadweight.R.
+keep <- intersect(c("codon", "REFAA", "VARAA", "in_kinase", "pct", "estimate", "FDR",
+                    "statistic", "statistic_screen_121725", "statistic_screen_042326",
+                    "nbarcodes_screen_121725", "nbarcodes_screen_042326",
+                    "is_variant_rep", "good_guide", "forecast_be_score",
+                    "guide_efficiency_score",
+                    "bystander_tier1_pass", "bystander_tier2_pass", "guide", "vcf_id"),
+                  names(s))
+
 tab <- s[, ..keep]
 
 ## The two Q146* rows, strongest-|z| first (that is the 33-barcode guide, and it is the

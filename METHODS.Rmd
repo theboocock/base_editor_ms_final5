@@ -14,7 +14,7 @@
 -->
 # Materials and Methods
 
-Unless otherwise specified, computational analyses were performed in R (v4.5.1) and figures were produced with ggplot2 (v4.0.1). Strains, plasmids, and primers used in this study are listed in tables S1 to S3. Unless otherwise stated P adj refers to a Benjamini-Hochberg adjusted P value, corrected within the family of tests stated for that analysis
+Unless otherwise specified, computational analyses were performed in R (v`r paste0(R.version$major, ".", R.version$minor)`) [@r_core_team_2025] and figures were produced with ggplot2 (v`r as.character(utils::packageVersion("ggplot2"))`) [@wickham_2016]. Strains, plasmids, and primers used in this study are listed in tables S1 to S3. Unless otherwise stated P adj refers to a Benjamini-Hochberg adjusted P value, corrected within the family of tests stated for that analysis
 
 ## Strains and Plasmids
 

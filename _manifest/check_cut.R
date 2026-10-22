@@ -52,7 +52,10 @@ defines <- function(f) {
 }
 
 occ <- function(v, txt) {
-  pat <- paste0("(?<![A-Za-z0-9._])", gsub("([.])", "\\\\\\1", v), "(?![A-Za-z0-9._])")
+  ## `(?<=\\.\\.)` admits data.table's ..var: without it the lookbehind rejects the
+  ## preceding dot and `s[, ..keep]` does not count as a use of `keep`, so a live
+  ## column selector reads as dead. That cost 09_gof_biology/05 a rebuild.
+  pat <- paste0("(?:(?<![A-Za-z0-9._])|(?<=\\.\\.))", gsub("([.])", "\\\\\\1", v), "(?![A-Za-z0-9._])")
   m <- gregexpr(pat, txt, perl = TRUE)[[1]]
   if (m[1] == -1L) 0L else length(m)
 }
