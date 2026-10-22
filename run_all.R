@@ -6,6 +6,15 @@
 ##     Rscript run_all.R --no-knit       stop before the render
 ##     Rscript run_all.R --figures-only  skip analysis, rebuild figures and knit
 ##     Rscript run_all.R --only PAT      only scripts whose path matches regex PAT
+##     Rscript run_all.R --skip PAT      everything EXCEPT scripts matching regex PAT
+##
+## --skip KEEPS THE EXISTING OUTPUT of what it skips, it does not stand in for it. The
+## manuscript still reads those tables, so skipping a script whose results/ directory is
+## empty produces a document with holes rather than a shorter run. On a cleared tree,
+## restore the skipped script's directory first. 03_shen_median_adjusted is the reason
+## this exists: 1797s of the tree's runtime is four quantile regressions with a 200-
+## replicate cluster bootstrap each, it is deterministic (byte-identical across runs),
+## and nothing about it changes when an unrelated script is edited.
 ##
 ## WHAT IS DIFFERENT FROM ms_final4's run_all.R
 ##
@@ -25,6 +34,7 @@ args        <- commandArgs(trailingOnly = TRUE)
 do_knit     <- !("--no-knit" %in% args)
 figs_only   <- "--figures-only" %in% args
 only_pat    <- { i <- which(args == "--only"); if (length(i)) args[i + 1] else NULL }
+skip_pat    <- { i <- which(args == "--skip"); if (length(i)) args[i + 1] else NULL }
 
 stopifnot("run from the ms_final5 root" = file.exists("load_frozen.R"))
 
@@ -66,6 +76,8 @@ run <- function(path, label) {
     stop(sprintf("[%s] listed but missing: %s\n  Fix the path in ANALYSIS, or remove the entry.",
                  label, path), call. = FALSE)
   if (!is.null(only_pat) && !grepl(only_pat, path)) return(invisible(NULL))
+  if (!is.null(skip_pat) && grepl(skip_pat, path)) {
+    message(sprintf("  skipped (--skip) %s", path)); return(invisible(NULL)) }
   t0 <- Sys.time()
   st <- system2("Rscript", c("--vanilla", shQuote(path)), stdout = "", stderr = "")
   dt <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")))
@@ -83,6 +95,8 @@ run_py <- function(path, label, needs) {
   if (!file.exists(path))
     stop(sprintf("[%s] listed but missing: %s", label, path), call. = FALSE)   # see run()
   if (!is.null(only_pat) && !grepl(only_pat, path)) return(invisible(NULL))
+  if (!is.null(skip_pat) && grepl(skip_pat, path)) {
+    message(sprintf("  skipped (--skip) %s", path)); return(invisible(NULL)) }
   if (!nzchar(PY)) stop("[", label, "] no python3 found; set MS5_PYTHON", call. = FALSE)
   chk <- system2(PY, c("-c", shQuote(paste0("import ", needs))), stdout = NULL, stderr = NULL)
   if (chk != 0L)
@@ -103,6 +117,8 @@ run_pymol <- function(path, label) {
   if (!file.exists(path))
     stop(sprintf("[%s] listed but missing: %s", label, path), call. = FALSE)   # see run()
   if (!is.null(only_pat) && !grepl(only_pat, path)) return(invisible(NULL))
+  if (!is.null(skip_pat) && grepl(skip_pat, path)) {
+    message(sprintf("  skipped (--skip) %s", path)); return(invisible(NULL)) }
   launcher <- Sys.getenv("MS5_PYMOL", unset = "conda run -n pymol pymol")
   parts <- strsplit(launcher, " +")[[1]]
   t0 <- Sys.time()

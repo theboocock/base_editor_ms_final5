@@ -274,9 +274,6 @@ sat  <- read_csv("results/02_screen_design/04_cbe_targetable_saturation/cbe_targ
 gcov <- read_csv("results/02_screen_design/05_gene_coverage_by_orf_class/numbers.csv",
                  show_col_types = FALSE) |> deframe()
 ## Gene-level GO/named-hit drill-down (script 08).
-gsea <- tryCatch(read_csv(
-  "results/06_gene_level/08_gene_level_go_enrichment/gsea_ranked_z.csv",
-  show_col_types = FALSE), error = function(e) NULL)
 gene_repro <- tryCatch(read_csv("results/06_gene_level/03_gene_reproducibility/gene_reproducibility_stats.csv",
                        show_col_types = FALSE), error = function(e) NULL)
 # Noncoding binding-exclusion numbers (source: 08_noncoding/01_noncoding_class_rates.R)
@@ -610,9 +607,6 @@ scr1at <- function(tp) scr1_var[scr1_var$first_tpos == tp, ][1, ]
 ## 04_gene_score_numbers). This is the REPORTED gene score. The joint
 ## fixed-effect table it replaced is not read anywhere in the Methods.
 
-## GSEA on ranked gene_z (source: 08_gene_level_go_enrichment).
-gsea_path <- "results/06_gene_level/08_gene_level_go_enrichment/gsea_ranked_z.csv"
-gsea      <- if (file.exists(gsea_path)) read_csv(gsea_path, show_col_types = FALSE) else NULL
 ## UNG1 variant-level numbers (source: 09_gof_biology/01_ung1_variant_numbers.R).
 ## The section now opens on the class-balanced GENE score (UNG1 is rank 1 of 5,919 by
 ## z there); these variant-level numbers carry the second half of the paragraph. Under

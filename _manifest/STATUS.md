@@ -1,7 +1,15 @@
 # ms_final5 — where this is up to
 
-Written 2026-10-20, updated 2026-10-21. Read this first; `README.md` beside it explains the rules, this file
-says what is done, what is broken, and what to do next.
+Written 2026-10-20, updated 2026-10-21 (second pass, after the first clean run).
+Read this first; `README.md` beside it explains the rules, this file says what is done,
+what is broken, and what to do next.
+
+**The tree is under git as of 2026-10-21** — `git init` in ms_final5 itself, because
+`baseeditor/` is not a repo and only `2025_jan/` ever was, so everything here was
+unversioned until that point. First commit `89cdcbd`, 176 files, 2.8 MB. `results/`,
+`figures_final/` and the rendered documents are ignored: `run_all.R` rebuilds them.
+`data/` is ignored for size (235 MB) but is NOT reproducible from anything in the tree
+and has to be distributed alongside it.
 
 ## The goal
 
@@ -16,15 +24,21 @@ it". It is: **does a number, figure or table a reader sees depend on it.**
 
 | | |
 |---|---|
-| analysis scripts | **69** + root `abstract_numbers.R` (from 180 in ms_final4) |
+| analysis scripts | **61** + root `abstract_numbers.R` (from 180 in ms_final4) |
 | figure scripts | 57 (5 main + 12 main panels + 19 supp + 15 supp panels + 5 `_lib`) |
-| manifest | 69 needed / 107 droppable |
 | frozen data | 190 MB |
 | vendored data | 46 MB |
-| external package | `baseeditor/primer3_panel`, a hard dependency |
+| external packages | `baseeditor/primer3_panel` and `baseeditor/yeastannot`, both hard dependencies |
 | figures | **24 of 24 build**; 21 byte-identical, 3 explained |
-| requirements | `requirements.txt`, R 4.5.1 + 38 packages |
-| self-containment | **PASSES** — 136 files, no path escapes ms_final5/ |
+| requirements | `requirements.txt` (R 4.5.1 + 38 packages) and `environment.yml` (python 3.11, built and verified) |
+| self-containment | **PASSES** — 134 files, no path escapes ms_final5/ |
+| run order | **PASSES** — 61 scripts, all present, no forward dependencies |
+| dead weight | 105 of 255 result files have no reader; **0 scripts are wholly dead** |
+
+Script count went 69 -> 61 on 2026-10-21: six were already gone from disk but still
+listed in `run_all.R` or counted here, and two were removed outright
+(`06_gal_pathway_recovery`, which filtered another script's table and passed its values
+through untouched, and the pieces of `02_shen_mean_effect_test` that fed nothing).
 
 ## Sections finished and byte-verified against ms_final4
 
@@ -458,33 +472,90 @@ compare. Fixed by forcing the plot first. It was the only site in the tree.
 
 ## Next steps, in order
 
-1. ~~Clear the mechanical escapes.~~ **Done 2026-10-21**, and the four sections they
-   unblocked run byte-identical: `02_offtarget_confound` (3 files),
-   `08_stop_vs_missense_sign` (1), `03_noncoding_gene_scores` (2) and the
-   `03_subclass_rate_adjustment` that was waiting on it (11).
-2. ~~Port the 6 missing producers.~~ **Done 2026-10-21**, all byte-identical, including
-   the two ray-traced PyMOL PNGs. `08_render_interface` was misnamed here: the script is
-   `08_noncoding/08_render_interface.py`, and that is the results directory it writes.
-3. Freeze the remaining inputs, largest first: plate-reader, Sanger `.ab1`, glucose arm,
-   model caches, 3000-genomes VCF, FoldX/InterPro. **James, 2026-10-21: the plating and
-   editing-survival data can go through the `plate_reader_analyses` package rather than
-   being frozen; unfreezing is a final step, so porting ahead of it is fine. And when it
-   happens, bring in ONLY the RUNS actually used — not the project's data directory, and
-   the unit is the run, not the well. The inclusion test applies to inputs exactly as it
-   does to scripts. The worked answer is the table above: 4 runs, not 7.**
-4. Run `run_all.R` on an **empty `results/`**. A from-scratch run is what caught the
-   `09_class_balanced_gene_score` bug; incremental runs hide stale outputs.
-5. Compare the figures against ms_final4 — **14 of 15 buildable ones done and identical**;
-   the other 9 need step 3 first. Use `_manifest/rename_map.txt`: comparing by identical
-   path is wrong wherever a script was renumbered, and it cost me a false alarm on
-   `06_gene_level/05_gsea`.
-6. ~~Write the requirements file.~~ **Done 2026-10-21** — `requirements.txt`, R 4.5.1 and
-   38 pinned packages, plus the two things a scan cannot find (hexbin; org.Sc.sgd.db
-   still being live). Four packages were missing from this machine and are now installed:
-   `hexbin`, `gggenes`, `ggseqlogo`, `sangerseqR`. `gggenes` would have been the next
-   wall — `_lib/tracks.R` needs it and `figS_ipl1` needs tracks.
+Steps 1, 2 and 6 of the previous list are done (escapes cleared, producers ported,
+requirements written) and have been folded into the sections above. What is left:
+
+1. **The zero-diff knit.** This is the only outstanding thing that would actually prove
+   today's pruning changed nothing a reader sees. 149 names came out of
+   `manuscript.Rmd`, two scripts were removed and two were rewritten, and every check so
+   far has been on the INPUTS -- identical columns, identical files. The document itself
+   has not been rendered since. Knit the pre-prune copy (kept in the session scratchpad)
+   and the current one against the same `results/`, and diff.
+2. **Finish the clean run started 2026-10-21** with `--skip 03_shen_median_adjusted` and
+   that script's directory restored. It is the first run ever to reach the figures, the
+   PyMOL render and the supplementary workbook: the first clean run died at script 20
+   of 65, and before that `08_render_interface.py` and `build_supplementary_tables.py`
+   had never been in `run_all.R` at all.
+3. **Rebuild the 24 figures** and re-confirm the 21-identical / 3-explained split.
+   `figS_effect_distribution` now reads 03 rather than 02 and needs checking against its
+   old PNG; the other 23 should be untouched.
+4. Decide what to do about the **105 orphan result files** (see the dead-weight section).
+   The recommendation is to leave them: no script is wholly dead, and the ones worth
+   acting on were the two where the COMPUTATION was dead, both now cut.
+
+## How to check the tree, cheaply
+
+Three scripts in `_manifest/`, none of which needs a run except the third:
+
+    Rscript _manifest/check_selfcontained.R   # no path escapes ms_final5/
+    Rscript _manifest/check_run_order.R       # every listed script exists; no forward deps
+    Rscript _manifest/check_deadweight.R      # result files and Rmd names with no reader
+
+They live in `_manifest/` rather than the tree root deliberately: they are cleanup
+helpers and are not part of what ships.
+
+`check_run_order.R` is the one that earns its keep. The execution order in `run_all.R`
+is a dependency graph maintained by hand, and an incremental run can never test it --
+a script that reads a LATER script's output succeeds every time, because the previous
+run left the file on disk. Only a run against an empty `results/` exposes it, that run
+costs an hour, and it stops at the first failure and tells you nothing about the
+scripts behind it. The static check takes under a second and found four bugs at once.
 
 ## Things that will bite you
+
+**A listed script that does not exist used to be a SKIP, not an error.** `run_all.R`
+printed "SKIP (not ported)" and carried on. Three entries named files that were not
+there, and one of them -- `03_gene_reproducibility_numbers.R` -- was simply this list
+not being updated when `03_gene_reproducibility.R` was renumbered. That script is LIVE:
+the manuscript reads its table and `figS_gene_level_repro` draws it. So every clean run
+skipped it in silence, and the manuscript read sits inside a `tryCatch` that swallowed
+the consequence. Two silences stacked: green run, rendered document, missing table.
+It is a hard error now, in all three runners.
+
+**Numbering is a reading order; `run_all.R` is an execution order.** They disagree, and
+three scripts read output produced later in the list. `05_variant_classes/09_auroc_vs_
+logistic_sensitivity` is the clearest case -- it is filed under "variant classes"
+because that is its subject, but it computes nothing of its own and exists to join
+tables from sections 07 and 08. Run `_manifest/check_run_order.R` after any reordering,
+rename or renumber.
+
+**14 of 61 scripts read another script's results, and 12 of those cannot be written any
+other way.** The `11_validation_panel` chain is a wet-lab workflow -- traces to colony
+calls to report -- and no amount of frozen screen data reconstructs which colony carried
+which edit. The two that genuinely could read the freeze instead (`05_gsea` and, before
+it was removed, `06_gal_pathway_recovery`) read `02_gene_score`'s class-balanced score,
+which is derived in exactly one place; making each consumer recompute it would put the
+same statistic in three scripts that can drift. One producer, many readers, with the
+order checked, is the safer shape.
+
+**A dead READ is not the same as a dead FILE, and the cascade matters.** `manuscript.Rmd`
+read six tables from `02_shen_mean_effect_test` into names it never printed. Each read
+kept its file looking alive. Removing the names made the files dead, which made their
+producers dead, over four rounds: 149 names and 362 lines. Run
+`_manifest/check_deadweight.R` after pruning anything, and run it again after the first
+pass -- the second round is where the interesting removals are.
+
+**Cutting a dead output is cheap; cutting the computation behind it is what saves time.**
+105 result files have no reader, but deleting their `fwrite` calls buys nothing: the
+work was already done. The wins were the two places where the COMPUTATION was dead --
+`02_shen`'s 2,000-replicate mean bootstrap and quantile regression (950s -> 9s) and
+`03_shen`'s covariate-beta fits. Check what feeds an orphan before removing it.
+
+**`bsmethod` is silently ignored when `cluster` is supplied.** `quantreg::boot.rq` opens
+with `if (length(cluster)) bsmethod <- "cluster"`. `03_shen_median_adjusted` passed
+`bsmethod = "wxy"` for months and never ran a wxy bootstrap. It failed safe -- the
+cluster bootstrap is the one we want -- but the call named a method it never used.
+
 
 **A green run proves nothing.** Both real bugs found here ran clean and wrote
 ordinary-looking output. Byte-compare everything, and before trusting a difference,

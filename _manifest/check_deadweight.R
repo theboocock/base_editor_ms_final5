@@ -101,11 +101,18 @@ for (f in list.files(".", pattern = "[.]Rmd$")) {
   ## layer is dot-prefixed (.refs, .anchor, .panels, .unfence), so the first run of this
   ## check flagged most of the machinery the manuscript depends on. Lookarounds over the
   ## identifier characters are what R names need.
+  ## COUNT USES, NOT OCCURRENCES. The first version called a name dead when it appeared
+  ## at most once, reasoning that the one occurrence was its own assignment. That misses
+  ## a name assigned TWICE and used never -- which is exactly what `gsea` was: read at
+  ## line 277 inside a tryCatch, re-read at 615 behind a file.exists guard, consumed
+  ## nowhere, and sourced from a script that no longer exists in any tree. Subtracting
+  ## the assignment sites from the total is what catches it, at any multiplicity.
   for (v in nm) {
     pat <- paste0("(?<![A-Za-z0-9._])", gsub("([.])", "\\\\\\1", v), "(?![A-Za-z0-9._])")
     m <- gregexpr(pat, whole, perl = TRUE)[[1]]
     n <- if (m[1] == -1L) 0L else length(m)
-    if (n <= 1L) dead[[length(dead) + 1]] <- data.frame(file = f, name = v, n = n)
+    assigns <- sum(grepl(paste0("^", gsub("([.])", "[.]", v), "\\s*<-"), L))
+    if (n - assigns <= 0L) dead[[length(dead) + 1]] <- data.frame(file = f, name = v, n = n)
   }
 }
 if (length(dead)) {
