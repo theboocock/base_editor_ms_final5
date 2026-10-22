@@ -35,7 +35,7 @@ source("load_frozen.R")
 suppressMessages({library(data.table)})
 source("_scaffolds/units.R")
 
-OUT <- "results/09_gof_biology/08_stop_vs_missense_sign"
+OUT <- ms_results("09_gof_biology", "08_stop_vs_missense_sign")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
 CAS <- c("STE5", "STE7", "STE11")

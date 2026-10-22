@@ -1,4 +1,3 @@
-## 09_sanger_chromatograms.R
 ## Trace chromatograms over the protospacer, one panel per colony, one PNG per
 ## target, plus a single multi-page PDF carrying every target for the supplement.
 ##
@@ -21,7 +20,7 @@ suppressMessages({
   library(BSgenome.Scerevisiae.UCSC.sacCer3)
 })
 
-## The vendored traces, see 06. The per-target PNGs sit beside the multi-page PDF they
+## The vendored traces, see 05. The per-target PNGs sit beside the multi-page PDF they
 ## compose because together they are the sanger_traces.zip the supplement offers.
 AB1_ROOT <- ms_external("sanger", "ab1")
 RES_DIR  <- ms_results("11_validation_panel", "05_sanger_genotyping")

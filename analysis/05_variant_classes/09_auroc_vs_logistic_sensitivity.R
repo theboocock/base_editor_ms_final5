@@ -26,7 +26,7 @@
 ## The join is on (stratum, predictor); a predictor present in only one table is dropped
 ## and counted, so a silent mismatch cannot look like agreement.
 ##
-## Output: ms_final4/results/05_variant_classes/09_auroc_vs_logistic_sensitivity/
+## Output: results/05_variant_classes/09_auroc_vs_logistic_sensitivity/
 ##           auroc_vs_logistic.csv   one row per domain x stratum x predictor
 ##           summary.csv             headline counts for prose
 

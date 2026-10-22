@@ -35,7 +35,7 @@
 ##     Source: plate_reader_analyses results/ung1_vs_be3 (override with PLATE_DIR).
 ##
 ## Output: results/12_replication/06_ung1_editor_cost/
-##           numbers.csv, ade2_red_white.csv, be3_cost_wells.csv, ung1_vs_be3_wells.csv
+##           numbers.csv, ade2_red_white.csv, ung1_vs_be3_wells.csv
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table) })
 setDTthreads(1)
@@ -105,29 +105,21 @@ ft_glu <- fisher.test(matrix(c(wt_glu$red, wt_glu$white, ko_glu$red, ko_glu$whit
 ## was repressed and it cannot speak to the cost of EXPRESSING the editor. The galactose
 ## version of that same contrast, be_validation_sep23, is +1.4% and not significant.
 ##
+## THE BE3-vs-Cas EDITOR-COST BLOCK IS GONE (2026-10-22). It read
+## data/external/plate_reader/results/cbe_control_gal/stats_contrasts.csv, which is not
+## among the plate runs vendored into this tree, so file.exists() was always FALSE: the
+## script printed "plate results not found" and carried on, emitting no be3_cost_* rows
+## and never writing be3_cost_wells.csv. Nothing read either. The submitted draft makes
+## the editor-cost point qualitatively ("consistent with Ung1 contributing to the growth
+## cost of BE3 expression") and quotes no number for it. If that number is ever wanted,
+## vendor cbe_control_gal and restore this from git -- do not re-add a branch that
+## degrades to silence when its input is missing.
+##
 ## Read in the plate's own units -- growth_vs_control_pct, 100*(mu/mu_control - 1). The Rmd
 ## converts to the screen's per-generation scale with ucg() (x ln2); s_per_gen_pct in the
 ## plate's well_metrics.csv is the same quantity if you want it without the conversion.
 PD  <- Sys.getenv("PLATE_DIR",
   file.path(.MS5_ROOT, "data", "external", "plate_reader"))
-SRC <- file.path(PD, "results", "cbe_control_gal", "stats_contrasts.csv")
-## BOTH carbon sources are carried, as for the ung1 contrast below. Galactose is the
-## reported cost; glucose is the editor-off arm and is kept because the figure draws it.
-## It does NOT behave as a null here -- CBE sits below Cas in glucose too, and further
-## below than in galactose -- so it is emitted rather than quietly dropped.
-bea <- if (file.exists(SRC)) {
-  ct <- fread(SRC)
-  r  <- ct[metric == "growth_vs_control_pct" & contrast == "CBE - Cas"]
-  if (nrow(r) != 2L)
-    stop("[06] expected one CBE - Cas growth contrast per carbon source, got ", nrow(r))
-  setkey(r, condition); r
-} else {
-  message("[06] plate results not found at ", SRC, " -- editor-cost values omitted")
-  NULL
-}
-be <- if (is.null(bea)) NULL else bea["galactose"]
-bev <- function(cond, col) if (is.null(bea)) NA_real_ else bea[cond][[col]][1]
-
 ## ---- (C) does losing UNG1 relieve the editor cost? -------------------------------
 ## The contrast is ung1D-BE3 minus BE3 WITHIN each carbon source, so the pair of rows is
 ## the result and the glucose row is the control. Carried through rather than refitted,
@@ -175,52 +167,15 @@ uv <- function(cond, col) if (is.null(uvb)) NA_real_ else uvb[cond][[col]][1]
 ## Strain labels on this plate carry the carbon source (Cas_gal, CBE_glu); the condition
 ## is already its own column, so they are reduced to the editor. ABE is dropped: it is a
 ## third arm of the same plate answering a question this figure does not ask.
-if (!is.null(be)) {
-  wm <- file.path(PD, "results", "cbe_control_gal", "well_metrics.csv")
-  if (file.exists(wm)) {
-    bw <- fread(wm)[excluded == FALSE & !is.na(growth_vs_control_pct) &
-                    grepl("^(Cas|CBE)_", strain)]
-    bw[, strain := sub("_(gal|glu)$", "", strain)]
-    if (nrow(bw[strain == "CBE" & condition == "galactose"]) != as.integer(be$n1))
-      stop("[10] CBE galactose wells do not match the contrast's n1")
-    fwrite(bw[, .(strain, condition, well, mu_geom, rate = growth_vs_control_pct)],
-           file.path(OUT, "be3_cost_wells.csv"))
-  }
-}
-
 num <- rbind(
   data.table(metric = c("ade2_wt_gal_red_pct", "ade2_ko_gal_red_pct",
-                        "ade2_wt_gal_red", "ade2_wt_gal_total",
-                        "ade2_ko_gal_red", "ade2_ko_gal_total",
-                        "ade2_wt_glu_red_pct", "ade2_ko_glu_red_pct",
-                        ## the editor-off denominators: they came off the figure 4C bars
-                        ## (the strings were wider than a bar) and the caption reads them
-                        "ade2_wt_glu_red", "ade2_wt_glu_total",
-                        "ade2_ko_glu_red", "ade2_ko_glu_total",
-                        "ade2_gal_fold", "ade2_gal_fisher_p", "ade2_glu_fisher_p"),
+                        "ade2_gal_fisher_p", "ade2_glu_fisher_p"),
              value  = c(wt_gal$red_pct, ko_gal$red_pct,
-                        wt_gal$red, wt_gal$total, ko_gal$red, ko_gal$total,
-                        wt_glu$red_pct, ko_glu$red_pct,
-                        wt_glu$red, wt_glu$total, ko_glu$red, ko_glu$total,
-                        round(wt_gal$red_pct / ko_gal$red_pct, 1),
                         ft_gal$p.value, ft_glu$p.value)),
-  if (!is.null(be)) data.table(
-    metric = c("be3_cost_pct", "be3_cost_lo", "be3_cost_hi",
-               "be3_cost_p_raw", "be3_cost_p_adj", "be3_cost_n", "be3_control_n",
-               "be3_cost_glu_pct", "be3_cost_glu_lo", "be3_cost_glu_hi",
-               "be3_cost_glu_p"),
-    value  = c(round(be$estimate, 1), round(be$lower_cl, 1), round(be$upper_cl, 1),
-               be$p_raw, be$p_adj, be$n1, be$n2,
-               round(bev("glucose", "estimate"), 2), round(bev("glucose", "lower_cl"), 2),
-               round(bev("glucose", "upper_cl"), 2), bev("glucose", "p_adj"))),
   if (!is.null(uvb)) data.table(
-    metric = c("ung1_gal_pct", "ung1_gal_lo", "ung1_gal_hi", "ung1_gal_p",
-               "ung1_glu_pct", "ung1_glu_lo", "ung1_glu_hi", "ung1_glu_p", "ung1_n"),
-    value  = c(round(uv("galactose", "estimate"), 2), round(uv("galactose", "lower_cl"), 2),
-               round(uv("galactose", "upper_cl"), 2), uv("galactose", "p_adj"),
-               round(uv("glucose", "estimate"), 2), round(uv("glucose", "lower_cl"), 2),
-               round(uv("glucose", "upper_cl"), 2), uv("glucose", "p_adj"),
-               uv("galactose", "n1"))))
+    metric = c("ung1_gal_pct", "ung1_gal_p", "ung1_glu_pct", "ung1_glu_p"),
+    value  = c(round(uv("galactose", "estimate"), 2), uv("galactose", "p_adj"),
+               round(uv("glucose", "estimate"), 2), uv("glucose", "p_adj"))))
 fwrite(num, file.path(OUT, "numbers.csv"))
 
 cat("\n=== ADE1 red/white ===\n"); print(rw[, .(genotype, carbon, red, total, red_pct)], class = FALSE)
@@ -228,9 +183,6 @@ cat(sprintf("\n  galactose (editor ON) : %.1f%% vs %.1f%% red, %.1fx, Fisher P =
             wt_gal$red_pct, ko_gal$red_pct, wt_gal$red_pct / ko_gal$red_pct, ft_gal$p.value))
 cat(sprintf("  glucose  (editor OFF) : %.2f%% vs %.2f%% red, Fisher P = %.3g\n",
             wt_glu$red_pct, ko_glu$red_pct, ft_glu$p.value))
-if (!is.null(be))
-  cat(sprintf("\n=== CBE, no gRNA, vs Cas9 no-deaminase control, galactose (cbe_control_gal) ===\n  %.1f%% per gen, 95%% CI %.1f to %.1f, P = %.3g (adj %.3g), n = %d vs %d\n",
-              be$estimate, be$lower_cl, be$upper_cl, be$p_raw, be$p_adj, be$n1, be$n2))
 if (!is.null(uvb))
   cat(sprintf("\n=== ung1D-BE3 vs BE3, no gRNA ===\n  galactose (editor ON) : %+.2f%%/gen [%.2f, %.2f], P = %.3g\n  glucose  (editor OFF) : %+.2f%%/gen [%.2f, %.2f], P = %.3g\n",
               uv("galactose", "estimate"), uv("galactose", "lower_cl"),

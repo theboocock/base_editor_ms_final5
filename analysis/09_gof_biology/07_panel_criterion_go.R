@@ -1,4 +1,4 @@
-## GO enrichment of the genes that pass the panel criterion in 34.
+## GO enrichment of the genes that pass the panel criterion in 06_panel_criterion.R.
 ##
 ## The criterion selects on HAVING significant calls, and a gene with more variants scored
 ## has more chances to produce one, so a plain hypergeometric against all tested genes

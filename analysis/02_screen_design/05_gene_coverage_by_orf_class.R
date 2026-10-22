@@ -99,15 +99,13 @@ ver <- per_gene_in[orf_classification %in% "Verified"]
 fwrite(per_gene_in[order(-n_guides)], file.path(OUT, "guides_per_gene_classified.csv"))
 
 nums <- data.table(
-  metric = c("n_genes_model_gene_id", "n_genes_in_feature", "n_genes_in_feature_orf",
-             "n_genes_in_feature_dubious", "n_genes_in_feature_nondubious_orf",
-             "n_genes_in_feature_verified", "n_genes_proximity_only",
-             "mean_guides_per_gene_nondubious", "median_guides_per_gene_nondubious",
-             "mean_guides_per_gene_verified", "median_guides_per_gene_verified"),
-  value  = c(n_model, n_in, n_in_orf, n_in_dubious, n_in_nondub, n_in_verified,
-             length(genes_prox),
-             round(mean(nd$n_guides)),  round(stats::median(nd$n_guides)),
-             round(mean(ver$n_guides)), round(stats::median(ver$n_guides))))
+  ## The seven other breakdown counts this used to emit -- model_gene_id, in-feature,
+  ## ORF, dubious, non-dubious, proximity-only, and the non-dubious guide averages --
+  ## went unread by prose and figure alike. They are summaries of
+  ## guides_per_gene_classified.csv, which is written beside this and carries one row
+  ## per gene with its SGD classification, so any of them is a groupby away.
+  metric = c("n_genes_in_feature_verified", "mean_guides_per_gene_verified"),
+  value  = c(n_in_verified, round(mean(ver$n_guides))))
 fwrite(nums, file.path(OUT, "numbers.csv"))
 cat("\n=== headline ===\n"); print(nums)
 cat(sprintf("\nsaved: %s/\n", OUT))

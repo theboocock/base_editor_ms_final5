@@ -23,8 +23,15 @@
 ##     not something this screen measures, so it is reported and not resolved.
 ##
 ## Output: results/09_gof_biology/05_ipl1_stop_codons/
-##   ipl1_stops.csv  one row per (stop, guide), all four measurements
-##   numbers.csv     the values the manuscript reads
+##   numbers.csv     the two values the manuscript reads
+##
+## numbers.csv CARRIED 22 ROWS AND THE PROSE READ TWO. The other 20 -- the per-screen
+## z and barcode counts for both Q146* guides, the whole alternate-guide block, Q148*,
+## W33* and the kinase bounds -- were written for a supplementary note called "repguide"
+## that exists in ms_final4 and was never ported here. They are gone. The full per-guide
+## table is still PRINTED to the console below, which is where the caveats belong when
+## nothing in the document quotes them; the guards that check the tie-break still read
+## those columns directly off `q146`, so nothing they protect was weakened.
 source("load_frozen.R")
 source("_scaffolds/units.R")
 suppressPackageStartupMessages({ library(data.table) })
@@ -32,7 +39,17 @@ setDTthreads(1)
 
 OUT <- ms_results("09_gof_biology", "05_ipl1_stop_codons")
 GENE <- "YPL209C"                      # IPL1
-KINASE <- c(104L, 355L)                # kinase domain, as the paragraph states it
+## NOT a literal pair. 04_protein_domains.R already publishes IPL1's kinase bounds from
+## UniProt for the track panels; hard-coding 104/355 here made the same two numbers twice
+## and they would drift apart silently on a UniProt refresh.
+KINASE <- local({
+  dom <- data.table::fread(file.path(
+    ms_results("09_gof_biology", "04_protein_domains"), "protein_domains.csv"))
+  r <- dom[ALIAS == "IPL1" & name == "Protein kinase"]
+  if (nrow(r) != 1L)
+    stop("[05] expected one IPL1 kinase-domain row from 04_protein_domains, got ", nrow(r))
+  c(r$start[1], r$end[1])
+})
 
 d <- data.table::copy(cbe_df)
 s <- d[GENEID == GENE & CONSEQUENCE == "stop_gained"]
@@ -72,27 +89,11 @@ if (!q146$in_kinase[1]) stop("[05] Q146 is not inside the stated kinase domain")
 ## note "repguide" reads BOTH, including the forecast scores the tie-break ran on and
 ## the per-screen barcode counts, so the note is live rather than typed.
 num <- data.table(
-  ## q146_z / w33_z are the META-ANALYSED z that the reported FDR comes from.
-  ## q146_z1/z2 are the PER-SCREEN statistics and do NOT match q146_fdr; the prose
-  ## must quote q146_z beside q146_fdr, never one of the per-screen pair.
-  metric = c("q146_pct", "q146_fdr", "q146_z", "q146_z1", "q146_z2",
-             "q146_nbc1", "q146_nbc2", "q146_forecast",
-             "q146_alt_pct", "q146_alt_fdr", "q146_alt_z1", "q146_alt_z2",
-             "q146_alt_nbc1", "q146_alt_nbc2", "q146_alt_forecast",
-             "q148_pct", "q148_fdr", "w33_pct", "w33_fdr", "w33_z",
-             "kinase_start", "kinase_end"),
-  value  = c(q146$pct[1], q146$FDR[1], q146$statistic[1],
-             q146$statistic_screen_121725[1], q146$statistic_screen_042326[1],
-             q146$nbarcodes_screen_121725[1], q146$nbarcodes_screen_042326[1],
-             q146$forecast_be_score[1],
-             q146$pct[2], q146$FDR[2],
-             q146$statistic_screen_121725[2], q146$statistic_screen_042326[2],
-             q146$nbarcodes_screen_121725[2], q146$nbarcodes_screen_042326[2],
-             q146$forecast_be_score[2],
-             q148$pct, q148$FDR, w33$pct, w33$FDR, w33$statistic,
-             KINASE[1], KINASE[2]))
-## The note's argument is that the tie-break kept the guide predicted MORE active and
-## that guide is the weaker measurement. Both halves must hold or the note is wrong.
+  metric = c("q146_pct", "q146_fdr"),
+  value  = c(q146$pct[1], q146$FDR[1]))
+## The tie-break kept the guide predicted MORE active, and that guide is the weaker
+## measurement. Both halves must hold or the header's account of which guide is quoted
+## is wrong, so they are asserted even though no row of numbers.csv carries them.
 ## (|z| ordering is guaranteed by the sort above; what is NOT guaranteed is that the
 ## weaker row is the one the pipeline kept, or that the tie-break ran on forecast.)
 if (!(isTRUE(q146$is_variant_rep[2]) && isFALSE(q146$is_variant_rep[1])))

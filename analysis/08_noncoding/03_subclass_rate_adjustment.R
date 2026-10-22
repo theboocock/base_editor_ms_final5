@@ -14,7 +14,6 @@
 ## Regulatory subclasses only (functional RNAs are scored at the locus level in
 ## 02_noncoding_rates_and_loci.R).
 ## Output: results/08_noncoding/03_subclass_rate_adjustment/
-##         ms_final4/figures_final/supplementary/figS_noncoding_subclass.png
 
 ## NOT source("analysis/00_setup/load_data.R"). This script reads cbe_df.qs directly,
 ## four times, and calls nothing the session loader provides -- ms_results()/ms_plots()

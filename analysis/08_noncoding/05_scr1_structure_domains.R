@@ -21,8 +21,6 @@
 ##           scr1_variants_annotated.csv, domain_map.csv, domain_tests.csv,
 ##           domain_iv_coverage.csv, domain_vs_conservation_crosstab.csv,
 ##           domain_vs_conservation_fit.csv
-##         ms_final4/plots/08_noncoding/05_scr1_structure_domains/
-##           scr1_domain_map.png / .pdf
 source("load_frozen.R")
 source("_scaffolds/units.R")
 suppressPackageStartupMessages({

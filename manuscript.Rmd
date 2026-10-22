@@ -1021,8 +1021,8 @@ main_figs <- c("screen", "scr1", "ung1", "condition", "mating")
 ## and .ref_check() verifies their order as it does for figures. A main table that only
 ## existed as a tab of the workbook would be a main table the reader cannot see.
 main_tabs <- c("purifying")
-## SUPPLEMENTARY TABLES ship as tabs of ms_final4/supplementary_tables.xlsx, built by
-## ms_final4/build_supplementary_tables.py. They are numbered by the same first-mention
+## SUPPLEMENTARY TABLES ship as tabs of supplementary_tables.xlsx, built by
+## build_supplementary_tables.py. They are numbered by the same first-mention
 ## rule as the figures, but they have no caption block in this document, so stab() emits
 ## plain text rather than a link: there is no anchor in this file to point at.
 supp_tabs <- c("strains", "plasmids", "primers",
@@ -1722,11 +1722,11 @@ ucg <- function(k, fmt = "%.1f") if (is.null(.ung)) hc("NA") else
 ucp <- function(k) if (is.null(.ung)) hc("NA") else pfmtc(.ung[[k]])
 
 ## Editing completeness against the number of programmed bases
-## (11_validation_panel/10_edit_completeness_by_burden.R). The panel's n_intended is
+## (11_validation_panel/10_edit_completeness.R). The panel's n_intended is
 ## the screen's bases.edited, verified equal for all 16 genotyped targets, so this is
 ## the multi-cytosine confound measured on real colonies rather than predicted.
 .cmp <- local({
-  f <- "results/11_validation_panel/10_edit_completeness_by_burden/numbers.csv"
+  f <- "results/11_validation_panel/10_edit_completeness/numbers.csv"
   if (!file.exists(f)) return(NULL)
   t <- read_csv(f, show_col_types = FALSE); setNames(t$value, t$metric)
 })
@@ -2535,8 +2535,8 @@ assessed retained their direction and statistical significance.
   synonymous variants. All comparisons remained significant (all *P*~adj~ &le;
   `r pbare(max(adjc_q))`).
 - *Interaction between essentiality and molecular consequence.* The interaction remained
-  significant with the covariates entered (&chi;&sup2; `r cp(c1dv["interaction_chisq"])`,
-  `r cp(c1dv["interaction_df"])` df, *P*
+  significant with the covariates entered (&chi;&sup2; `r cp(c1dv["interaction_chisq_cov"])`,
+  `r cp(c1dv["interaction_df_cov"])` df, *P*
   `r pfmtc(as.numeric(c1dv["interaction_p_cov"]))`).
 - *Frequency of depletion among nonsynonymous versus synonymous variants.* Adding the
   covariates reduced the pooled odds ratio from

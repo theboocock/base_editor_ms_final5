@@ -32,8 +32,7 @@
 ## ucg() (x ln2), as the Rmd does, so the panel and the text cannot disagree: the
 ## rescue reads +6.8 %/gen here and in the prose, not the +9.8 the raw column gives.
 ##
-## Reads:  results/12_replication/06_ung1_editor_cost/{ung1_vs_be3_wells.csv,
-##           be3_cost_wells.csv, numbers.csv}
+## Reads:  results/12_replication/06_ung1_editor_cost/{ung1_vs_be3_wells.csv, numbers.csv}
 ## Returns: a ggplot. Writes nothing. Runs no test: the estimates and P values are
 ##          carried from the contrast tables, and ucg() is a linear rescaling.
 

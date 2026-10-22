@@ -24,7 +24,7 @@
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
 ## (tiered off-window editable-cytosine counts) plus two off-target indicators,
-## assembled by ms_final4/_scaffolds/editing_covariates.R. The
+## assembled by _scaffolds/editing_covariates.R. The
 ## callset is held fixed, so:
 ##   * a Fisher table cannot take a covariate, so its companion is a Wald OR/P
 ##     from a logistic and is named for that (`or_cov` / `wald_p_cov`);

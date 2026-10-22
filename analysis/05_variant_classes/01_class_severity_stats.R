@@ -11,7 +11,7 @@
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
 ## (tiered off-window editable-cytosine counts) plus two off-target indicators,
-## assembled by ms_final4/_scaffolds/editing_covariates.R. The
+## assembled by _scaffolds/editing_covariates.R. The
 ## covariates are carried in BOTH arms of every LRT, so each test stays a clean
 ## drop-one test of its own term net of editing. The callset is never recalled.
 ##
@@ -58,8 +58,10 @@ suite <- function(cov = FALSE) {
        ess_chisq = essl[["Deviance"]][2], ess_df = essl[["Df"]][2], ess_p = essl[["Pr(>Chi)"]][2],
        ess_or = exp(w[1]), ess_wald_p = w[4], fit_int = f_int)
 }
-R <- suite(cov = FALSE)   # reported
-A <- suite(cov = TRUE)    # sensitivity: editing nuisances as covariate terms
+## Only the covariate-adjusted suite is fitted: the raw one fed summary.csv rows that
+## nothing read. The REPORTED rates in adjusted_class_essential_rates.csv are raw and
+## come from the data, not from a fit.
+A <- suite(cov = TRUE)
 
 ## ── adjacent-class contrasts, raw and covariate-adjusted ─────────────────────
 ## The body claims an ORDERING, not just that class matters, and tests it rung by rung
@@ -165,20 +167,16 @@ cat("\n=== synonymous vs nonsynonymous (reported = p_raw; p_cov = sensitivity) =
 cat("\n=== class × essentiality depletion rates (Fig 1C) ===\n"); print(rate_rows)
 
 sm <- data.table(
-  metric = c("interaction_chisq", "interaction_df", "interaction_p",
-             "severity_lrt_chisq", "severity_lrt_df", "severity_lrt_p",
-             "essential_lrt_chisq", "essential_lrt_df", "essential_lrt_p",
-             "essential_or", "essential_wald_p",
-             "interaction_p_cov", "severity_lrt_p_cov", "essential_lrt_p_cov",
-             "essential_or_cov", "essential_wald_p_cov",
-             "n_variants"),
-  value  = c(round(R$int_chisq, 1), R$int_df, signif(R$int_p, 3),
-             round(R$sev_chisq, 1), R$sev_df, signif(R$sev_p, 3),
-             round(R$ess_chisq, 1), R$ess_df, signif(R$ess_p, 3),
-             round(R$ess_or, 2), signif(R$ess_wald_p, 3),
-             signif(A$int_p, 3), signif(A$sev_p, 3), signif(A$ess_p, 3),
-             round(A$ess_or, 2), signif(A$ess_wald_p, 3),
-             nrow(d)))
+  ## ONE MODEL PER CLAIM. summary.csv used to emit 17 rows: the raw suite (interaction,
+  ## severity and essentiality LRTs plus the essential Wald OR) and the covariate repeat
+  ## of each. The document quoted three of them, all in one sensitivity bullet -- and it
+  ## quoted the RAW chi-square and df beside the ADJUSTED P, under the sentence "the
+  ## interaction remained significant with the covariates entered". That is two models in
+  ## one parenthesis. The adjusted fit carries its own chi-square and df, so all three now
+  ## come from it, and the raw suite -- which nothing else in the tree reads -- is no
+  ## longer fitted.
+  metric = c("interaction_chisq_cov", "interaction_df_cov", "interaction_p_cov"),
+  value  = c(round(A$int_chisq, 1), A$int_df, signif(A$int_p, 3)))
 fwrite(sm, file.path(OUT, "summary.csv"))
 cat("=== Fig 1C severity + essentiality stats (reported = measured callset;",
     "*_cov = editing nuisances as covariates) ===\n")

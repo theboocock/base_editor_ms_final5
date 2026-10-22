@@ -1,4 +1,3 @@
-## 08_sanger_vs_survival.R
 ## Combine colony genotypes (06/07) with the plating survival assay (04).
 ##
 ## Survival says how many cells tolerate editor induction. Sanger says what
@@ -9,16 +8,15 @@
 ##   edit counterselected  - survival low, survivors unedited but bystanders present
 source("load_frozen.R")
 
-VP       <- file.path(.MS5_ROOT, "results", "11_validation_panel")
-RES_DIR  <- file.path(VP, "08_sanger_vs_survival")
+RES_DIR  <- ms_results("11_validation_panel", "08_sanger_vs_survival")
 dir.create(RES_DIR,  showWarnings = FALSE, recursive = TRUE)
 
 SURV_LOW <- 0.5    # survival below this = reduced survival on induction
 EDIT_HI  <- 50     # percent of colonies with a clean intended edit
 
-gen  <- read.csv(file.path(VP, "05_sanger_genotyping/summary_by_target.csv"), stringsAsFactors = FALSE)
-col  <- read.csv(file.path(VP, "05_sanger_genotyping/per_colony_calls.csv"),  stringsAsFactors = FALSE)
-surv <- read.csv(file.path(VP, "03_editing_survival/editing_survival.csv"),   stringsAsFactors = FALSE)
+gen  <- read.csv(file.path(ms_results("11_validation_panel", "05_sanger_genotyping"), "summary_by_target.csv"), stringsAsFactors = FALSE)
+col  <- read.csv(file.path(ms_results("11_validation_panel", "05_sanger_genotyping"), "per_colony_calls.csv"),  stringsAsFactors = FALSE)
+surv <- read.csv(file.path(ms_results("11_validation_panel", "03_editing_survival"), "editing_survival.csv"),   stringsAsFactors = FALSE)
 
 ## One survival value per target. 04 pools repeat plates at the count level (CYR1, which
 ## has no Sanger data anyway), so this is a straight subset rather than an average over

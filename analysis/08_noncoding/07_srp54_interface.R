@@ -32,7 +32,7 @@
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table) })
 setDTthreads(1)
-RES <- "results/08_noncoding/07_srp54_interface"
+RES <- ms_results("08_noncoding", "07_srp54_interface")
 dir.create(RES, recursive = TRUE, showWarnings = FALSE)
 
 ## Both are published downloads, vendored into data/external/ rather than reached for:

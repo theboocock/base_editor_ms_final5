@@ -35,23 +35,15 @@ top      <- enr[1]
 top_stop <- enr[CONSEQUENCE == "stop_gained"][1]
 w <- 1 / u$std.error^2
 nums <- data.table(
-  metric = c("n_coding", "n_enriched", "n_enriched_stop", "n_enriched_missense",
-             "n_depleted", "protein_len_aa",
-             "top_aa", "top_consequence", "top_pct_gen", "top_fdr", "top_bases_edited",
-             "top_stop_aa", "top_stop_pct_gen",
-             "top_over_top_stop", "wmean_stop_pct_gen", "wmean_missense_pct_gen"),
-  value  = c(nrow(u), nrow(enr), nrow(enr[CONSEQUENCE == "stop_gained"]),
-             nrow(enr[CONSEQUENCE == "nonsynonymous"]),
-             sum(u$FDR < 0.05 & u$estimate < 0, na.rm = TRUE),
-             as.character(unique(u$protein_length_codons)[1]),
-             top$aa, top$CONSEQUENCE, sprintf("%.2f", top$pct_gen),
-             signif(top$FDR, 3), top$bases.edited,
-             top_stop$aa, sprintf("%.2f", top_stop$pct_gen),
-             sprintf("%.1f", top$estimate / top_stop$estimate),
-             sprintf("%.2f", pct_per_gen(weighted.mean(u[CONSEQUENCE == "stop_gained"]$estimate,
-                                                 w[u$CONSEQUENCE == "stop_gained"]))),
-             sprintf("%.2f", pct_per_gen(weighted.mean(u[CONSEQUENCE == "nonsynonymous"]$estimate,
-                                                 w[u$CONSEQUENCE == "nonsynonymous"])))))
+  ## THREE ROWS, BECAUSE THE SECTION QUOTES THREE. This block used to emit sixteen:
+  ## the strongest enriched variant in full (residue, consequence, effect, FDR, edit
+  ## burden), the strongest premature stop, their ratio, and the per-class weighted
+  ## means -- the evidence for "a missense exceeds every stop several-fold". The
+  ## submitted draft does not make that argument; it reports the counts and stops. The
+  ## full per-variant table the argument would need is ung1_variants.csv beside this,
+  ## so nothing is lost by not restating pieces of it here.
+  metric = c("n_coding", "n_enriched", "n_enriched_stop"),
+  value  = c(nrow(u), nrow(enr), nrow(enr[CONSEQUENCE == "stop_gained"])))
 fwrite(nums, file.path(OUT, "numbers.csv"))
 cat("=== UNG1 enriched variants ===\n"); print(enr[, .(aa, CONSEQUENCE, pct_gen, FDR)])
 cat("\n=== numbers ===\n"); print(nums)

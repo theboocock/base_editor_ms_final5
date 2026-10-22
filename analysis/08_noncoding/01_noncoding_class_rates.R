@@ -23,7 +23,7 @@
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
 ## (tiered off-window editable-cytosine counts) plus two off-target indicators,
-## assembled by ms_final4/_scaffolds/editing_covariates.R. The
+## assembled by _scaffolds/editing_covariates.R. The
 ## callset is held fixed, so only the genuine TESTS here get a companion: the
 ## essentiality contrast within each class, the phyloP depleted-vs-not contrast
 ## (pooled and per subclass), and the intron splice-consensus contrast. Since Fisher
@@ -44,8 +44,6 @@
 ##            essentiality_by_subclass_test.csv, edit_dependence_by_subclass.csv,
 ##            intron_splice_localization.csv, phylop_by_depletion.csv,
 ##            conservation_by_subclass.csv, numbers.csv
-##          ms_final4/plots/08_noncoding/01_noncoding_class_rates/
-##            noncoding_class_rates.{pdf,png}
 source("load_frozen.R")
 
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates

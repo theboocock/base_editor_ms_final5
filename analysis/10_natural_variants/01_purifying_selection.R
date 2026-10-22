@@ -18,8 +18,6 @@
 ## Outputs: results/10_natural_variants/01_purifying_selection/
 ##            present_vs_absent_betas.csv, maf_vs_effect_missense.csv,
 ##            predictor_vs_maf.csv, natural_selection_numbers.csv
-##          ms_final4/plots/10_natural_variants/01_purifying_selection/
-##            purifying_selection.{pdf,png}
 
 ## Every REPORTED quantity here is on the one callset,
 ## dep_raw := FDR < 0.05 & estimate < 0, and MAF correlations use `estimate`.

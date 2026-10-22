@@ -1,4 +1,4 @@
-## Supplementary figure N1 for the noncoding section: depletion rate by
+## Figure 2A, the noncoding half: depletion rate by
 ## regulatory subclass (observed and at a common editing level) and locus-level
 ## constraint on the classes protein-sequence predictors cannot score.
 ##

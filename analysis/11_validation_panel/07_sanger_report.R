@@ -1,4 +1,3 @@
-## 07_sanger_report.R
 ## Colony-level genotype calls and summary from 05_sanger_genotyping.R.
 ## Handles colonies sequenced more than once by keeping the better trace, and
 ## separates true bystander editing from fixed strain differences to S288C.

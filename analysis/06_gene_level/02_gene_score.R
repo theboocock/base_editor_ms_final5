@@ -186,16 +186,12 @@ enr <- out$padj < 0.05 & out$gene_effect > 0
 ess <- out$essential %in% TRUE
 ft  <- stats::fisher.test(table(ess, dep))
 summ <- data.table(
-  metric = c("n_genes", "n_genes_both_classes", "n_genes_one_class",
-             "n_dep", "n_enr", "n_enr_essential",
-             "pct_ess_dep", "pct_ne_dep", "ess_or", "ess_fisher_p",
-             "n_interaction_sig", "pct_interaction_sig"),
-  value = c(nrow(out), sum(out$n_classes == 2L), sum(out$n_classes == 1L),
-            sum(dep), sum(enr), sum(enr & ess),
-            round(100 * mean(dep[ess]), 1), round(100 * mean(dep[!ess]), 1),
-            round(unname(ft$estimate), 2), ft$p.value,
-            sum(out$padj_interaction < 0.05, na.rm = TRUE),
-            round(100 * mean(out$padj_interaction < 0.05, na.rm = TRUE), 1)))
+  ## Ten of the twelve rows here were unread: the class-coverage split, the enrichment
+  ## counts, the essential-vs-non-essential depletion rates with their Fisher test, and
+  ## the interaction tally. gene_scores.csv beside this has one row per gene with its
+  ## arms, counts and padj_interaction, which is where those belong.
+  metric = c("n_genes", "n_dep"),
+  value = c(nrow(out), sum(dep)))
 fwrite(summ, file.path(OUT, "summary.csv"))
 
 cat("\n=== class-balanced, random-effects-within-class gene score ===\n")

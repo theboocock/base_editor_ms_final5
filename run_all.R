@@ -228,7 +228,7 @@ ANALYSIS <- c(
   "analysis/11_validation_panel/07_sanger_report.R",
   "analysis/11_validation_panel/08_sanger_vs_survival.R",
   "analysis/11_validation_panel/09_sanger_chromatograms.R",
-  "analysis/11_validation_panel/10_edit_completeness_by_burden.R",
+  "analysis/11_validation_panel/10_edit_completeness.R",
   "analysis/12_replication/01_carbon_source_comparison.R",
   "analysis/12_replication/02_condition_pathway_enrichment.R",
   "analysis/12_replication/03_coupled_crispr.R",

@@ -27,7 +27,7 @@
 ## Reads: data/cache/cbe_df.qs (via load_screen(), for A and B)
 ##        results/11_validation_panel/04_survival_vs_screen/{survival_vs_screen,correlations}.csv
 ##        results/11_validation_panel/05_sanger_genotyping/per_colony_calls.csv
-##        results/11_validation_panel/10_edit_completeness_by_burden/call_distribution.csv
+##        results/11_validation_panel/10_edit_completeness/call_distribution.csv
 ## Output: figures_final/supplementary/figS_validation.png
 ##         (+ separate panels under figures_final/<out>_panels/)
 
@@ -42,7 +42,7 @@ for (f in c("figS_volcano_scatter", "figS_plate_reader"))
 FIG <- file.path("figures_final", "supplementary")
 SUR <- ms_results("11_validation_panel", "04_survival_vs_screen")
 SAN <- ms_results("11_validation_panel", "05_sanger_genotyping")
-CMP <- ms_results("11_validation_panel", "10_edit_completeness_by_burden")
+CMP <- ms_results("11_validation_panel", "10_edit_completeness")
 
 th <- theme_fig(10) +
   theme(axis.text = element_text(size = 8, colour = "black"),

@@ -1,4 +1,3 @@
-## 05_sanger_genotyping.R
 ## Genotype colony Sanger traces against the validation-panel guides.
 ## Reads .ab1 traces, aligns each to its reference amplicon (sacCer3), and
 ## reports per-position base-editing fractions across the protospacer AND the

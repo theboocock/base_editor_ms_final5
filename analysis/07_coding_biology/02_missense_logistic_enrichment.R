@@ -35,7 +35,7 @@
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
 ## (tiered off-window editable-cytosine counts) plus two off-target indicators,
-## assembled by ms_final4/_scaffolds/editing_covariates.R. The
+## assembled by _scaffolds/editing_covariates.R. The
 ## callset is held FIXED: a covariate can shrink or kill the predictor effect but
 ## cannot reclassify a variant into a category. n_dep is therefore identical
 ## between the two fits and is reported once.
