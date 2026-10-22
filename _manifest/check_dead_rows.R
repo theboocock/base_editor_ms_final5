@@ -31,7 +31,7 @@ RES <- if (length(args)) args[1] else "results"
 if (!dir.exists(RES)) stop("no results directory: ", RES)
 
 readers <- c(list.files(".", pattern = "[.]Rmd$", full.names = TRUE),
-             list.files(c("analysis", "figures", "R", "_scaffolds"), recursive = TRUE,
+             list.files(c("analysis", "figures", "_scaffolds"), recursive = TRUE,
                         pattern = "[.](R|py)$", full.names = TRUE),
              list.files(".", pattern = "[.]py$", full.names = TRUE))
 readers <- readers[!grepl("_archive|check_dead_rows", readers)]

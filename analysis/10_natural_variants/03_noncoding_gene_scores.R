@@ -3,8 +3,7 @@
 ## The per-variant edit-burden confound means we cannot attribute a
 ## non-coding-RNA effect to any single edit (see NCRNA_HITS_REPORT.md); the
 ## honest unit is the locus. This fits the SAME joint fixed-effect model used for
-## coding genes and for intron loci (R/fit_joint_logistic.R::
-## fit_gene_level_with_controls), keyed on the RNA-gene locus (model_gene_id)
+## coding genes and for intron loci (yeastedit::fit_gene_level_with_controls), keyed on the RNA-gene locus (model_gene_id)
 ## instead of GENEID. The per-locus fixed effect is the mean fitness cost of
 ## perturbing that RNA.
 ##
@@ -23,7 +22,6 @@ source("load_frozen.R")
 suppressPackageStartupMessages({
   library(data.table); library(GenomicRanges); library(rtracklayer)
 })
-source("R/fit_joint_logistic.R")
 OUT <- ms_results("10_natural_variants", "03_noncoding_gene_scores")
 GFF <- ms_external("sgd_R64-5-1_20240529",
                    "saccharomyces_cerevisiae_R64-5-1_20240529.gff.gz")
@@ -38,7 +36,7 @@ nc <- d[CONSEQUENCE == "noncoding" & noncoding_class == "noncoding_gene" &
 ## ── locus-level joint fixed-effect score (>=2 variants per locus) ───────────
 ## Reported response, single class, so activity / bases.edited / tiered burden enter
 ## as plain in-model covariates (weights 1/std.error²).
-res <- as.data.table(fit_gene_level_with_controls(
+res <- as.data.table(yeastedit::fit_gene_level_with_controls(
   nc, gene_col = "model_gene_id", class_col = NULL, min_n_per_gene = 2L))
 res[, padj := p.adjust(p, "BH")]
 

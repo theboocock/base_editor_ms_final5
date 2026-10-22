@@ -32,7 +32,6 @@
 ##           robustness.csv
 
 source("load_frozen.R")
-source("R/fit_joint_logistic.R")          # .attach_tiered_burden_z
 suppressPackageStartupMessages(library(data.table))
 OUT <- ms_results("05_variant_classes", "06_syn_nonsyn_robustness")
 
@@ -53,7 +52,7 @@ m <- d[CONSEQUENCE %in% c("synonymous", "nonsynonymous") &
        !is.na(forecast_be_score) & !is.na(bases.edited)]
 m[, dep := as.integer(FDR < 0.05 & estimate < 0)]
 
-.bz <- .attach_tiered_burden_z(as.data.frame(m)); m <- as.data.table(.bz$d)
+.bz <- yeastedit::attach_tiered_burden_z(as.data.frame(m)); m <- as.data.table(.bz$d)
 m[, `:=`(activity_z     = as.numeric(scale(forecast_be_score)),
          bases_edited_z = as.numeric(scale(bases.edited)))]
 COV <- c("activity_z", "bases_edited_z", .bz$z_cols)

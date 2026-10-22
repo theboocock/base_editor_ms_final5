@@ -24,9 +24,9 @@ FORBIDDEN <- c("data/cache", "data/121725_BE", "data/081626_BE", "data/3000",
                "data/sanger", "data/wetlab", "data/olgaschubert", "data/foldx",
                "data/interpro", "data/esm", "tools/")
 
-## R/ IS SCANNED TOO. It was not at first, and that is exactly where the one escape
-## this check has ever missed was living.
-files <- list.files(c("analysis", "figures", "_scaffolds", "R"), recursive = TRUE,
+## _scaffolds/ IS SCANNED TOO. It was not at first, and the shared-helper directory is
+## exactly where the one escape this check has ever missed was living.
+files <- list.files(c("analysis", "figures", "_scaffolds"), recursive = TRUE,
                     pattern = "[.](R|Rmd|py)$", full.names = TRUE)
 files <- c(files, list.files(".", pattern = "[.]Rmd$"))
 files <- files[!grepl("_archive", files)]
@@ -37,8 +37,9 @@ files <- files[!grepl("_archive", files)]
 ##       cache = file.path("data", "cache", "offtarget_load.qs")) {
 ##
 ## Three string literals, not one of them containing "/", so a scan over quoted strings
-## sees nothing to flag. That call sat in R/fit_joint_logistic.R reading the pipeline's
-## cache while this check reported the tree self-contained -- and when the file was
+## sees nothing to flag. That default sat in a shared helper (since moved to
+## yeastedit, where the parameter is now required and has no default) reading the
+## pipeline's cache while this check reported the tree self-contained -- and when the file was
 ## absent the function warned and set ot_loose = 0 rather than failing, so every
 ## covariate-adjusted fit in the tree silently lost a term. Rewriting each file.path()
 ## of adjacent literals into the joined path before scanning is what closes that hole.
@@ -100,7 +101,7 @@ PAT <- 'file\\.path\\(\\s*"[^"]+"(?:\\s*,\\s*"[^"]+")*\\s*\\)'
 ## fresh clone has neither. Only paths under the directories that ship with the tree are
 ## tested, and only when the literal is a plain path -- a sprintf or glob pattern names
 ## no single file, so it is skipped rather than guessed at.
-INPUT_DIRS <- c("analysis/", "data/", "R/", "_scaffolds/", "figures/", "freeze/")
+INPUT_DIRS <- c("analysis/", "data/", "_scaffolds/", "figures/", "freeze/")
 
 ## YAML DECLARES INPUTS TOO, and a scan over quoted R strings cannot see them.
 ## manuscript.Rmd carries `bibliography: references.bib`, that file was never copied
@@ -168,9 +169,53 @@ if (length(gone)) {
   message("")
 }
 
+## ---------------------------------------------------------------------------
+## C. PACKAGE DEPENDENCIES. Path checking cannot see these. The tree calls two
+## sibling packages by namespace; if neither is installed every path in the tree
+## still resolves and this check still passed, which is how a "self-contained"
+## tree can fail on a clean machine at the first yeastannot:: call.
+## ONLY R CODE COUNTS. A first pass scanned whole files and reported three missing
+## packages: CAN1, cp and hc. CAN1::HIS3MX is a yeast genotype in the Methods prose,
+## and .cp::before / .hc::before are CSS pseudo-elements in the Rmd style block. So an
+## Rmd contributes only the lines inside its ```{r} chunks, which is what "the tree
+## calls this package" actually means.
+.r_lines <- function(f) {
+  L <- readLines(f, warn = FALSE)
+  if (grepl("[.]Rmd$", f)) {
+    fence <- grepl("^\\s*```", L)
+    open  <- grepl("^\\s*```+\\s*\\{[rR][ ,}]", L)
+    inside <- logical(length(L)); on <- FALSE
+    for (i in seq_along(L)) {
+      if (fence[i]) { if (!on && open[i]) { on <- TRUE; next }; if (on) { on <- FALSE; next } }
+      inside[i] <- on
+    }
+    L <- L[inside]
+  }
+  sub("(^|[^'\"])#.*$", "\\1", L)
+}
+pkgs <- sort(unique(unlist(lapply(files, function(f) {
+  L <- .r_lines(f)
+  regmatches(L, gregexpr("(?<![A-Za-z0-9._])[a-zA-Z][a-zA-Z0-9.]*(?=::)", L, perl = TRUE))
+}))))
+missing_pkgs <- pkgs[!vapply(pkgs, function(p)
+  requireNamespace(p, quietly = TRUE), logical(1))]
+if (length(missing_pkgs)) {
+  message("MISSING PACKAGES: ", length(missing_pkgs), " namespace(s) the tree calls ",
+          "but this machine does not have\n")
+  for (p in missing_pkgs) {
+    local_sib <- file.path("..", p, "DESCRIPTION")
+    message("      ", p,
+            if (file.exists(local_sib)) paste0("   (sibling in this repo: R CMD INSTALL ../", p) else "",
+            if (file.exists(local_sib)) ")" else "")
+  }
+  message("")
+}
+
 if (!length(bad)) {
   message("SELF-CONTAINED: ", length(files), " files, no path escapes ms_final5/")
-  quit(status = if (length(gone)) 1 else 0)
+  message("DEPENDENCIES:   ", length(pkgs), " packages, all installed",
+          if (length(missing_pkgs)) paste0(" EXCEPT ", length(missing_pkgs)) else "")
+  quit(status = if (length(gone) || length(missing_pkgs)) 1 else 0)
 }
 b <- do.call(rbind, bad)
 message("NOT SELF-CONTAINED: ", nrow(b), " escaping path(s) in ",

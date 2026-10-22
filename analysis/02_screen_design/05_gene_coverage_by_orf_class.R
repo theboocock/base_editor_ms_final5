@@ -13,12 +13,16 @@
 ## not an ORF), so the manuscript can quote a non-dubious protein-coding count.
 ##
 ## Inputs:  guide_universe, manifest (load_frozen.R),
-##          load_sgd_orf_status() -> data/external/sgd_R64-5-1_20240529/
+##          yeastannot::load_sgd_orf_status() -> data/external/sgd_R64-5-1_20240529/
 ## Outputs: results/02_screen_design/05_gene_coverage_by_orf_class/
 ##            gene_coverage_by_orf_class.csv  (assignment x classification counts)
 ##            numbers.csv                     (headline counts for the Rmd)
 source("load_frozen.R")
-source("R/sgd_orf_status.R")   # load_sgd_orf_status()
+## The ORF classification comes from yeastannot, which vendors the same SGD release
+## in its own inst/extdata. The paths are passed explicitly anyway, so the numbers are
+## read from THIS tree's tracked freeze (freeze/02) rather than from whichever
+## yeastannot happens to be installed. Both copies of the two files are byte-identical
+## as of R64-5-1_20240529; passing the paths is what keeps that from mattering.
 
 suppressPackageStartupMessages({ library(data.table) })
 
@@ -50,7 +54,10 @@ genes_model <- unique(na.omit(fifelse(!is.na(design$gene_in), design$gene_in, de
 genes_prox <- setdiff(genes_model, genes_in)
 
 ## ── SGD ORF classification ────────────────────────────────────────────────
-orf <- as.data.table(load_sgd_orf_status())[, .(GENEID, orf_classification)]
+orf <- as.data.table(yeastannot::load_sgd_orf_status(
+  path           = ms_external("sgd_R64-5-1_20240529", "SGD_features.tab"),
+  essential_path = ms_external("sgd_R64-5-1_20240529", "Essential_ORFs.txt")
+))[, .(GENEID, orf_classification)]
 
 classify <- function(g, label) {
   d <- merge(data.table(GENEID = g), orf, by = "GENEID", all.x = TRUE)

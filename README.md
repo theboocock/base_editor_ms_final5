@@ -15,6 +15,26 @@ once when the pipeline changes; after that this tree builds offline.
 
 `check_selfcontained.R` enforces the rule and is the test that the split holds.
 
+### The rule is about paths, not packages
+
+Self-containment stops at the filesystem. The tree also calls two sibling R
+packages by namespace, and no amount of path checking will tell you they are
+missing:
+
+| package | what it provides here |
+|---|---|
+| `yeastannot` | general yeast genomics: GO snapshots, the SGD ORF classification, the reference annotation |
+| `yeastedit`  | base-editing mechanism: bystander burden tiers, off-target load, the gene-level fit that carries them |
+
+Both are in this repo as siblings; install with
+`R CMD INSTALL yeastannot yeastedit`. Everything else is CRAN or Bioconductor.
+
+The split between them is the one that matters when deciding where a function
+goes: **`yeastannot` knows nothing about base editors, `yeastedit` knows nothing
+about this manuscript.** A helper that encodes a choice *this paper* made — which
+covariates every adjusted test controls for, say — stays in `_scaffolds/`, so a
+reader can see the paper's methods without installing a dependency.
+
 ## Why the split
 
 In ms_final4, 143 scripts ran and 114 of them read a path outside the manuscript
@@ -37,14 +57,13 @@ scripts read `data/cache`, and 91 of them read one file, `cbe_df.qs`.
 | glucose arm read from `results/06_fluconazole_081626/` | frozen (`freeze/04`) |
 | `rnafold_ncrna`, `08_plate_imaging` outputs | frozen (`freeze/04`) |
 | published xls/fasta read from repo root | vendored to `data/external/` |
-| `devtools::load_all()` over 85 R/ files | 7 files vendored to `R/` |
+| `devtools::load_all()` over 85 R/ files | 2 sibling packages, `yeastannot` and `yeastedit` |
 
 ## Layout
 
     freeze/        builds data/frozen from the pipeline. Touches the parent repo.
     data/frozen/   the handoff. Not in git; rebuild with freeze/00_freeze_all.R
     data/external/ vendored published data. In git.
-    R/             the 7 package functions the analyses actually call
     _scaffolds/    shared constants and helpers (units, covariates, paths)
     analysis/      the paper's analyses
     figures/       one script per figure

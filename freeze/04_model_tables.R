@@ -12,7 +12,7 @@
 ## repo. The checker now walks R/ as well and understands this construction; these are
 ## the tables it should have caught.
 ##
-## WHAT THE MISS COST, CONCRETELY. .attach_offtarget_flags() does not fail when its cache
+## WHAT THE MISS COST, CONCRETELY. yeastedit::attach_offtarget_flags() does not fail when its cache
 ## is absent. It warns and sets ot_loose = 0 for every row, after which
 ## attach_editing_covariates() drops the column as zero-variance and the fit proceeds
 ## with one covariate fewer. So 01_class_severity_stats.R ran green and wrote
@@ -61,7 +61,7 @@ copy_table <- function(name, check) {
               name, format(nrow(x), big.mark = ","), file.size(dst) / 1024^2))
 }
 
-## The two columns .attach_offtarget_flags joins on. Without n_near_le3 the flag it
+## The two columns yeastedit::attach_offtarget_flags joins on. Without n_near_le3 the flag it
 ## builds is all zero, which is the silent failure this script exists to remove.
 copy_table("offtarget_load.qs", function(x)
   stopifnot(all(c("guide", "n_near_le3") %in% names(x))))

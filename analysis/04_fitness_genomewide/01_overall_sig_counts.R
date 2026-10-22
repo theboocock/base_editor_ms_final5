@@ -9,7 +9,7 @@
 ## essential PTC variants in sensitive-or-high tier, see
 ## R/_archive/README_mundlak_adjustment.md). Cross-class confounder
 ## control now lives in the per-claim joint logistic models
-## (R/fit_joint_logistic.R), not in a residualized variant-level column.
+## (yeastedit), not in a residualized variant-level column.
 ## ----------------------------------------------------------------------
 ##
 ## Threshold: FDR < 0.05.

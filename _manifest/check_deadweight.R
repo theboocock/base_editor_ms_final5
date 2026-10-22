@@ -36,7 +36,7 @@ if (!dir.exists(RES)) stop("no results directory: ", RES, "\n  Build the tree fi
 ## Everything that could possibly read a result. freeze/ is excluded: it writes the
 ## frozen inputs and never consumes results.
 readers <- c(list.files(".", pattern = "[.]Rmd$", full.names = TRUE),
-             list.files(c("analysis", "figures", "R", "_scaffolds"), recursive = TRUE,
+             list.files(c("analysis", "figures", "_scaffolds"), recursive = TRUE,
                         pattern = "[.](R|py)$", full.names = TRUE),
              list.files(".", pattern = "[.]py$", full.names = TRUE))
 readers <- readers[!grepl("_archive|check_deadweight", readers)]

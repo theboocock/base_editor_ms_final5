@@ -14,7 +14,7 @@
 ##
 ## Canonical threshold: raw FDR < 0.05, depletion direction.
 ##
-## Inputs:  cbe_df (from 00_setup/load_data.R); R/fit_joint_logistic.R
+## Inputs:  cbe_df (from 00_setup/load_data.R); yeastedit
 ## Outputs: results/10_natural_variants/01_purifying_selection/
 ##            present_vs_absent_betas.csv, maf_vs_effect_missense.csv,
 ##            predictor_vs_maf.csv, natural_selection_numbers.csv
@@ -28,7 +28,7 @@
 ## four editing nuisances entered as COVARIATE TERMS —
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
-## (tiered off-window editable-cytosine counts, .attach_tiered_burden_z). Because a
+## (tiered off-window editable-cytosine counts, yeastedit::attach_tiered_burden_z). Because a
 ## correlation and a Wilcoxon cannot take covariates, their companions are a LINEAR
 ## MODEL of the measured `estimate` and a logistic Wald respectively, named for
 ## what they are. No companion exists where there is no covariate analogue: the

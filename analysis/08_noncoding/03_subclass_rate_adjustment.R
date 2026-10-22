@@ -7,7 +7,7 @@
 ## editing nuisances entered as COVARIATE TERMS —
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
-## (tiered off-window editable-cytosine counts, .attach_tiered_burden_z), carried in
+## (tiered off-window editable-cytosine counts, yeastedit::attach_tiered_burden_z), carried in
 ## BOTH arms so the test stays a clean drop-one test of subclass net of editing.
 ## The rate itself has no covariate companion (a percentage has no covariate form).
 ##

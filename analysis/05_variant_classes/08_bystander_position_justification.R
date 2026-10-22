@@ -2,7 +2,7 @@
 ##
 ## Every test in ms_final4 controls for off-window bystander opportunity with three
 ## consequence-agnostic editable-cytosine counts entered as covariates, tiered by
-## editing sensitivity (R/fit_joint_logistic.R::.attach_tiered_burden_z):
+## editing sensitivity (yeastedit::attach_tiered_burden_z):
 ##   high  {10,16}     other {3,9,11,12}     outer (every remaining off-window pos)
 ## The canonical window {4-8} holds the focal edit and is modelled separately
 ## (bases.edited). This script earns that parameterisation on single-edit,

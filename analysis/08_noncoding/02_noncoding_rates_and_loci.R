@@ -28,7 +28,6 @@ suppressPackageStartupMessages({
   library(data.table)
 })
 source("_scaffolds/units.R")   # pct_per_gen()
-source("R/fit_joint_logistic.R")          # .attach_tiered_burden_z
 RES  <- ms_results("08_noncoding", "02_noncoding_rates_and_loci")
 
 ess_cols <- c(Essential = "#FC8D62", `Non-essential` = "#66C2A5")
