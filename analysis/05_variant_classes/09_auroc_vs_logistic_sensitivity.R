@@ -80,15 +80,18 @@ mis <- .pair("missense",
   .rd("07_coding_biology", "02_missense_logistic_enrichment", "logistic_betas.csv"),
   "stratum", "or_per_sd", "p_adj_BH", "or_per_sd_cov", "p_cov_BH")
 
-## Both sides on BH, matching the coding pairs and what the noncoding text reports.
-nc <- .pair("noncoding",
-  .rd("08_noncoding", "04_predictor_by_class", "auroc_by_class.csv"),
-  .rd("08_noncoding", "04_predictor_by_class", "predictor_by_class.csv"),
-  "noncoding_subset", "OR", "p_BH", "OR_cov", "p_cov_BH")
+## THE NONCODING DOMAIN IS GONE (2026-10-22, James's call). It paired
+## 08_noncoding/04_predictor_by_class's two tables the same way the missense pair is
+## built, and the supplementary note never quoted the result: avl() is called twice and
+## both calls name "missense". The noncoding row of summary.csv was computed on every
+## run and read by nobody.
+##
+## NO FILE-LEVEL CHECK CAN SEE THIS. summary.csv IS read, so every file in the chain
+## looked alive; the dead part was a ROW. Dropping it also retires
+## 08_noncoding/04_predictor_by_class, whose only consumer this was.
+mis[, p_scale := "BH"]
 
-mis[, p_scale := "BH"]; nc[, p_scale := "BH"]
-
-tab <- rbindlist(list(mis, nc), use.names = TRUE)
+tab <- copy(mis)
 setcolorder(tab, c("domain", "stratum", "predictor", "n", "n_dep",
                    "auc", "auc_lo", "auc_hi", "p_mwu",
                    "or_raw", "p_log_raw", "or_cov", "p_log_cov",

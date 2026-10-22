@@ -198,10 +198,10 @@ ANALYSIS <- c(
   "analysis/08_noncoding/02_noncoding_rates_and_loci.R",
   "analysis/08_noncoding/07_srp54_interface.R",
   "analysis/08_noncoding/03_subclass_rate_adjustment.R",
-  "analysis/08_noncoding/04_predictor_by_class.R",
   ## OUT OF NUMERIC ORDER ON PURPOSE. 05_variant_classes/09 reads
   ## 07_coding_biology/04_predictor_auroc, 07_coding_biology/02_missense_logistic_enrichment
-  ## and 08_noncoding/04_predictor_by_class, so it cannot run in its own section's slot.
+  ## so it cannot run in its own section's slot (08_noncoding/04_predictor_by_class
+  ## was its third input until that script was retired on 2026-10-22).
   ## It sat at its numeric position until 2026-10-21 and every run passed, because an
   ## incremental run finds last run's files already there. The first clean run on an
   ## empty results/ failed on it at script 20 of 65 -- which is the whole reason to do

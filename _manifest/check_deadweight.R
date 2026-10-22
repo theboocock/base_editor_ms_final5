@@ -40,7 +40,15 @@ readers <- c(list.files(".", pattern = "[.]Rmd$", full.names = TRUE),
                         pattern = "[.](R|py)$", full.names = TRUE),
              list.files(".", pattern = "[.]py$", full.names = TRUE))
 readers <- readers[!grepl("_archive|check_deadweight", readers)]
-src <- lapply(readers, function(f) paste(readLines(f, warn = FALSE), collapse = "\n"))
+## COMMENTS ARE NOT READS. Stripping them matters for the ambiguous-basename rule
+## below: `numbers.csv` is written by thirty scripts, so a hit only counts when the
+## directory name appears too -- and a stale COMMENT naming the directory satisfies
+## that. 08_noncoding/04_predictor_by_class/numbers.csv stayed "read" on the strength
+## of nine lines of commentary describing a read that had already been deleted.
+src <- lapply(readers, function(f) {
+  l <- readLines(f, warn = FALSE)
+  paste(sub("(^|[^\'\"])#.*$", "\\1", l), collapse = "\n")
+})
 names(src) <- readers
 
 ## ---- A. result files nothing reads ------------------------------------------------

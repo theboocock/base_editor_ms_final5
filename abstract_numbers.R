@@ -124,10 +124,10 @@ frac_sig_any  <- n_sig_any  / n_scored
 # variant-level analysis convention, introduced in Results, not the abstract.
 gt <- as.data.table(cbe_df)[!is.na(estimate) & !is.na(FDR)]
 n_guides_scored   <- nrow(gt)
+## n_guides_sig / _depleted / _enriched went with the twelve unread metrics: the
+## abstract quotes the guide COUNT, and its significance counts are the variant-level
+## ones, which come from 04_fitness_genomewide/01.
 n_guides_sig      <- gt[FDR < 0.05, .N]
-n_guides_depleted <- gt[FDR < 0.05 & estimate < 0, .N]
-n_guides_enriched <- gt[FDR < 0.05 & estimate > 0, .N]
-frac_guides_sig   <- n_guides_sig / n_guides_scored
 
 # Noncoding all-cells total (measured callset)
 n_noncoding_dep <- sum(abstract_rates[class == "noncoding", n_dep])
@@ -150,24 +150,17 @@ cat(sprintf("[noncoding]    n = %s   depleted = %s\n",
 # already have, so removing it costs no numbers and no time; it fails the tree's own
 # inclusion test, which asks whether a reader of the PAPER depends on it.
 
+## FOUR METRICS, NOT SIXTEEN (2026-10-22). The other twelve were written on every run
+## and read by nothing: _manifest/check_dead_rows.R found 12 of 16 keys unquoted. Most
+## were the genome-wide FDR totals, which became redundant earlier the same day when
+## this script stopped recomputing them and started reading
+## 04_fitness_genomewide/01_overall_sig_counts -- it kept writing its own copies, which
+## no longer had a reader. The guide-level significance counts went the same way; only
+## n_guides_scored is quoted, in the volcano caption.
 readr::write_csv(
   data.frame(
-    metric = c("n_targeting_guides", "n_library_total",
-               "n_guides_scored", "n_guides_sig_fdr05", "frac_guides_sig_fdr05",
-               "n_guides_depleted_fdr05", "n_guides_enriched_fdr05",
-               "n_scored",
-               "n_sig_any_fdr05", "frac_sig_any_fdr05",
-               "n_depleted_fdr05", "frac_depleted_fdr05",
-               "n_enriched_fdr05", "frac_enriched_fdr05",
-               "n_noncoding_total", "n_noncoding_depleted_fdr05"),
-    value  = c(n_targeting, n_library,
-               n_guides_scored, n_guides_sig, frac_guides_sig,
-               n_guides_depleted, n_guides_enriched,
-               n_scored,
-               n_sig_any, frac_sig_any,
-               n_depleted, frac_depleted,
-               n_enriched, frac_enriched,
-               n_noncoding, n_noncoding_dep)
+    metric = c("n_targeting_guides", "n_library_total", "n_guides_scored", "n_scored"),
+    value  = c(n_targeting, n_library, n_guides_scored, n_scored)
   ),
   file.path(OUT_DIR, "abstract_numbers.csv")
 )

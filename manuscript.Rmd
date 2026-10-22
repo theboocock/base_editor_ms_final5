@@ -289,15 +289,11 @@ ncbe <- read_csv("results/08_noncoding/01_noncoding_class_rates/numbers.csv",
                  show_col_types = FALSE)
 nn   <- setNames(ncbe$value, ncbe$metric)
 # Adjusted conservation (source: 08_noncoding/02_conservation_tfbs_adjusted.R)
-## Per-class predictor associations (source: 08_noncoding/04_predictor_by_class.R).
-## The POOLED Evo 2 OR is not quotable: the direction is negative wherever the
-## edited base sits inside a transcript (5′/3′ UTR, intron, RNA gene) and reverses
-## upstream of the TSS, so pooling averages opposing effects. Cite it per class.
-## Camformer's null in introns / RNA genes is a POWER floor (50 and 60 depleted
-## variants; 80% power only for OR >= ~1.45 against an effect of ~1.2), not a
-## failure of the model — do not read those cells as evidence of absence.
-## The logistic companions to those AUROCs, same script, same rows. `_cov` columns carry
-## the editing-nuisance fit, which is what the sensitivity note reads.
+## The per-class noncoding predictor analysis that used to be read here is gone
+## (2026-10-22). Its `nc_cls` read was pruned as unused, and the only remaining
+## consumer -- the noncoding domain of 09_auroc_vs_logistic_sensitivity -- was
+## never quoted by the supplementary note, which names "missense" in both of its
+## avl() calls. Script and results retired.
 # Natural-variant purifying-selection numbers (source: 10_natural_variants/01_purifying_selection.R)
 nat  <- read_csv("results/10_natural_variants/01_purifying_selection/natural_selection_numbers.csv",
                  show_col_types = FALSE)
