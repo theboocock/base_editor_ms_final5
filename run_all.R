@@ -249,6 +249,13 @@ SUPP_FIGS <- sort(list.files("figures/supp", pattern = "[.]R$", full.names = TRU
 ## MAIN FIGURES. In ms_final4 three of these were named for a figure they did not write
 ## -- figureS_ung1.R made figure3, figure3.R made figure4, figure4.R made figure5 -- so
 ## the only way to know what a script produced was to read its out=. Renamed here:
+##
+## The rename reached the filenames and the out= calls but not the headers: until
+## 2026-10-22 all three still carried `## Out:` lines, panel-directory comments and
+## compose() variable names from before it, and figure5.R introduced itself as "the ONLY
+## script that builds Figure 4". Those now agree with out=. A rename is finished only
+## when the comments move with it; half of one is worse than none, because the file then
+## documents a layout that does not exist.
 MAIN_FIGS <- c(
   "figures/main/figure1.R",
   "figures/main/figure2.R",

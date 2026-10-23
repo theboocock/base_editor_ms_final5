@@ -16,7 +16,7 @@
 ##   fig3B_ade2_editing.R ->  panel B
 ##
 ## The LETTERS are deliberately not chased: the stems are written into
-## figures_final/supplementary/figS_ung1_panels/ and are referenced from other panels' comment headers, so
+## figures_final/figure3_panels/ and are referenced from other panels' comment headers, so
 ## renaming them would break those references for a cosmetic gain. The mapping is made
 ## exactly twice, in the compose() call and in panel_names, and nowhere else.
 ##
@@ -55,8 +55,8 @@
 ## uninduced pair showing that is editing and not genotype (D). So the gene whose
 ## disruption most improves growth is the one that processes the editor's own intermediate.
 ##
-## Run:  source("figures/figureS_ung1.R")
-## Out:  figures_final/supplementary/figS_ung1.png
+## Run:  source("figures/main/figure3.R")
+## Out:  figures_final/figure3.png
 
 source("figures/_setup.R")
 ## The two gene-level panels were a separate supplementary figure until 2026-10-11; see
@@ -132,7 +132,7 @@ heights <- 3.06 / FIG_W
 ## carries one here so the PNG lands with the other supplementary figures.
 dir.create(file.path(FIG_OUT, "supplementary"), recursive = TRUE, showWarnings = FALSE)
 
-figS_ung1 <- compose(
+figure3 <- compose(
   list(A = fig3A_ung1_rescue(),     # file name says D, panel is A here
        B = fig3B_ade2_editing()),   # file name says C, panel is B here
   layout = layout, heights = heights, width = FIG_W,
@@ -149,6 +149,6 @@ figS_ung1 <- compose(
   ## C writes "ung1\u0394"; under the default device the delta drops silently through
   ## mbcsToSbcs and the genotype label reads "ung1"
   png_device = ragg::agg_png,
-  ## each panel also written on its own to figures_final/supplementary/figS_ung1_panels/, under its FILE
+  ## each panel also written on its own to figures_final/figure3_panels/, under its FILE
   ## stem rather than its letter, so the PNG and the script that makes it share a name
   panel_names = c(A = "fig3A_ung1_rescue", B = "fig3B_ade2_editing"))

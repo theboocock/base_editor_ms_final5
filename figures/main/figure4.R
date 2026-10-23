@@ -24,8 +24,8 @@
 ## claim there: no GO enrichment on the glucose side survives a tiling-matched null, and
 ## of the five negative regulators only IRA2 clears the per-gene burden test.
 ##
-## Run:  source("figures/figure3.R")
-## Out:  figures_final/figure3.png
+## Run:  source("figures/main/figure4.R")
+## Out:  figures_final/figure4.png
 
 source("figures/_setup.R")
 source(lib("sets_gal"))
@@ -45,7 +45,7 @@ for (f in c("fig4A_variant_gal_vs_glu", "fig4B_glucose_specific"))
 ##
 ## B IS NOW FIVE FACETS, not two (GLU_PANEL in _fig4_sets.R), so it takes more of the row
 ## than it did: the Ras genes the text names plus PTK2. A stays a square scatter.
-figure3 <- compose(
+figure4 <- compose(
   list(A = fig4A_variant_gal_vs_glu(),
        B = fig4B_glucose_specific()),
   ## A TAKES 5 OF 16, NOT 6. B is five facets now; at 6/16 of a 9 in figure each got

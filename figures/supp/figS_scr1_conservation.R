@@ -32,7 +32,7 @@
 ## same SRPDB tables, so the claim is still quantitative and the panel is still the
 ## illustration of it.
 ##
-## Run:  source("figures/figureS_scr1_conservation.R")
+## Run:  source("figures/supp/figS_scr1_conservation.R")
 ## Out:  figures_final/supplementary/figS_scr1_conservation.png
 
 source("figures/_setup.R")

@@ -50,7 +50,10 @@ perl -0pe '
   s{as\.data\.table\(qs2::qs_read\("data/cache/cbe_df\.qs"\)\)}{data.table::copy(cbe_df)}g;
   s{qs2::qs_read\("data/cache/cbe_df\.qs"\)}{data.table::copy(cbe_df)}g;
   s{as\.data\.table\(qs2::qs_read\("data/cache/cbe_full_export\.qs"\)\$df\)}{data.table::copy(guide_universe)}g;
-  s{as\.data\.table\(qs2::qs_read\("data/cache/(rguide_df|randomer_guide_df|guide_depletion|cbe_gene_stat|cbe_gene_stat_joint)\.qs"\)\)}{data.table::copy($1)}g;
+  # randomer_guide_df and cbe_gene_stat were dropped from load_frozen.R (no readers), so
+  # they are NOT mapped here: a ported script naming one should fail loudly on the
+  # untranslated path rather than quietly bind a table the tree no longer carries.
+  s{as\.data\.table\(qs2::qs_read\("data/cache/(rguide_df|guide_depletion|cbe_gene_stat_joint)\.qs"\)\)}{data.table::copy($1)}g;
 ' "$src" > "$dst"
 
 # load_frozen must be sourced exactly once, and BEFORE the first use of a frozen table.

@@ -25,7 +25,7 @@
 ## conditional GO enrichment is the only thing about the set that survives, and it is a
 ## table.
 ##
-## This is the ONLY script that builds Figure 4. Everything the figure is made of is
+## This is the ONLY script that builds Figure 5. Everything the figure is made of is
 ## named below, in panel order. To change a panel, open the file this list points at.
 ##
 ##   A  the pheromone cascade, drawn by hand    panels/fig5A_mating_cascade_art.R
@@ -50,8 +50,8 @@
 ## chromosome-segregation row, which is not a dangling pointer: the text discusses IPL1 in
 ## this section and sends the reader to the supplement for it.
 ##
-## Run:  source("figures/figure4.R")
-## Out:  figures_final/figure4.png
+## Run:  source("figures/main/figure5.R")
+## Out:  figures_final/figure5.png
 
 source("figures/_setup.R")
 source(lib("sets_gof"))    # GOF_RES / GOF_MK, which fig5A reads
@@ -74,11 +74,11 @@ panels <- list(
   B = patchwork::free(fig5B_stop_vs_missense(d))
 )
 
-figure4 <- compose(panels, layout, heights, out = "figure5",
+figure5 <- compose(panels, layout, heights, out = "figure5",
                    width = 9.0,
                    widths = widths, tag_size = 12,
                    png_device = ragg::agg_png,
                    ## each panel also written on its own to
-                   ## figures_final/figure4_panels/, at its composed size
+                   ## figures_final/figure5_panels/, at its composed size
                    panel_names = c(A = "fig5B_mating_cascade",
                                    B = "fig5B_stop_vs_missense"))

@@ -61,7 +61,10 @@ local({
     cbe_gene_stat_joint = c("cbe_gene_stat_joint.qs", "freeze/04", "joint gene-level scores (5,947)"),
     manifest            = c("array_manifest.qs",      "freeze/01", "twist order, targeting guides, rguides"),
     rguide_df           = c("rguide_df.qs",           "freeze/01", "non-targeting controls"),
-    randomer_guide_df   = c("randomer_guide_df.qs",   "freeze/01", "randomer controls"),
+    ## No randomer_guide_df. The randomer controls (36 rows) were registered here and
+    ## read by nothing -- the analyses that discuss randomers select them out of
+    ## guide_universe by `chr == "rndmer"` / `CONSEQUENCE == "randomer"` instead.
+    ## `randomer_guides.qs` is a different thing and IS live: figS_guide_model.R reads it.
     guide_depletion     = c("guide_depletion.qs",     "freeze/01", "per-guide depletion statistics"),
     population_zygosity = c("population_zygosity.tsv","freeze/05", "per-variant zygosity in the ~3,000 isolates")
   )

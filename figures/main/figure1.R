@@ -39,7 +39,7 @@
 ## volcano's top-right corner was empty (x > -4, y > 18 held 0 of 338,670 points), which
 ## is not a property a bar panel has.
 ##
-## Run:  source("figures/figure1.R")
+## Run:  source("figures/main/figure1.R")
 ## Out:  figures_final/figure1.png
 
 source("figures/_setup.R")

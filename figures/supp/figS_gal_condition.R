@@ -10,7 +10,7 @@
 ## genes whose requirement the medium is known to impose, so the direction is predicted
 ## before the screen is consulted. It belongs beside the result rather than inside it.
 ##
-## Run:  source("figures/figureS_gal_condition.R")
+## Run:  source("figures/supp/figS_gal_condition.R")
 ## Out:  figures_final/supplementary/figS_gal_condition.png
 
 source("figures/_setup.R")

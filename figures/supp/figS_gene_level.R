@@ -24,7 +24,7 @@
 ## membership and a predictor forest; these panels read membership from the analysis that
 ## tests it, and the forest is not a claim this section makes.
 ##
-## Run:  source("figures/figureS_gene_level.R")
+## Run:  source("figures/supp/figS_gene_level.R")
 ## Out:  figures_final/supplementary/figS_gene_level.png
 
 source("figures/_setup.R")

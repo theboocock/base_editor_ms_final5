@@ -15,7 +15,7 @@ explains the rules, this file says what is done, what is left, and what will bit
 | dead weight | PASSES — every result file has a reader (152); every Rmd name is used |
 | dead rows | PASSES — every stratum of every result table is quoted somewhere |
 | knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9,340,593 bytes |
-| frozen inputs | 20 files, 190 MB — one gene table, not four |
+| frozen inputs | 18 files, 190 MB — 7 registry tables, every one with a reader |
 | git | 18 commits, first check-in 2026-10-21 |
 
 The tree builds end to end: `run_all.R` → 65 analysis scripts → PyMOL render → 24
@@ -122,6 +122,61 @@ Nothing in it is currently broken: the five checks in "How to check the tree" al
 pass and the knit is clean. Read it for the failure modes, not for the status.
 
 ### What was broken, 2026-10-20 to 2026-10-22
+
+### The whole-tree consistency scan, 2026-10-22 — and what five false alarms taught
+
+Run after the gene-table collapse, over everything the four checkers do not cover. Two
+real findings; the rest of the tree came back clean.
+
+**1. `randomer_guide_df.qs` had no reader.** 16 KB, registered in `load_frozen.R`,
+produced by `freeze/01`, consumed by nothing. The analyses that discuss randomers select
+them out of `guide_universe` on `chr == "rndmer"` / `CONSEQUENCE == "randomer"`, so the
+36-row table was never asked for. Removed from the registry, the freeze loop and
+`_manifest/port.sh`'s translation regex (which also still mapped the deleted
+`cbe_gene_stat`). **Not to be confused with `randomer_guides.qs`**, a character vector
+from `freeze/06` that `figures/supp/figS_guide_model.R` reads by path, and which stays.
+
+**2. The figure renumbering was half-applied.** `run_all.R` renamed three scripts so each
+is named for the figure it writes. The rename reached the filenames and the `out=` calls
+but not the headers:
+
+| script | `## Out:` claimed | compose() var | actually writes |
+|---|---|---|---|
+| `figures/main/figure3.R` | `supplementary/figS_ung1.png` | `figS_ung1` | `figure3.png` |
+| `figures/main/figure4.R` | `figure3.png` | `figure3` | `figure4.png` |
+| `figures/main/figure5.R` | `figure4.png` | `figure4` | `figure5.png` |
+
+`figure5.R` also introduced itself as *"the ONLY script that builds Figure 4"* and pointed
+at `figure4_panels/` while writing `figure5_panels/` (`compose()` always writes
+`<out>_panels/`). Eight `## Run: source(...)` lines across main and supp still named the
+old flat layout; one pointed at `figS_ung1.png`, which is not on disk. All corrected, and
+each `Run:` line now names its own file. Verified by re-running the three scripts: **all
+nine PNGs byte-identical**, so nothing but comments moved.
+
+**WHAT THE SCAN ACTUALLY TAUGHT: five of the alarms it raised were false, and every one
+came from matching a string instead of reading the code.**
+
+- `array_manifest.qs` looked unread — it is served under the registry name `manifest`.
+- Ten frozen files looked unread — all ten are read by full basename, not by stem.
+- `figure5.png` looked to have no producer — `figure5.R` builds the path via
+  `compose(out = "figure5")`.
+- Nineteen supplementary drivers looked unlisted in `run_all.R` — they are globbed with
+  `list.files("figures/supp")`.
+- My own `for n in $NAMES` matched everything, because **zsh does not word-split an
+  unquoted variable**. That one is a recurring tax in this tree; use `while read -r`.
+
+Both genuine findings came from reading code. **Every false one came from a literal
+match.** Together with the shadowed promise below, that is now the dominant failure mode
+of auditing this tree — and it has produced a wrong answer at least nine times in three
+days. Budget for it: a string match is a way to find candidates, never a way to conclude.
+
+**What the scan confirmed clean:** all four checkers; no other shadowed promises (the two
+`cbe_df <- data.table::copy(cbe_df)` force the promise on the right-hand side first, which
+is safe); every `source()` target and literal data path resolves, the eleven apparent
+misses being every one inside a comment; all 24 manuscript images base64-embedded with
+none broken; `run_all.R` covering every figure script; `figure1–5.R` writing `figure1–5.png`
+in step with `main_figs <- c("screen","scr1","ung1","condition","mating")`; and
+`load_frozen.R`'s "162 MB across eight files" exactly right.
 
 ### The gene-table collapse, 2026-10-22 — four tables, one reader, and a shadowed promise
 

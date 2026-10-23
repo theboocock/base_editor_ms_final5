@@ -31,7 +31,7 @@
 ## for structural context and one colour per rebuilt variant, so no hue carries two
 ## meanings. See the palette note in fig2D_scr1_map.R.
 ##
-## Run:  source("figures/figure2.R")
+## Run:  source("figures/main/figure2.R")
 ## Out:  figures_final/figure2.png
 
 source("figures/_setup.R")

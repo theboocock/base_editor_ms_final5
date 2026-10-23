@@ -45,7 +45,6 @@
 ##   array_manifest.qs       load_array_manifest()              5 readers
 ##   rguide_df.qs                                               4 readers
 ##   guide_depletion.qs                                         1 reader
-##   randomer_guide_df.qs                                       1 reader
 ##
 ## THE GENE-LEVEL TABLES ARE NOT HERE. This script also wrote cbe_gene_stat_joint.qs
 ## ("11 readers") and cbe_gene_stat.qs ("1 reader"). Both counts came from a name scan
@@ -58,6 +57,15 @@
 ## A reader count from grep cannot see a shadowed promise. Checked 2026-10-22 by sourcing
 ## both files and reading nrow(): 5,947 -- the _ms3 table -- with no [load_frozen] line
 ## for the freeze/01 one.
+##
+## randomer_guide_df.qs IS ALSO GONE, for a duller reason: it had no reader at all. The
+## analyses that discuss randomers select them out of guide_universe on
+## `chr == "rndmer"` / `CONSEQUENCE == "randomer"`, so the 36-row table was never asked
+## for. Do not confuse it with randomer_guides.qs (freeze/06, a character vector), which
+## figures/supp/figS_guide_model.R reads by path and which stays.
+##
+## TREAT THE READER COUNTS ABOVE AS SUSPECT. They were produced by the same name scan
+## that got the two gene tables wrong. Verify before relying on one.
 
 suppressPackageStartupMessages({ library(data.table); library(qs2) })
 
@@ -201,7 +209,7 @@ rm(uni); invisible(gc())
 ## ── the small session tables, carried whole ────────────────────────────────
 ## Each is already small enough that a keep-list would cost more in maintenance than it
 ## saves in bytes.
-for (nm in c("rguide_df", "randomer_guide_df", "guide_depletion")) {
+for (nm in c("rguide_df", "guide_depletion")) {
   x <- as.data.table(qs2::qs_read(src(paste0(nm, ".qs"))))
   message(sprintf("[freeze01] %-16s %s rows x %d cols", nm,
                   format(nrow(x), big.mark = ","), ncol(x)))
