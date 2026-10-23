@@ -52,8 +52,13 @@ local({
   TABLES <- list(
     cbe_df              = c("cbe_df.qs",              "freeze/01", "scored variants, 138 cols + 4 alignment features"),
     guide_universe      = c("guide_universe.qs",      "freeze/01", "every guide the library carries, measured or not"),
-    cbe_gene_stat_joint = c("cbe_gene_stat_joint.qs", "freeze/01", "joint gene-level scores"),
-    cbe_gene_stat       = c("cbe_gene_stat.qs",       "freeze/01", "gene-level scores"),
+    ## NOT the reported gene score -- that is 06_gene_level/02_gene_score.R's
+    ## class-balanced table. This is the joint fixed-effect fit, read by the two
+    ## 09_gof_biology scripts and by nothing else. Until 2026-10-22 this name was
+    ## served by a 5,960-row freeze/01 table that no run ever opened, because
+    ## _scaffolds/gene_score.R assigned the 5,947-row one over the promise below
+    ## before anything forced it. One name, one table now.
+    cbe_gene_stat_joint = c("cbe_gene_stat_joint.qs", "freeze/04", "joint gene-level scores (5,947)"),
     manifest            = c("array_manifest.qs",      "freeze/01", "twist order, targeting guides, rguides"),
     rguide_df           = c("rguide_df.qs",           "freeze/01", "non-targeting controls"),
     randomer_guide_df   = c("randomer_guide_df.qs",   "freeze/01", "randomer controls"),

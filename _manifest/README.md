@@ -85,9 +85,9 @@ Three things changed as a result:
 - `check_selfcontained.R` scans `R/`, and resolves `file.path()` of literal arguments
   into the path it builds before testing it.
 - A missing `offtarget_load.qs` now stops with the freeze script to run. Same for the
-  `_ms3` gene tables in `gene_score.R`, whose ms_final4 fallback was to refit under
+  gene table, whose ms_final4 fallback was to refit under
   `devtools::load_all()` — no such package exists here.
-- `freeze/04_model_tables.R` vendors all three.
+- `freeze/04_model_tables.R` vendors both.
 
 ### And again, in freeze/03
 

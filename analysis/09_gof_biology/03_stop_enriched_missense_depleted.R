@@ -32,7 +32,6 @@
 ##   summary.csv                headline counts
 source("load_frozen.R")
 
-source("_scaffolds/gene_score.R")
 source("_scaffolds/units.R")
 suppressPackageStartupMessages({ library(data.table) })
 

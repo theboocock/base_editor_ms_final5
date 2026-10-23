@@ -25,7 +25,6 @@
 ## reach a table that is already on disk. Everything else comes from the scaffolds below.
 source("load_frozen.R")
 cbe_df <- data.table::copy(cbe_df)
-source("_scaffolds/gene_score.R")
 source("_scaffolds/alignment_features.R")  # aa_simpson_overall
 suppressPackageStartupMessages({ library(data.table); library(pROC) })
 

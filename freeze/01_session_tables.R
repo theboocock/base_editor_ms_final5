@@ -42,12 +42,22 @@
 ## Outputs, all under data/frozen/:
 ##   cbe_df.qs               138 cols + 4 alignment features   91 readers
 ##   guide_universe.qs       cbe_full_export$df, 35 cols        7 readers
-##   cbe_gene_stat_joint.qs                                    11 readers
 ##   array_manifest.qs       load_array_manifest()              5 readers
 ##   rguide_df.qs                                               4 readers
 ##   guide_depletion.qs                                         1 reader
-##   cbe_gene_stat.qs                                           1 reader
 ##   randomer_guide_df.qs                                       1 reader
+##
+## THE GENE-LEVEL TABLES ARE NOT HERE. This script also wrote cbe_gene_stat_joint.qs
+## ("11 readers") and cbe_gene_stat.qs ("1 reader"). Both counts came from a name scan
+## and both were wrong: every one of those readers first sourced _scaffolds/gene_score.R,
+## which assigned over load_frozen.R's delayedAssign promise and so replaced the binding
+## BEFORE it was ever forced. Neither file was opened on any run. The gene score the
+## manuscript quotes is the _ms3 table; freeze/04 is now its only source, under the name
+## cbe_gene_stat_joint.qs.
+##
+## A reader count from grep cannot see a shadowed promise. Checked 2026-10-22 by sourcing
+## both files and reading nrow(): 5,947 -- the _ms3 table -- with no [load_frozen] line
+## for the freeze/01 one.
 
 suppressPackageStartupMessages({ library(data.table); library(qs2) })
 
@@ -191,8 +201,7 @@ rm(uni); invisible(gc())
 ## ── the small session tables, carried whole ────────────────────────────────
 ## Each is already small enough that a keep-list would cost more in maintenance than it
 ## saves in bytes.
-for (nm in c("cbe_gene_stat_joint", "cbe_gene_stat", "rguide_df",
-             "randomer_guide_df", "guide_depletion")) {
+for (nm in c("rguide_df", "randomer_guide_df", "guide_depletion")) {
   x <- as.data.table(qs2::qs_read(src(paste0(nm, ".qs"))))
   message(sprintf("[freeze01] %-16s %s rows x %d cols", nm,
                   format(nrow(x), big.mark = ","), ncol(x)))

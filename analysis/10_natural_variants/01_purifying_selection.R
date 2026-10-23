@@ -32,7 +32,6 @@
 ## what they are. No companion exists where there is no covariate analogue: the
 ## present/absent depletion RATES and the natural-variant COUNTS.
 source("load_frozen.R")
-source("_scaffolds/gene_score.R")
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({library(data.table); library(ggplot2); library(patchwork)})
 

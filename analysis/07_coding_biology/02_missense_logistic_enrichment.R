@@ -44,7 +44,6 @@
 ## `_cov` is the same quantity from the covariate-augmented fit; `p_cov_BH` is
 ## its BH companion (mirroring the primary `p_adj_BH`).
 source("load_frozen.R")
-source("_scaffolds/gene_score.R")
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 source("_scaffolds/alignment_features.R")  # aa_simpson_overall, n_species_overall
 suppressPackageStartupMessages({ library(data.table); library(dplyr) })

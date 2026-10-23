@@ -45,7 +45,6 @@
 ##   summary.csv              headline numbers
 source("load_frozen.R")
 
-source("_scaffolds/gene_score.R")
 source("_scaffolds/units.R")  # pct_per_gen()
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates()
 suppressPackageStartupMessages({ library(data.table) })

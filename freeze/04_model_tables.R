@@ -21,25 +21,34 @@
 ## signature that is easy to read as rounding and let through. Caught by byte-comparing
 ## against ms_final4 rather than by anything failing.
 ##
-##   offtarget_load.qs               guide -> n_near_le3, the ot_loose covariate
-##   cbe_gene_stat_joint_ms3.qs      the joint fixed-effect gene score, SUPERSEDED
-##   cbe_gene_stat_joint_ms3_cov.qs  its covariate-adjusted repeat
+##   offtarget_load.qs        guide -> n_near_le3, the ot_loose covariate
+##   cbe_gene_stat_joint.qs   the joint fixed-effect gene score (the _ms3 fit)
 ##
-## THE _ms3 PAIR IS NOT THE REPORTED GENE SCORE. manuscript.Rmd says so outright at the
+## THIS IS NOT THE REPORTED GENE SCORE. manuscript.Rmd says so outright at the
 ## class-balanced block: "This is the REPORTED gene score. The joint fixed-effect table
-## it replaced is not read anywhere in the Methods." cbe_gene_stat_joint is never named
-## in either Rmd. The reported score is 06_gene_level/02_gene_score.R's class-balanced
-## table, which does not use this pair at all.
+## it replaced is not read anywhere in the Methods." The reported score is
+## 06_gene_level/02_gene_score.R's class-balanced table, which does not use this at all.
 ##
-## It is still frozen because _scaffolds/gene_score.R loads it and two 09_gof_biology
-## scripts genuinely read it. Every other consumer sources that scaffold and references
-## nothing from it. If the 09_gof_biology audit clears those two, this pair and the
-## gene_score.R scaffold can both go.
+## It is frozen because two 09_gof_biology scripts genuinely read it --
+## 02_mating_pathway_comprehensive and 03_stop_enriched_missense_depleted, both quoted in
+## manuscript.Rmd -- and nothing else does.
 ##
-## These are also NOT cbe_gene_stat_joint.qs, which freeze/01 carries separately
-## (5,947 rows vs 5,960).
+## THE AUDIT THIS HEADER USED TO ASK FOR WAS RUN, 2026-10-22, and came out the other way
+## round. Four of the six scripts that sourced _scaffolds/gene_score.R referenced nothing
+## from it; the two 09_gof_biology ones needed it. So the scaffold went, not this table.
 ##
-## Output: data/frozen/{offtarget_load,cbe_gene_stat_joint_ms3,cbe_gene_stat_joint_ms3_cov}.qs
+## Three files went with it, all confirmed unread:
+##   cbe_gene_stat_joint_ms3_cov.qs  read only to print a count in gene_score.R's
+##                                   startup message -- a model fit for one log line
+##   cbe_gene_stat_joint.qs (fr/01)  a delayedAssign promise that gene_score.R assigned
+##                                   over before anything forced it; never opened
+##   cbe_gene_stat.qs (freeze/01)    appeared only in load_frozen.R's registry
+##
+## The survivor takes the name cbe_gene_stat_joint.qs so that one name means one table.
+## It did not before: freeze/01 shipped a 5,960-row table under that name while every
+## consumer saw this 5,947-row one, thirteen genes apart, with nothing to say so.
+##
+## Output: data/frozen/{offtarget_load,cbe_gene_stat_joint}.qs
 
 suppressPackageStartupMessages({ library(data.table); library(qs2) })
 setDTthreads(1)
@@ -50,15 +59,18 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
 OUT  <- file.path(HERE, "data", "frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-copy_table <- function(name, check) {
+## `as` lets the frozen name differ from the cache name, which is the whole point for the
+## gene table: the pipeline calls it _ms3 after the manuscript revision that produced it,
+## and that suffix is what let a second table sit under the plain name.
+copy_table <- function(name, check, as = name) {
   src <- file.path(PIPE, "data", "cache", name)
   if (!file.exists(src)) stop("[freeze/04] missing pipeline input: ", src)
   x <- qs2::qs_read(src)
   check(x)
-  dst <- file.path(OUT, name)
+  dst <- file.path(OUT, as)
   qs2::qs_save(x, dst)
   cat(sprintf("[freeze/04] %-34s %7s rows  %.1f MB\n",
-              name, format(nrow(x), big.mark = ","), file.size(dst) / 1024^2))
+              as, format(nrow(x), big.mark = ","), file.size(dst) / 1024^2))
 }
 
 ## The two columns yeastedit::attach_offtarget_flags joins on. Without n_near_le3 the flag it
@@ -66,11 +78,10 @@ copy_table <- function(name, check) {
 copy_table("offtarget_load.qs", function(x)
   stopifnot(all(c("guide", "n_near_le3") %in% names(x))))
 
-## gene_score.R reads both or rebuilds both; in this tree there is no rebuild path, so
-## they travel together and are checked for the columns it goes on to use.
+## Checked for the columns the two 09_gof_biology readers go on to use: they take
+## `effect` (renamed to gene_effect), `padj`, and GENEID as the join key.
 gene_cols <- function(x)
-  stopifnot(all(c("GENEID", "p", "padj") %in% names(x)), nrow(x) > 5000L)
-copy_table("cbe_gene_stat_joint_ms3.qs",     gene_cols)
-copy_table("cbe_gene_stat_joint_ms3_cov.qs", gene_cols)
+  stopifnot(all(c("GENEID", "effect", "p", "padj") %in% names(x)), nrow(x) > 5000L)
+copy_table("cbe_gene_stat_joint_ms3.qs", gene_cols, as = "cbe_gene_stat_joint.qs")
 
 cat("[freeze/04] done\n")

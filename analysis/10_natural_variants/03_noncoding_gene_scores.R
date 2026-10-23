@@ -7,7 +7,7 @@
 ## instead of GENEID. The per-locus fixed effect is the mean fitness cost of
 ## perturbing that RNA.
 ##
-## The gene-score contract (see _scaffolds/gene_score.R): the locus
+## The gene-score contract (see load_frozen.R, cbe_gene_stat_joint): the locus
 ## score is the reported response (estimate / std.error) with the editing covariates
 ## (activity, edit count, tiered burden) IN the locus model — loci differ
 ## systematically in cytosine density, so the control lives in the model that

@@ -11,10 +11,11 @@ explains the rules, this file says what is done, what is left, and what will bit
 | figure scripts | 57 files — 24 drivers, 15 panels, 5 libs, `_setup` — producing 55 PNGs |
 | results | **89 MB, 152 files** (was 139 MB, 271) |
 | run order | PASSES — all 65 listed, all of `analysis/` listed, no forward dependencies |
-| self-containment | PASSES — 132 files, no path escapes; 30 packages, all installed |
+| self-containment | PASSES — 131 files, no path escapes; 30 packages, all installed |
 | dead weight | PASSES — every result file has a reader (152); every Rmd name is used |
 | dead rows | PASSES — every stratum of every result table is quoted somewhere |
-| knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9.3 MB |
+| knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9,340,593 bytes |
+| frozen inputs | 20 files, 190 MB — one gene table, not four |
 | git | 18 commits, first check-in 2026-10-21 |
 
 The tree builds end to end: `run_all.R` → 65 analysis scripts → PyMOL render → 24
@@ -121,6 +122,70 @@ Nothing in it is currently broken: the five checks in "How to check the tree" al
 pass and the knit is clean. Read it for the failure modes, not for the status.
 
 ### What was broken, 2026-10-20 to 2026-10-22
+
+### The gene-table collapse, 2026-10-22 — four tables, one reader, and a shadowed promise
+
+`data/frozen/` carried four gene-level score tables. **One was read.** The other three had
+survived every checker in this directory, because the thing that killed them is invisible
+to all of them.
+
+| file | rows | what it actually was |
+|---|---|---|
+| `cbe_gene_stat_joint_ms3.qs` | 5,947 | **live** — the `gs` in both 09_gof_biology scripts, both quoted in `manuscript.Rmd` |
+| `cbe_gene_stat_joint.qs` (freeze/01) | 5,960 | never opened on any run |
+| `cbe_gene_stat_joint_ms3_cov.qs` | 5,947 | read only to print a count in a startup `message()` |
+| `cbe_gene_stat.qs` | 6,179 | appeared only in `load_frozen.R`'s registry |
+
+**THE FAILURE MODE: A PROMISE ASSIGNED OVER BEFORE IT IS FORCED.** `load_frozen.R`
+registers each table with `delayedAssign`. `_scaffolds/gene_score.R` then did a plain
+`cbe_gene_stat_joint <- qs2::qs_read(.GENE)` — which *replaces* the promise rather than
+forcing it. Both consumers sourced the scaffold (`09/02:48`, `09/03:35`) long before
+touching the object (`:207`, `:129`), so freeze/01's file was never read. Its own header
+claimed "11 readers". Every one of those eleven was shadowed.
+
+No checker in `_manifest/` could see this. `check_deadweight` asks whether a file has a
+reader; this file had eleven by name. The name was simply bound to a different table by
+the time anything looked. **A grep for readers cannot see a shadowed promise** — the only
+thing that settles it is sourcing both files and reading `nrow()`:
+
+```
+[load_frozen] 9/9 frozen tables available, loaded on first use
+[gene_score] 5947 genes, 1310 at FDR < 0.05
+rows in cbe_gene_stat_joint after both sources: 5947
+```
+
+No `[load_frozen] cbe_gene_stat_joint` line. The promise was discarded unforced.
+
+**It was also a live trap, not just dead weight.** One name served two tables thirteen
+genes apart, and which one you got depended on whether you had sourced a scaffold. Any
+new script using `cbe_gene_stat_joint` without it would silently get the other table,
+with `load_frozen.R` advertising it as "joint gene-level scores" and nothing saying
+otherwise.
+
+**What changed.** `freeze/04` now writes the survivor as `cbe_gene_stat_joint.qs` (a new
+`as =` argument lets the frozen name differ from the pipeline's `_ms3` cache name);
+`freeze/01` no longer writes either gene table; `load_frozen.R` lost the `cbe_gene_stat`
+entry; `_scaffolds/gene_score.R` is **deleted** and its six `source()` calls with it —
+four of those six scripts referenced nothing from it at all.
+
+`freeze/04`'s header had already asked for this audit — *"If the 09_gof_biology audit
+clears those two, this pair and the gene_score.R scaffold can both go"* — and guessed it
+backwards. Those two scripts are exactly the ones that need the table. The scaffold went;
+the table stayed.
+
+**Verification, in the order it was done.** Snapshot the two consumers' five output files
+→ re-run all six affected scripts → all five byte-identical, and `git status results/`
+empty, so the other four were unchanged too → `freeze/04` re-run from the parent cache
+reproduces both its outputs byte-identically → all four `_manifest` checkers pass →
+knit exit 0, 0 R errors, 3 `hc` marks.
+
+The knit came out 9,340,593 bytes against the 9,340,576 recorded above it, so the
+pre-change tree was stashed and knitted on the same inputs: **also 9,340,593, byte-identical
+to the post-change knit.** The 17 bytes predate this work; the change moves nothing in the
+manuscript. Two consecutive knits are byte-identical, so the render is deterministic and
+that comparison means what it looks like.
+
+Cost: ~820 KB. That is not why it was done — one name now means one table.
 
 ### The row trim, 2026-10-22 — what was retired, and the one number it corrected
 
@@ -621,6 +686,15 @@ reads `enriching_in_essential_alleles.csv`, and **the IPL1 W33\* effect rendered
 now has section **B2, READ BUT NEVER WRITTEN**, which asks the other direction, scanning
 `"results/..."` literals and bare `.csv` basenames with the `have` set built from both
 `results/` and `data/`. It was canary-tested in both directions before being trusted.
+
+**A reader count from grep cannot see a shadowed promise.** `load_frozen.R` hands out
+tables as `delayedAssign` promises. A plain `<-` over one of those names *replaces* it
+without forcing it, so the file is never opened — and every static check still counts the
+name as a reader. This is how `cbe_gene_stat_joint.qs` carried a header claiming eleven
+readers while being read by none (see the gene-table collapse above). The only thing that
+settles it is sourcing the files in the real order and looking at what you actually got:
+`nrow()`, or a `[load_frozen]` line that does or does not appear. **When a table has two
+plausible sources, check which one the session is holding, not which one is named.**
 
 **A check that has never failed has not been verified.** Every check added in this tree
 was tested by breaking something on purpose and confirming it fires. Do that.

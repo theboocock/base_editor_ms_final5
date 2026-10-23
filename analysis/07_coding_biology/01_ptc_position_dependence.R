@@ -22,7 +22,6 @@
 ##     ptc_cterminal_escape_nonessential.csv
 source("load_frozen.R")
 
-source("_scaffolds/gene_score.R")
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({ library(data.table); library(dplyr) })
 
