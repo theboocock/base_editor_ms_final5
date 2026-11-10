@@ -65,8 +65,8 @@ for (f in files) {
       for (r in names(src)) {
         if (grepl(paste0("/", owner, "[.](R|py)$"), r)) next      # the producer
         ## WHOLE TOKEN, NOT SUBSTRING. fixed = TRUE counted a key as read whenever a
-        ## LONGER key containing it was quoted -- ade2_wt_gal_red live because the
-        ## prose names ade2_wt_gal_red_pct. Every count/percentage pair in the tree
+        ## LONGER key containing it was quoted -- ade1_wt_gal_red live because the
+        ## prose names ade1_wt_gal_red_pct. Every count/percentage pair in the tree
         ## hid behind that, so this check was systematically optimistic.
         pat <- paste0("(?<![A-Za-z0-9._])", gsub("([.])", "\\\\\\1", x),
                       "(?![A-Za-z0-9._])")

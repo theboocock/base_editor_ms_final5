@@ -2128,8 +2128,8 @@ affected targeted base editing, using a guide designed to
 introduce a premature stop codon in *ADE1*. Loss of *ADE1* function causes red pigment
 accumulation, allowing us to assess editing by measuring the fraction of red colonies.
 This fraction was substantially lower in *ung1*&Delta; than in *UNG1* strains
-(`r uc("ade2_ko_gal_red_pct")`% versus `r uc("ade2_wt_gal_red_pct")`%,
-Fisher's exact test, *P* `r ucp("ade2_gal_fisher_p")`) (`r mfig("ung1", "B")`). Thus,
+(`r uc("ade1_ko_gal_red_pct")`% versus `r uc("ade1_wt_gal_red_pct")`%,
+Fisher's exact test, *P* `r ucp("ade1_gal_fisher_p")`) (`r mfig("ung1", "B")`). Thus,
 *UNG1* deletion improved growth during BE3 expression but reduced targeted editing.
 
 ## Variant effects depend on the environment

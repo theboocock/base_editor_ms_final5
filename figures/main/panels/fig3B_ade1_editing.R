@@ -30,16 +30,16 @@
 ## statement of "nothing happened" than 0.40%, and the induced pair at 628/777 against
 ## 127/1,122 is more convincing than two percentages.
 ##
-## Reads:  results/12_replication/06_ung1_editor_cost/ade2_red_white.csv
+## Reads:  results/12_replication/06_ung1_editor_cost/ade1_red_white.csv
 ##           (counts and red_lo_pct/red_hi_pct, the exact binomial bounds)
 ##         results/12_replication/06_ung1_editor_cost/numbers.csv (the two Fisher P)
 ##         This file runs no test.
 ## Returns: a ggplot. Writes nothing.
 
-fig3B_ade2_editing <- function() {
+fig3B_ade1_editing <- function() {
   R <- file.path(.MS5_ROOT, "results", "12_replication", "06_ung1_editor_cost")
   made_by <- "analysis/12_replication/06_ung1_editor_cost.R"
-  rw <- ms_read(file.path(R, "ade2_red_white.csv"), made_by)
+  rw <- ms_read(file.path(R, "ade1_red_white.csv"), made_by)
   n  <- ms_read(file.path(R, "numbers.csv"), made_by)
   g  <- function(k) n$value[n$metric == k][1]
 
@@ -78,7 +78,7 @@ fig3B_ade2_editing <- function() {
   rng  <- max(d$hi)
   ybar <- rng * 1.18
   tick <- rng * 0.025
-  PV   <- stats::setNames(c(g("ade2_gal_fisher_p"), g("ade2_glu_fisher_p")), unname(CARB))
+  PV   <- stats::setNames(c(g("ade1_gal_fisher_p"), g("ade1_glu_fisher_p")), unname(CARB))
   br   <- data.table(induction = factor(unname(CARB), levels = unname(CARB)),
                      stat = vapply(PV[unname(CARB)], psup, character(1)))
 
@@ -98,12 +98,16 @@ fig3B_ade2_editing <- function() {
   ## NAME THE GUIDE'S TARGET. "gRNA +" here against "gRNA -" in panel B is the contrast
   ## that makes the pair readable, but only if a reader can see this guide has a job:
   ## it programs a stop in ADE1 and the readout is the red colony that follows.
-  ## THE GENE IS ADE1, settled by the user (2026-10-19). Every prose mention and plot
-  ## label now says so. The PATHS AND KEYS STILL SAY ade2 and are left alone on purpose:
-  ## data/wetlab/ung1_ade2_red_white.csv, the output ade2_red_white.csv, the metric keys
-  ## (ade2_wt_gal_red_pct, ade2_gal_fisher_p) and this file's own name. They are
-  ## identifiers that several scripts and the supplementary-table builder join on, so
-  ## renaming them buys nothing a reader sees and breaks things a reader does not.
+  ## THE GENE IS ADE1, settled by the user (2026-10-19). Prose and plot labels were
+  ## fixed then; the paths and keys were left saying ade2 on the argument that they are
+  ## join keys rather than reader-facing text. THAT ARGUMENT WAS WRONG and they were
+  ## renamed 2026-11-10: this file, the output ade1_red_white.csv, the metric keys
+  ## (ade1_wt_gal_red_pct, ade1_gal_fisher_p) and n_ade1_excluded in the guide-array
+  ## table. An identifier naming the wrong gene is read by the next person as a fact
+  ## about the experiment, and a tree whose names disagree with its prose makes every
+  ## such disagreement look deliberate. Only the historical filename
+  ## data/wetlab/ung1_ade2_red_white.csv still says ade2, because that is what the file
+  ## was called; it is superseded and not read (see 06_ung1_editor_cost.R).
   ## Note for anyone checking the biology: both ade1 and ade2 mutants accumulate the red
   ## pigment, so the phenotype alone never disambiguated the two.
   ##

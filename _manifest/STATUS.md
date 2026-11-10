@@ -36,10 +36,26 @@ rule is in `README.md` under "The rule is about paths, not packages".
 The dead-row sweep that used to head this list is **done**, 2026-10-22: 13 tables, 99
 rows and 3 whole files, and `check_dead_rows` now reports zero. What is left is small.
 
-1. **Two citation gaps of your own making.** `@despres_2020` and
-   `@bloom_ackermann_2014` were cited in the submitted draft and in no tree's
-   `references.bib`; both are added now from the PDF's reference list, but the
-   metadata was transcribed, not fetched, so check it.
+1. ~~**Two citation gaps of your own making.**~~ **DONE 2026-11-10.** `@despres_2020`
+   and `@bloom_ackermann_2014` were both correct as transcribed — author list,
+   journal, volume, pages and year all check out against Crossref. Both now carry a
+   DOI.
+
+   Checking them pulled the whole transcribed block with it, and **that is where the
+   damage was.** All 21 Methods-only entries have been verified against Crossref:
+   none had a DOI, eight author lists read "and others", `loegler_2024` was
+   attributed to *Genomics* when it is *G3*, and **four entries were second copies of
+   papers already in `references.bib`** — `hann_1991` declared twice under one key,
+   and `loegler_2024` / `van_nues_2004` / `shen_2018_genome` duplicating
+   `loegler2024population` / `vannues_2004` / `shen2018tempo` under different keys.
+   Two of those pairs were BOTH CITED, `manuscript.Rmd` under one key and
+   `METHODS.Rmd` under the other, so a combined bibliography would have listed the
+   same paper twice. The copies are gone, `METHODS.Rmd` cites the surviving (richer)
+   keys, and every citation in both files still resolves: 71 keys in `manuscript.Rmd`
+   and 42 in `METHODS.Rmd`, none missing.
+
+   **Nothing checks this.** Duplicate bib keys are a pandoc warning at most, and a
+   duplicate under a *different* key is silent. Grep the title before adding an entry.
 
 2. ~~**`yeastannot` and `yeastedit` are not under version control.**~~ **DONE
    2026-11-09.** Both are now git repositories pushed to private GitHub remotes
@@ -68,6 +84,33 @@ rows and 3 whole files, and `check_dead_rows` now reports zero. What is left is 
 
 4. **Citation style** is author-year, not the submitted superscript numerals. James
    called that acceptable drift, 2026-10-22.
+
+5. ~~**`freeze/` could only run on one laptop.**~~ **DONE 2026-11-10.** All eleven
+   freeze scripts carried the same hardcoded absolute path to the pipeline
+   repository, which meant the frozen tier was rebuildable on exactly that machine
+   and nowhere else, and that the repository named a person's home directory in
+   eleven places. The location now comes from `$MS_FINAL5_PIPELINE` or from
+   `freeze/.pipeline_root` (untracked), resolved once in `freeze/_pipeline_root.R`,
+   which stops with instructions if neither is set. `freeze/06_small_inputs.R` was
+   re-run end to end afterwards: both outputs byte-identical.
+
+   `check_selfcontained.R` scans `analysis/`, `figures/`, `_scaffolds/` and the root
+   Rmds — **deliberately not `freeze/`**, which is the one place allowed to cross the
+   boundary. That is why eleven absolute paths sat there for three weeks. Nothing
+   will flag the next one either.
+
+6. ~~**The `ade2` misnomer.**~~ **DONE 2026-11-10.** The gene is *ADE1*. Prose and
+   plot labels were fixed 2026-10-19; the identifiers were left saying `ade2` on the
+   argument that join keys are not reader-facing. Renamed now: the panel script
+   (`fig3B_ade2_editing.R` → `fig3B_ade1_editing.R`) and its function, the output
+   `ade1_red_white.csv`, the four `ade1_*` metric keys, `n_ade1_excluded`, and the
+   comments in the checkers that used the old keys as worked examples. Both producing
+   scripts were re-run and their tables are byte-identical to the old ones apart from
+   the renamed keys; figure 3, `figS_platform` and the workbook were rebuilt; all
+   four checkers pass.
+
+   One name still says ade2 on purpose: `data/wetlab/ung1_ade2_red_white.csv`, which
+   is what that superseded file was actually called. It is not read.
 
 ### The Methods are NOT short — checked properly, 2026-10-22
 
@@ -498,7 +541,8 @@ that contrast again.
 that one dropped column.
 
 **10 lost `be3_cost_*`** with `cbe_control_gal`: 11 keys gone, **no shared key changed
-value**, `ade2_red_white.csv` and `ung1_vs_be3_wells.csv` byte-identical. Its colony
+value**, `ade1_red_white.csv` (then `ade2_`, renamed 2026-11-10) and `ung1_vs_be3_wells.csv`
+byte-identical. Its colony
 input is now `freeze/08_plate_imaging.R` — 3 of 28 columns, 1.6 MB -> 74 KB, one colony
 per row so the Clopper-Pearson intervals are still computed inside the tree.
 
@@ -730,8 +774,9 @@ script kept alive by a row no one quoted.
 
 **Two of them were systematically wrong until 2026-10-22, in the same way.**
 `check_dead_rows` and `trace_rows` matched keys with `fixed = TRUE`, so a key counted as
-read whenever a LONGER key containing it was quoted: `ade2_wt_gal_red` looked live
-because the prose names `ade2_wt_gal_red_pct`. **Every count/percentage pair in the tree
+read whenever a LONGER key containing it was quoted: `ade1_wt_gal_red` looked live
+because the prose names `ade1_wt_gal_red_pct` (both keys said `ade2_` until
+2026-11-10). **Every count/percentage pair in the tree
 hid behind that.** Both now match whole tokens,
 `(?<![A-Za-z0-9._])<key>(?![A-Za-z0-9._])`, which is why the unread count went UP from
 130 to 99 after 61 rows had already been cut. This is the fourth boundary-matching

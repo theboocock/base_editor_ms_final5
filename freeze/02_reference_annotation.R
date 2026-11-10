@@ -42,7 +42,9 @@ suppressPackageStartupMessages({ library(tools) })
 
 HERE   <- dirname(dirname(normalizePath(sub("^--file=", "", grep("^--file=",
             commandArgs(FALSE), value = TRUE)[1]))))
-PARENT <- "/media/theboocock/Data/Dropbox/Postdoc/projects/baseeditor/2025_jan"
+source(file.path(dirname(sub("^--file=", "", grep("^--file=",
+         commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
+PARENT <- PIPELINE_ROOT
 REF    <- file.path(PARENT, "data/yeast_ref/S288C_reference_genome_R64-5-1_20240529")
 OUT    <- file.path(HERE, "data/external/sgd_R64-5-1_20240529")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)

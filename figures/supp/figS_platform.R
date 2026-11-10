@@ -56,8 +56,8 @@ p_B <- ggplot(cmp, aes(cond, pct)) +
   facet_grid(~ group, scales = "free_x", space = "free_x") +
   scale_y_continuous(limits = c(0, 110), expand = expansion(mult = c(0, 0))) +
   ## ADE1, settled by the user (2026-10-19), matching the caption, the Plasmids and
-  ## Yeast strains sections, and fig3B_ade2_editing.R. The file and metric names around
-  ## this assay deliberately still say ade2: they are join keys, not reader-facing text.
+  ## Yeast strains sections, and fig3B_ade1_editing.R. The file and metric names around
+  ## this assay said ade2 until 2026-11-10 and now say ade1 too.
   labs(x = NULL, y = "% red (ADE1 stop-codon edit)") +
   th + theme(axis.text.x = element_text(angle = 30, hjust = 1),
              strip.background = element_rect(fill = "grey92", colour = NA),

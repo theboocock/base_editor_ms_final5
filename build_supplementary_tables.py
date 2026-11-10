@@ -333,7 +333,7 @@ ws = sheet("S5 Array", "Table S5. Designed guide array",
        f"+ {int(num['n_nontargeting_controls']):,} non-targeting controls.",
        f"{int(num['n_oligos_synthesised']):,} oligos were synthesised; the "
        f"{int(num['n_randomer_excluded'])} randomer controls and "
-       f"{int(num['n_ade2_excluded'])} ADE1 base-editor control guides are not part of the "
+       f"{int(num['n_ade1_excluded'])} ADE1 base-editor control guides are not part of the "
        "screen library and are excluded.",
        f"{int(num['n_passed_activity_filter']):,} passed the activity filter; "
        f"{int(num['n_estimate_recovered']):,} returned a fitness estimate; "

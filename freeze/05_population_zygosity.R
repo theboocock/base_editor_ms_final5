@@ -33,7 +33,9 @@ suppressPackageStartupMessages({ library(data.table); library(qs2) })
 
 HERE   <- dirname(dirname(normalizePath(sub("^--file=", "", grep("^--file=",
             commandArgs(FALSE), value = TRUE)[1]))))
-PARENT <- "/media/theboocock/Data/Dropbox/Postdoc/projects/baseeditor/2025_jan"
+source(file.path(dirname(sub("^--file=", "", grep("^--file=",
+         commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
+PARENT <- PIPELINE_ROOT
 VCF    <- file.path(PARENT, "data/3000/output_multi_allelic.vcf.gz")
 CBE    <- file.path(PARENT, "data/cache/cbe_df.qs")
 OUT    <- file.path(HERE, "data/frozen")

@@ -6,14 +6,14 @@
 ## panels unchanged; only where it is published moved.
 ##
 ##   A  the editor's cost, and that it is Ung1-dependent       fig3A_ung1_rescue
-##   B  ADE1 reporter editing, ung1-delta against UNG1         fig3B_ade2_editing
+##   B  ADE1 reporter editing, ung1-delta against UNG1         fig3B_ade1_editing
 ##
 ## FILE NAME / PANEL LETTER MISMATCH -- read this before editing anything below.
 ## The panel FILES keep the names they were given under an earlier panel order, so
 ## neither matches the letter it draws:
 ##
 ##   fig3A_ung1_rescue.R  ->  panel A
-##   fig3B_ade2_editing.R ->  panel B
+##   fig3B_ade1_editing.R ->  panel B
 ##
 ## The LETTERS are deliberately not chased: the stems are written into
 ## figures_final/figure3_panels/ and are referenced from other panels' comment headers, so
@@ -67,7 +67,7 @@ source("figures/_setup.R")
 ## neither of the two panels among them -- it only ever wanted .drop_sets(), which now
 ## lives in figures/_lib/sets_gene_level.R and is sourced by the supplementary figure
 ## that actually draws those panels.
-for (f in c("fig3B_ade2_editing", "fig3A_ung1_rescue")) source(panel(f))
+for (f in c("fig3B_ade1_editing", "fig3A_ung1_rescue")) source(panel(f))
 
 ## THE UNG1 CODING-VARIANT PANEL IS OUT, 2026-10-08. It was briefly panel B: every coding
 ## variant along the 360-residue protein, to show the gene score was not one lucky allele.
@@ -134,7 +134,7 @@ dir.create(file.path(FIG_OUT, "supplementary"), recursive = TRUE, showWarnings =
 
 figure3 <- compose(
   list(A = fig3A_ung1_rescue(),     # file name says D, panel is A here
-       B = fig3B_ade2_editing()),   # file name says C, panel is B here
+       B = fig3B_ade1_editing()),   # file name says C, panel is B here
   layout = layout, heights = heights, width = FIG_W,
   out = "figure3", tag_size = 12,
   ## PANEL LETTERS AND FILE NAMES DISAGREE and that is deliberate. The two wet-lab panels
@@ -151,4 +151,4 @@ figure3 <- compose(
   png_device = ragg::agg_png,
   ## each panel also written on its own to figures_final/figure3_panels/, under its FILE
   ## stem rather than its letter, so the PNG and the script that makes it share a name
-  panel_names = c(A = "fig3A_ung1_rescue", B = "fig3B_ade2_editing"))
+  panel_names = c(A = "fig3A_ung1_rescue", B = "fig3B_ade1_editing"))

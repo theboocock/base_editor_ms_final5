@@ -209,7 +209,7 @@ if (dir.exists("results") && length(list.files("results", recursive = TRUE))) {
   }
 }
 ## AND THE SAME QUESTION FOR PATHS BUILT WITH file.path(). fig3B reads
-## ms_read(file.path(R, "ade2_red_white.csv")) -- no "results/..." literal anywhere, so
+## ms_read(file.path(R, "ade1_red_white.csv")) -- no "results/..." literal anywhere, so
 ## the scan above cannot see it. Matching on the BASENAME instead catches those: if a
 ## reader names foo.csv and no foo.csv exists anywhere under results/, the reader is
 ## pointing at nothing. Basenames are not unique across the tree, so this cannot say

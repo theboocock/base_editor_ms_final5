@@ -53,7 +53,9 @@
 suppressPackageStartupMessages({ library(data.table); library(qs2) })
 setDTthreads(1)
 
-PIPE <- "/media/theboocock/Data/Dropbox/Postdoc/projects/baseeditor/2025_jan"
+source(file.path(dirname(sub("^--file=", "", grep("^--file=",
+         commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
+PIPE <- PIPELINE_ROOT
 HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
           commandArgs(FALSE), value = TRUE)[1])), ".."))
 OUT  <- file.path(HERE, "data", "frozen")

@@ -35,7 +35,7 @@
 ##     Source: plate_reader_analyses results/ung1_vs_be3 (override with PLATE_DIR).
 ##
 ## Output: results/12_replication/06_ung1_editor_cost/
-##           numbers.csv, ade2_red_white.csv, ung1_vs_be3_wells.csv
+##           numbers.csv, ade1_red_white.csv, ung1_vs_be3_wells.csv
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table) })
 setDTthreads(1)
@@ -81,13 +81,13 @@ rw[, red_pct := round(100 * red / total, 2)]
 rw[, c("red_lo_pct", "red_hi_pct") :=
      as.list(round(100 * stats::binom.test(red, total)$conf.int[1:2], 2)),
    by = .(genotype, carbon)]
-fwrite(rw, file.path(OUT, "ade2_red_white.csv"))
+fwrite(rw, file.path(OUT, "ade1_red_white.csv"))
 
 g <- function(gt, cb) rw[genotype == gt & carbon == cb][1]
 wt_gal <- g("WT", "galactose"); ko_gal <- g("ung1d", "galactose")
 wt_glu <- g("WT", "glucose");   ko_glu <- g("ung1d", "glucose")
 for (r in list(wt_gal, ko_gal, wt_glu, ko_glu))
-  if (!nrow(r)) stop("[06] ade2 table is missing a genotype x carbon cell")
+  if (!nrow(r)) stop("[06] ade1 table is missing a genotype x carbon cell")
 
 ft_gal <- fisher.test(matrix(c(wt_gal$red, wt_gal$white, ko_gal$red, ko_gal$white), nrow = 2))
 ft_glu <- fisher.test(matrix(c(wt_glu$red, wt_glu$white, ko_glu$red, ko_glu$white), nrow = 2))
@@ -168,8 +168,8 @@ uv <- function(cond, col) if (is.null(uvb)) NA_real_ else uvb[cond][[col]][1]
 ## is already its own column, so they are reduced to the editor. ABE is dropped: it is a
 ## third arm of the same plate answering a question this figure does not ask.
 num <- rbind(
-  data.table(metric = c("ade2_wt_gal_red_pct", "ade2_ko_gal_red_pct",
-                        "ade2_gal_fisher_p", "ade2_glu_fisher_p"),
+  data.table(metric = c("ade1_wt_gal_red_pct", "ade1_ko_gal_red_pct",
+                        "ade1_gal_fisher_p", "ade1_glu_fisher_p"),
              value  = c(wt_gal$red_pct, ko_gal$red_pct,
                         ft_gal$p.value, ft_glu$p.value)),
   if (!is.null(uvb)) data.table(

@@ -1122,8 +1122,10 @@ records.}
   title   = {Perturbing proteomes at single residue resolution using base editing},
   journal = {Nature Communications},
   volume  = {11},
+  number  = {1},
   pages   = {1871},
-  year    = {2020}
+  year    = {2020},
+  doi     = {10.1038/s41467-020-15796-7}
 }
 
 @article{bloom_ackermann_2014,
@@ -1131,119 +1133,205 @@ records.}
   title   = {A comprehensive {tRNA} deletion library unravels the genetic architecture of the {tRNA} pool},
   journal = {PLoS Genetics},
   volume  = {10},
+  number  = {1},
   pages   = {e1004084},
-  year    = {2014}
+  year    = {2014},
+  doi     = {10.1371/journal.pgen.1004084}
 }
 
 @comment{Methods-only references carried over from the submitted draft
-         (BaseEditorDraft_July27.pdf). Metadata transcribed from its numbered
-         reference list; these are the software and resource citations the
-         Materials and Methods make and the main text does not.}
+         (BaseEditorDraft_July27.pdf): the software and resource citations the
+         Materials and Methods make and the main text does not.
+
+         Metadata was originally TRANSCRIBED from that PDF's numbered reference
+         list rather than fetched, which STATUS listed as an open item. Checked
+         against Crossref 2026-11-10 and corrected. Volume, pages and year were
+         right everywhere, including despres_2020 and bloom_ackermann_2014 above,
+         the two STATUS called out. What was wrong was the rest:
+
+         - no entry carried a DOI. They all do now.
+         - eight author lists read "and others". Expanded, except andersen_2006,
+           whose Crossref record itself holds only the first author.
+         - FOUR ENTRIES WERE SECOND COPIES OF PAPERS ALREADY IN THIS FILE, three
+           of them under a different key, so a combined bibliography would have
+           listed each twice: hann_1991 (same key, declared twice), loegler_2024
+           = loegler2024population, van_nues_2004 = vannues_2004, and
+           shen_2018_genome = shen2018tempo. The copies are gone and METHODS.Rmd
+           now cites the surviving keys, which are the richer entries. The
+           transcribed loegler copy also had the wrong journal -- Genomics, where
+           it is G3.
+
+         If you add to this block, grep the TITLE before you add the key.}
 
 @article{choi_2015,
-  author = {Choi, Yongwook and Chan, Agnes P.},
-  title = {{PROVEAN} web server: a tool to predict the functional effect of amino acid substitutions and indels},
-  journal = {Bioinformatics}, volume = {31}, pages = {2745--2747}, year = {2015}}
+  author  = {Choi, Yongwook and Chan, Agnes P.},
+  title   = {{PROVEAN} web server: a tool to predict the functional effect of amino acid substitutions and indels},
+  journal = {Bioinformatics},
+  volume  = {31},
+  pages   = {2745--2747},
+  year    = {2015},
+  doi     = {10.1093/bioinformatics/btv195}
+}
 
 @article{panni_2017,
-  author = {Panni, Simona and Prakash, Ananth and Bateman, Alex and Orchard, Sandra},
-  title = {The yeast noncoding {RNA} interaction network},
-  journal = {RNA}, volume = {23}, pages = {1479--1492}, year = {2017}}
-
-@article{hann_1991,
-  author = {Hann, Byron C. and Walter, Peter},
-  title = {The signal recognition particle in {S. cerevisiae}},
-  journal = {Cell}, volume = {67}, pages = {131--144}, year = {1991}}
-
-@article{loegler_2024,
-  author = {Loegler, Victor and Friedrich, Anne and Schacherer, Joseph},
-  title = {Overview of the {Saccharomyces cerevisiae} population structure through the lens of 3,034 genomes},
-  journal = {Genomics}, year = {2024}}
+  author  = {Panni, Simona and Prakash, Ananth and Bateman, Alex and Orchard, Sandra},
+  title   = {The yeast noncoding {RNA} interaction network},
+  journal = {RNA},
+  volume  = {23},
+  pages   = {1479--1492},
+  year    = {2017},
+  doi     = {10.1261/rna.060996.117}
+}
 
 @article{mavor_2018,
-  author = {Mavor, David and others},
-  title = {Extending chemical perturbations of the ubiquitin fitness landscape in a classroom setting reveals new constraints on sequence tolerance},
-  journal = {Biology Open}, volume = {7}, pages = {bio036103}, year = {2018}}
+  author  = {Mavor, David and Barlow, Kyle A. and Asarnow, Daniel and Birman, Yuliya and Britain, Derek and Chen, Weilin and Green, Evan M. and Kenner, Lillian R. and Mensa, Bruk and Morinishi, Leanna S. and Nelson, Charlotte A. and Poss, Erin M. and Suresh, Pooja and Tian, Ruilin and Arhar, Taylor and Ary, Beatrice E. and Bauer, David P. and Bergman, Ian D. and Brunetti, Rachel M. and Chio, Cynthia M. and Dai, Shizhong A. and Dickinson, Miles S. and Elledge, Susanna K. and Helsell, Cole V. M. and Hendel, Nathan L. and Kang, Emily and Kern, Nadja and Khoroshkin, Matvei S. and Kirkemo, Lisa L. and Lewis, Greyson R. and Lou, Kevin and Marin, Wesley M. and Maxwell, Alison M. and McTigue, Peter F. and Myers-Turnbull, Douglas and Nagy, Tamas L. and Natale, Andrew M. and Oltion, Keely and Pourmal, Sergei and Reder, Gabriel K. and Rettko, Nicholas J. and Rohweder, Peter J. and Schwarz, Daniel M. C. and Tan, Sophia K. and Thomas, Paul V. and Tibble, Ryan W. and Town, Jason P. and Tsai, Mary K. and Ugur, Fatima S. and Wassarman, Douglas R. and Wolff, Alexander M. and Wu, Taia S. and Bogdanoff, Derek and Li, Jennifer and Thorn, Kurt S. and O'Conch{\'u}ir, Shane and Swaney, Danielle L. and Chow, Eric D. and Madhani, Hiten D. and Redding, Sy and Bolon, Daniel N. and Kortemme, Tanja and DeRisi, Joseph L. and Kampmann, Martin and Fraser, James S.},
+  title   = {Extending chemical perturbations of the ubiquitin fitness landscape in a classroom setting reveals new constraints on sequence tolerance},
+  journal = {Biology Open},
+  volume  = {7},
+  pages   = {bio036103},
+  year    = {2018},
+  doi     = {10.1242/bio.036103}
+}
 
 @article{catalano_2027,
-  author = {Catalano, Federico},
-  title = {Base editing: mechanisms and therapeutic applications},
-  journal = {Methods in Molecular Biology}, volume = {3075}, pages = {59--74}, year = {2027}}
+  author  = {Catalano, Federico},
+  title   = {Base editing: mechanisms and therapeutic applications},
+  journal = {Methods in Molecular Biology},
+  volume  = {3075},
+  pages   = {59--74},
+  year    = {2027},
+  doi     = {10.1007/978-1-0716-5547-4_4}
+}
 
 @article{engel_2014,
-  author = {Engel, Stacia R. and others},
-  title = {The reference genome sequence of {Saccharomyces cerevisiae}: then and now},
-  journal = {G3}, volume = {4}, pages = {389--398}, year = {2014}}
+  author  = {Engel, Stacia R. and Dietrich, Fred S. and Fisk, Dianna G. and Binkley, Gail and Balakrishnan, Rama and Costanzo, Maria C. and Dwight, Selina S. and Hitz, Benjamin C. and Karra, Kalpana and Nash, Robert S. and Weng, Shuai and Wong, Edith D. and Lloyd, Paul and Skrzypek, Marek S. and Miyasato, Stuart R. and Simison, Matt and Cherry, J. Michael},
+  title   = {The reference genome sequence of {Saccharomyces cerevisiae}: then and now},
+  journal = {G3},
+  volume  = {4},
+  pages   = {389--398},
+  year    = {2014},
+  doi     = {10.1534/g3.113.008995}
+}
 
 @article{naito_2015,
-  author = {Naito, Yuki and Hino, Kimihiro and Bono, Hidemasa and Ui-Tei, Kumiko},
-  title = {{CRISPRdirect}: software for designing {CRISPR}/{Cas} guide {RNA} with reduced off-target sites},
-  journal = {Bioinformatics}, volume = {31}, pages = {1120--1123}, year = {2015}}
+  author  = {Naito, Yuki and Hino, Kimihiro and Bono, Hidemasa and Ui-Tei, Kumiko},
+  title   = {{CRISPRdirect}: software for designing {CRISPR}/{Cas} guide {RNA} with reduced off-target sites},
+  journal = {Bioinformatics},
+  volume  = {31},
+  pages   = {1120--1123},
+  year    = {2015},
+  doi     = {10.1093/bioinformatics/btu743}
+}
 
 @article{zorita_2015,
-  author = {Zorita, Eduard and Cusc{\'o}, Pol and Filion, Guillaume J.},
-  title = {Starcode: sequence clustering based on all-pairs search},
-  journal = {Bioinformatics}, volume = {31}, pages = {1913--1919}, year = {2015}}
+  author  = {Zorita, Eduard and Cusc{\'o}, Pol and Filion, Guillaume J.},
+  title   = {Starcode: sequence clustering based on all-pairs search},
+  journal = {Bioinformatics},
+  volume  = {31},
+  pages   = {1913--1919},
+  year    = {2015},
+  doi     = {10.1093/bioinformatics/btv053}
+}
 
 @article{lorenz_2011,
-  author = {Lorenz, Ronny and others},
-  title = {{ViennaRNA} Package 2.0},
-  journal = {Algorithms for Molecular Biology}, volume = {6}, pages = {26}, year = {2011}}
+  author  = {Lorenz, Ronny and Bernhart, Stephan H. and H{\"o}ner zu Siederdissen, Christian and Tafer, Hakim and Flamm, Christoph and Stadler, Peter F. and Hofacker, Ivo L.},
+  title   = {{ViennaRNA} Package 2.0},
+  journal = {Algorithms for Molecular Biology},
+  volume  = {6},
+  pages   = {26},
+  year    = {2011},
+  doi     = {10.1186/1748-7188-6-26}
+}
 
 @article{lundberg_2020,
-  author = {Lundberg, Scott M. and others},
-  title = {From local explanations to global understanding with explainable {AI} for trees},
-  journal = {Nature Machine Intelligence}, volume = {2}, pages = {56--67}, year = {2020}}
+  author  = {Lundberg, Scott M. and Erion, Gabriel and Chen, Hugh and DeGrave, Alex and Prutkin, Jordan M. and Nair, Bala and Katz, Ronit and Himmelfarb, Jonathan and Bansal, Nisha and Lee, Su-In},
+  title   = {From local explanations to global understanding with explainable {AI} for trees},
+  journal = {Nature Machine Intelligence},
+  volume  = {2},
+  pages   = {56--67},
+  year    = {2020},
+  doi     = {10.1038/s42256-019-0138-9}
+}
 
 @article{lawrence_2009,
-  author = {Lawrence, Michael and Gentleman, Robert and Carey, Vincent},
-  title = {rtracklayer: an {R} package for interfacing with genome browsers},
-  journal = {Bioinformatics}, volume = {25}, pages = {1841--1842}, year = {2009}}
+  author  = {Lawrence, Michael and Gentleman, Robert and Carey, Vincent},
+  title   = {rtracklayer: an {R} package for interfacing with genome browsers},
+  journal = {Bioinformatics},
+  volume  = {25},
+  pages   = {1841--1842},
+  year    = {2009},
+  doi     = {10.1093/bioinformatics/btp328}
+}
 
 @article{obenchain_2014,
-  author = {Obenchain, Valerie and others},
-  title = {{VariantAnnotation}: a {Bioconductor} package for exploration and annotation of genetic variants},
-  journal = {Bioinformatics}, volume = {30}, pages = {2076--2078}, year = {2014}}
+  author  = {Obenchain, Valerie and Lawrence, Michael and Carey, Vincent and Gogarten, Stephanie and Shannon, Paul and Morgan, Martin},
+  title   = {{VariantAnnotation}: a {Bioconductor} package for exploration and annotation of genetic variants},
+  journal = {Bioinformatics},
+  volume  = {30},
+  pages   = {2076--2078},
+  year    = {2014},
+  doi     = {10.1093/bioinformatics/btu168}
+}
 
 @article{cribari_neto_2004,
-  author = {Cribari-Neto, Francisco},
-  title = {Asymptotic inference under heteroskedasticity of unknown form},
-  journal = {Computational Statistics and Data Analysis}, volume = {45}, pages = {215--233}, year = {2004}}
+  author  = {Cribari-Neto, Francisco},
+  title   = {Asymptotic inference under heteroskedasticity of unknown form},
+  journal = {Computational Statistics and Data Analysis},
+  volume  = {45},
+  pages   = {215--233},
+  year    = {2004},
+  doi     = {10.1016/S0167-9473(02)00366-3}
+}
 
 @article{koenker_1978,
-  author = {Koenker, Roger and Bassett, Gilbert},
-  title = {Regression quantiles},
-  journal = {Econometrica}, volume = {46}, pages = {33--50}, year = {1978}}
-
-@article{shen_2018_genome,
-  author = {Shen, Xing-Xing and others},
-  title = {Tempo and mode of genome evolution in the budding yeast subphylum},
-  journal = {Cell}, volume = {175}, pages = {1533--1545}, year = {2018}}
+  author  = {Koenker, Roger and Bassett, Gilbert},
+  title   = {Regression quantiles},
+  journal = {Econometrica},
+  volume  = {46},
+  pages   = {33--50},
+  year    = {1978},
+  doi     = {10.2307/1913643}
+}
 
 @article{hekkelman_2025,
-  author = {Hekkelman, Maarten L. and Salmoral, D. {\'A}. and Perrakis, Anastassis and Joosten, Robbie P.},
-  title = {{DSSP} 4: {FAIR} annotation of protein secondary structure},
-  journal = {Protein Science}, volume = {34}, pages = {e70208}, year = {2025}}
+  author  = {Hekkelman, Maarten L. and Salmoral, D. {\'A}. and Perrakis, Anastassis and Joosten, Robbie P.},
+  title   = {{DSSP} 4: {FAIR} annotation of protein secondary structure},
+  journal = {Protein Science},
+  volume  = {34},
+  pages   = {e70208},
+  year    = {2025},
+  doi     = {10.1002/pro.70208}
+}
 
 @article{andersen_2006,
-  author = {Andersen, Ebbe S. and others},
-  title = {The {tmRDB} and {SRPDB} resources},
-  journal = {Nucleic Acids Research}, volume = {34}, pages = {D163--D168}, year = {2006}}
+  author  = {Andersen, Ebbe S. and others},
+  title   = {The {tmRDB} and {SRPDB} resources},
+  journal = {Nucleic Acids Research},
+  volume  = {34},
+  pages   = {D163--D168},
+  year    = {2006},
+  doi     = {10.1093/nar/gkj142}
+}
 
 @article{ashburner_2000,
-  author = {Ashburner, Michael and others},
-  title = {Gene ontology: tool for the unification of biology},
-  journal = {Nature Genetics}, volume = {25}, pages = {25--29}, year = {2000}}
-
-@article{van_nues_2004,
-  author = {Van Nues, Rob W. and Brown, Jeremy D.},
-  title = {{Saccharomyces} {SRP} {RNA} secondary structures: a conserved {S}-domain and extended {Alu}-domain},
-  journal = {RNA}, volume = {10}, pages = {75--89}, year = {2004}}
+  author  = {Ashburner, Michael and Ball, Catherine A. and Blake, Judith A. and Botstein, David and Butler, Heather and Cherry, J. Michael and Davis, Allan P. and Dolinski, Kara and Dwight, Selina S. and Eppig, Janan T. and Harris, Midori A. and Hill, David P. and Issel-Tarver, Laurie and Kasarskis, Andrew and Lewis, Suzanna and Matese, John C. and Richardson, Joel E. and Ringwald, Martin and Rubin, Gerald M. and Sherlock, Gavin},
+  title   = {Gene ontology: tool for the unification of biology},
+  journal = {Nature Genetics},
+  volume  = {25},
+  pages   = {25--29},
+  year    = {2000},
+  doi     = {10.1038/75556}
+}
 
 @article{magoc_2011,
-  author = {Mago{\v c}, Tanja and Salzberg, Steven L.},
-  title = {{FLASH}: fast length adjustment of short reads to improve genome assemblies},
-  journal = {Bioinformatics}, volume = {27}, pages = {2957--2963}, year = {2011}}
+  author  = {Mago{\v c}, Tanja and Salzberg, Steven L.},
+  title   = {{FLASH}: fast length adjustment of short reads to improve genome assemblies},
+  journal = {Bioinformatics},
+  volume  = {27},
+  pages   = {2957--2963},
+  year    = {2011},
+  doi     = {10.1093/bioinformatics/btr507}
+}
 
 @inproceedings{chen_2016_xgboost,
   author = {Chen, Tianqi and Guestrin, Carlos},

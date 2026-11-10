@@ -142,7 +142,7 @@ fwrite(out, f, sep = "\t", compress = "gzip")
 ## ---- legend inputs --------------------------------------------------------
 nums <- data.table(metric = c("n_oligos_synthesised", "n_library", "n_targeting",
                               "n_nontargeting_controls", "n_randomer_excluded",
-                              "n_ade2_excluded", "n_passed_activity_filter",
+                              "n_ade1_excluded", "n_passed_activity_filter",
                               "n_estimate_recovered", "n_representative_variants",
                               "flank5", "flank3"),
                    value  = c(nrow(tw), nrow(out),

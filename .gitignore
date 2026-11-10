@@ -23,3 +23,6 @@ data/
 .Rhistory
 .RData
 *.Rproj
+
+# Local pipeline location for freeze/ -- machine-specific, see freeze/_pipeline_root.R
+freeze/.pipeline_root

@@ -148,7 +148,7 @@ fig3A_ung1_rescue <- function() {
   ## below their axes and the two sets of rows did not line up across the figure. Both
   ## panels now place rows at GENO_F of the panel's own span below its lower limit; since
   ## their plot areas are the same height, the same fraction is the same distance.
-  ## fig3C_ade2_editing.R carries the matching constant -- change both together.
+  ## fig3C_ade1_editing.R carries the matching constant -- change both together.
   GENO_F <- c(0.115, 0.195, 0.275)
   PAN_LO <- min(YR) - diff(YR) * .08          # coord_cartesian's lower limit, below
   PAN_SP <- diff(YR) * 1.34                   # its full span (-.08 to +.26)

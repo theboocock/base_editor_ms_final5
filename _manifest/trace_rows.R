@@ -64,8 +64,8 @@ if (!nb) cat("   (nothing names this path -- the reader may build it from parts)
 ## hand.
 src <- src[names(src) %in% binders]
 
-## WHOLE KEYS, NOT SUBSTRINGS. fixed = TRUE reported ade2_wt_gal_red as read, because
-## the prose quotes ade2_wt_gal_red_pct and the shorter key is a prefix of the longer
+## WHOLE KEYS, NOT SUBSTRINGS. fixed = TRUE reported ade1_wt_gal_red as read, because
+## the prose quotes ade1_wt_gal_red_pct and the shorter key is a prefix of the longer
 ## one. Every such pair -- *_pct beside its count, *_p beside *_pct -- reads as live
 ## when it is dead. The key has to be matched as a whole token, which is the same
 ## boundary discipline the other checkers here already had to learn.
