@@ -41,18 +41,27 @@ rows and 3 whole files, and `check_dead_rows` now reports zero. What is left is 
    `references.bib`; both are added now from the PDF's reference list, but the
    metadata was transcribed, not fetched, so check it.
 
-2. **`yeastannot` and `yeastedit` are not under version control.** The tree now calls
-   into both — `attach_tiered_burden_z`, `attach_offtarget_flags`,
-   `fit_gene_level_with_controls`, `load_sgd_orf_status` — so a public, reproducible
-   tree currently depends on two working directories with no history and no pinned
-   version. James deferred this 2026-10-22; it does not block anything here, but it is
-   the largest remaining reproducibility hole and it is outside this tree, so nothing
-   in `_manifest/` will ever catch it.
+2. ~~**`yeastannot` and `yeastedit` are not under version control.**~~ **DONE
+   2026-11-09.** Both are now git repositories pushed to private GitHub remotes
+   (`theboocock/yeastannot`, `theboocock/yeastedit`), one commit each. What is still
+   loose: `requirements.txt` documents `yeastannot` as an install-by-path dependency
+   with **no version pin**, and now that there is a URL it could name a commit
+   instead. Nothing in `_manifest/` will ever catch a drift there — it is outside
+   this tree.
 
-3. **The carbon-source comparison lost an argument in the port.** It is the only
-   section of the pre-port Methods whose *content* is missing rather than rephrased:
-   a calibration step the current text does not describe. Worth a read against the
-   pre-port Methods; everything else checked out (see below).
+3. ~~**The carbon-source comparison lost an argument in the port.**~~ **DONE
+   2026-10-26.** The gap was not a calibration step: the two coverage-matched GO
+   enrichments had drifted apart from each other and from the Methods text. Fixed in
+   three places — `09_gof_biology/07_panel_criterion_go.R` dropped `B_REFINE` from
+   100,000 to 20,000 to match `12_replication/02_condition_pathway_enrichment.R`; a
+   stale comment in 02 claiming GO:0051058 "rests on 5 genes" was corrected (that is
+   the leaf-level count, under GOALL it carries 13); and the Methods paragraphs were
+   rewritten to describe what the code does — BP **and** MF, no 10–300 size window,
+   2,000 + 20,000 adaptive permutations, Benjamini–Hochberg stated.
+
+   The rerun moved the opposing-effect results slightly: `n_bp_sig` 154→155,
+   `n_mf_sig` 24→29, and the quoted *q* values by ≤0.003. `n_candidates` (76) did not
+   change.
 
    **The pre-port Methods is `git show 89cdcbd:METHODS.Rmd`** — 1,151 lines, against
    276 now. Commit `4bddcd4` is the port. Use the git ref, not a scratchpad copy.

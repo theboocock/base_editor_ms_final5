@@ -26,8 +26,10 @@ missing:
 | `yeastannot` | general yeast genomics: GO snapshots, the SGD ORF classification, the reference annotation |
 | `yeastedit`  | base-editing mechanism: bystander burden tiers, off-target load, the gene-level fit that carries them |
 
-Both are in this repo as siblings; install with
-`R CMD INSTALL yeastannot yeastedit`. Everything else is CRAN or Bioconductor.
+Both are vendored under `packages/` at a pinned upstream commit, so this repository
+is the whole dependency. Install with
+`R CMD INSTALL packages/yeastannot packages/yeastedit`; see `packages/README.md` for
+the pins and how to refresh them. Everything else is CRAN or Bioconductor.
 
 The split between them is the one that matters when deciding where a function
 goes: **`yeastannot` knows nothing about base editors, `yeastedit` knows nothing

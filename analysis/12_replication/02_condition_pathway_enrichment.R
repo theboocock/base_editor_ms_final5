@@ -75,18 +75,19 @@ B_PERM <- 2000L
 ## the floor is a resolution question rather than a correctness one.
 ##
 ## WATCH THE SIZE WINDOW IF YOU LOWER IT FURTHER. The 10-300 window was dropped on
-## 2026-10-19 specifically BECAUSE the second stage removed this floor for small terms --
-## GO:0051058 rests on 5 genes. Take the second stage away entirely and restoring MIN/MAX
-## size is the matching change; the two were decided together.
+## 2026-10-19 specifically BECAUSE the second stage removed this floor for small terms.
+## Take the second stage away entirely and restoring MIN/MAX size is the matching change;
+## the two were decided together.
 B_REFINE  <- 20000L
 REFINE_AT <- 0.005
 NCORE  <- 12L
 ## SIZE WINDOW REMOVED, 2026-10-19, matching 09_gof_biology/07_panel_criterion_go.R,
 ## which has never had one. The 10-300 window was justified by a resolution floor that
 ## the adaptive second stage above already removed: at B = 2000 a 5-gene term bottomed
-## out at 1/2001 and BH could not rank it, but at B_REFINE = 100000 it ranks fine. The
-## header's own example proves it -- negative regulation of Ras protein signal
-## transduction, 5 genes, is now the top glucose term at q = 0.0012. Dropping the window
+## out at 1/2001 and BH could not rank it, but with the second stage it ranks fine. NOT
+## the header's Ras example: that was 5 genes at LEAF level, but under GOALL GO:0051058
+## carries 13 and would have passed the window anyway (checked 2026-10-26; this note
+## used to claim it as the proof, from before propagation). Dropping the window
 ## is additive: glucose keeps all 27 terms and gains 30, galactose keeps 11 of 12 (losing
 ## proteasomal ubiquitin-independent protein catabolism, 0.014 -> 0.056) and gains 17.
 ## Small terms rest on few genes and should be read with genes_hit, which is emitted for

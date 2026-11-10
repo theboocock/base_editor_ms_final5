@@ -56,10 +56,20 @@ AnnotationDbi                          1.71.1
 GO.db                                  3.22.0
 org.Sc.sgd.db                          3.22.0
 
-## Local packages
-## yeastannot            baseeditor/yeastannot -- R CMD INSTALL. Owns the GO annotation:
-##                       snapshot_go_annotation() builds data/frozen/go_annotation.qs,
-##                       build_gene2go()/go_terms() read it.
+## Local packages            VENDORED IN THIS TREE, 2026-11-10, under packages/.
+## Both were working directories with no history until 2026-11-09. They are now git
+## repositories with private GitHub remotes, and their sources are copied here at a
+## named commit -- see packages/README.md for the pins. Install from here, not from a
+## sibling directory, or the version is whatever that directory happens to hold:
+##     R CMD INSTALL packages/yeastannot
+##     R CMD INSTALL packages/yeastedit
+##
+## yeastannot            Owns the GO annotation: snapshot_go_annotation() builds
+##                       data/frozen/go_annotation.qs, build_gene2go()/go_terms() read
+##                       it. Also load_sgd_orf_status() and the R64-5-1 reference
+##                       tables under inst/extdata/.
+## yeastedit             attach_tiered_burden_z, attach_offtarget_flags,
+##                       fit_gene_level_with_controls.
 
 ## NOTE ON GO.db AND org.Sc.sgd.db. They are BUILD-TIME only for the two
 ## over-representation tests: freeze/07 takes the snapshot, and after that
@@ -95,7 +105,7 @@ org.Sc.sgd.db                          3.22.0
 ## which had been reading the database live and was on nobody's list.
 ##
 ## yeastannot IS a runtime dependency, and it is not on CRAN:
-##     R CMD INSTALL <path to baseeditor>/yeastannot
+##     R CMD INSTALL packages/yeastannot
 
 ## Also required outside R  (run_all.R checks each before it runs the step)
 ##

@@ -13,7 +13,7 @@
 ## p_perm cannot go below 1/(B+1), so B must leave headroom under the multiple-testing
 ## correction. At 2,000 draws the whole head of the table sat tied at the 5e-04 floor and
 ## q_perm could not rank it. Rather than pay 50,000 draws on every term, including ones at
-## P = 0.2 that need no resolving, terms at or near the floor are redrawn with 100,000 and
+## P = 0.2 that need no resolving, terms at or near the floor are redrawn with 20,000 and
 ## the two stages pooled -- the adaptive scheme 02c already used. B_total records how many
 ## draws stand behind each row, since 1/(1 + B_total) is that row's floor.
 ##
@@ -80,9 +80,10 @@ GO_SNAP <- ms_frozen("go_annotation.qs")
 
 ## Same two-stage permutation as 12_replication/02_condition_pathway_enrichment.R, and
 ## deliberately the same numbers: the two coverage-matched enrichments in the manuscript
-## should not be read against different amounts of permutation.
+## should not be read against different amounts of permutation. B_REFINE was 100000 until
+## 2026-10-26: 02 dropped to 20,000 on 2026-10-21 and this script did not follow.
 B_PERM    <- 2000L
-B_REFINE  <- 100000L
+B_REFINE  <- 20000L
 REFINE_AT <- 0.005
 ## Background: genes with at least three protein-altering variants tested, i.e. the
 ## genes for which the criterion was reachable at all. This counts variants TESTED,
