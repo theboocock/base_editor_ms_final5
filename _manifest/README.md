@@ -184,9 +184,12 @@ But it means a script can earn its place on a read that goes nowhere.
 to emit three integers about the alignment panel, which `manuscript.Rmd` reads into
 `aln_n_species` and never uses. Neither script's numbers appear anywhere in the prose.
 
-The `manuscript.Rmd` blocks that must come out with them are written up in
-`manuscript_edits_pending.md`, since this tree has no Rmd yet and the knit would
-otherwise fail on the missing files.
+The `manuscript.Rmd` blocks that had to come out with them were written up in
+`manuscript_edits_pending.md`, which existed because this tree had no Rmd yet and the
+knit would otherwise have failed on the missing files. **The Rmd was ported, the three
+blocks came out, and that file was deleted 2026-11-10** — `pws`, `pmde` and
+`aln_n_species` now occur zero times in `manuscript.Rmd`, and neither script is in
+`analysis/`. It is in the history if you want what it said.
 
 The test is not a path scan — a path scan sees the `read_csv` and records a dependency.
 It is counting occurrences of the assigned VARIABLE across the file: a name that appears

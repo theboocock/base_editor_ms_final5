@@ -14,9 +14,13 @@ explains the rules, this file says what is done, what is left, and what will bit
 | self-containment | PASSES — 131 files, no path escapes; 30 packages, all installed |
 | dead weight | PASSES — every result file has a reader (152); every Rmd name is used |
 | dead rows | PASSES — every stratum of every result table is quoted somewhere |
-| knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9,340,593 bytes |
-| frozen inputs | 18 files, 190 MB — 7 registry tables, every one with a reader |
-| git | 18 commits, first check-in 2026-10-21 |
+| knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9,342,567 bytes |
+| frozen inputs | 18 files, 189 MB — 7 registry tables, every one with a reader |
+| vendored packages | `packages/yeastannot`, `packages/yeastedit`, pinned — see `packages/README.md` |
+| git | 24 commits, first check-in 2026-10-21; **private remote `theboocock/base_editor_ms_final5`** since 2026-11-10 |
+
+Re-verified 2026-11-10, after the enrichment harmonisation, the reference repair and
+the ADE2 → ADE1 rename.
 
 The tree builds end to end: `run_all.R` → 65 analysis scripts → PyMOL render → 24
 figure scripts → the fourteen-tab workbook → `manuscript.Rmd`.

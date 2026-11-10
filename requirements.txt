@@ -78,10 +78,13 @@ org.Sc.sgd.db                          3.22.0
 ## reships a new ORF->GO mapping twice a year, so an unpinned enrichment gives different
 ## answers on different machines.
 ##
-## 06_gene_level/05_gsea.R IS STILL UNPINNED. It calls gseGO(OrgDb = org.Sc.sgd.db)
-## directly, inside a tryCatch that returns NULL on error -- so a release that moves the
-## annotation writes an EMPTY CSV rather than failing. GSEA runs on a ranked list rather
-## than a gene set, so converting it is a real change, not a swap. Outstanding.
+## 06_gene_level/05_gsea.R WAS the exception and is NOT any more (pinned 2026-10-21,
+## this note corrected 2026-11-10). It called gseGO(OrgDb = org.Sc.sgd.db) directly,
+## inside a tryCatch that returned NULL on error -- so a release that moved the
+## annotation wrote an EMPTY CSV rather than failing. It now calls
+## GSEA(TERM2GENE = ) over the frozen snapshot, which is what gseGO does internally,
+## and the tryCatch is gone. See the script's own header. All three GO consumers read
+## the snapshot; none touches a Bioconductor annotation at runtime.
 
 ## Two things a scan cannot find
 
