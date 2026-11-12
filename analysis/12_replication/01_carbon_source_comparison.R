@@ -278,11 +278,20 @@ fwrite(hits[, .(ALIAS, change, change_label, CONSEQUENCE, essential, meta_pct, m
 ## because it carries the galactose-specific hits, which are dominated by the GAL
 ## pathway and by the essential-gene purge; IRA2 and GPB2 clear the glucose-specific
 ## test and fail the pooled one for exactly that reason.
+##
+## PROTEIN-ALTERING VARIANTS ONLY (James, 2026-11-11), the same restriction as the pathway
+## enrichment in 02: a per-gene test is a claim about the gene product, and synonymous and
+## noncoding variants do not change it. Applied to the denominator and the rate as well as
+## the hits, so each gene is tested against the protein-altering background it is drawn
+## from. Measured at the switch: the six GAL genes stay significant (worst FDR 4.5e-6 ->
+## 1.6e-6); TAF14 (all hits synonymous/noncoding) and ARP2 drop out of the galactose set;
+## IRA2's glucose-specific FDR goes 6e-4 -> 0.021 because its synonymous V1849V is out.
+mb <- m[CONSEQUENCE %chin% c("nonsynonymous", "stop_gained")]
 burden <- function(col, lab) {
-  r <- if (is.null(col)) m[, .(k = sum(FDR_d < 0.05)), by = ALIAS]
-       else           m[, .(k = sum(FDR_d < 0.05 & class == col)), by = ALIAS]
-  r <- merge(r, m[, .(n_var = .N), by = ALIAS], by = "ALIAS")
-  p <- if (is.null(col)) mean(m$FDR_d < 0.05) else mean(m$FDR_d < 0.05 & m$class == col)
+  r <- if (is.null(col)) mb[, .(k = sum(FDR_d < 0.05)), by = ALIAS]
+       else           mb[, .(k = sum(FDR_d < 0.05 & class == col)), by = ALIAS]
+  r <- merge(r, mb[, .(n_var = .N), by = ALIAS], by = "ALIAS")
+  p <- if (is.null(col)) mean(mb$FDR_d < 0.05) else mean(mb$FDR_d < 0.05 & mb$class == col)
   r[, `:=`(set = lab, rate = p, exp = round(n_var * p, 3),
            P = pbinom(k - 1, n_var, p, lower.tail = FALSE))]
   r[, FDR := p.adjust(P, "BH")][order(P)]
@@ -290,7 +299,7 @@ burden <- function(col, lab) {
 gene_burden <- rbindlist(list(burden(NULL,                 "all"),
                               burden("glucose-specific",   "glucose-specific"),
                               burden("galactose-specific", "galactose-specific")))
-gene_burden <- merge(gene_burden, unique(m[, .(ALIAS, essential)]), by = "ALIAS",
+gene_burden <- merge(gene_burden, unique(mb[, .(ALIAS, essential)]), by = "ALIAS",
                      all.x = TRUE)
 setorder(gene_burden, set, P)
 fwrite(gene_burden[k >= 2, .(set, ALIAS, essential, n_var, k, exp,

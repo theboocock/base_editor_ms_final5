@@ -47,6 +47,11 @@ fig4B_glucose_specific <- function() {
   MK  <- "analysis/12_replication/01_carbon_source_comparison.R"
 
   v <- ms_read(file.path(RES, "variants_named_genes.csv"), MK)[ALIAS %chin% GLU_PANEL]
+  ## PROTEIN-ALTERING ONLY (2026-11-11), matching the pathway enrichment the panel
+  ## illustrates (12_replication/02). A synonymous variant does not change the protein, so
+  ## it is not evidence about these negative regulators; IRA2 V1849V was highlighted here
+  ## under the unfiltered glucose fit and is most likely a bystander edit.
+  v <- v[CONSEQUENCE %chin% c("nonsynonymous", "stop_gained")]
   stopifnot(nrow(v) > 0, uniqueN(v$ALIAS) == length(GLU_PANEL))
 
   v[, sig := FDR_d < 0.05]

@@ -570,6 +570,14 @@ rows, 5 columns, 8.6 MB. Condition-dependent 418 -> 468, galactose-specific 192 
 glucose-specific 165 -> 161, Ras term 9 -> 11, r_arms 0.42 -> 0.44. The byte-identity
 above is to the old, filtered fit. Review: `baseeditor/reports/glucose_promiscuity_2026-11-10/`.
 
+**Same day: gene-level condition tests restricted to PROTEIN-ALTERING variants** (missense +
+nonsense), hits and background alike: the pathway enrichment (02), the per-gene burden
+test (01, `gene_burden.csv`) and panel 4B. The unfiltered fit had made IRA2 V1849V
+(synonymous, likely a bystander) a highlighted Ras variant. Ras term 11 -> 10 variants,
+P_adj 0.002 -> 0.001; GAL burden bound 4.5e-6 -> 1.6e-6; glucose-specific significant terms
+67 -> 103. The class-balanced gene scores were already coding-only. Methods now describes
+the burden test, which the Results quoted without one.
+
 Two things the reduction had to get right, both asserted in the freeze script:
 
 - **The 980 non-targeting controls must survive.** 02b's galactose side is cbe_df's

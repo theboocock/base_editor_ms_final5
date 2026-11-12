@@ -38,6 +38,8 @@
 ## storage-carbohydrate outputs, glucose sensing and transport) is NOT used to build a
 ## set here, because a set drawn from the hits cannot then be tested on them.
 ##
+## SCOPE: protein-altering variants (nonsynonymous, stop_gained) only; see the filter below.
+##
 ## Input:  results/12_replication/01_carbon_source_comparison/all_variants_condition.csv.gz
 ##         data/cache/cbe_df.qs  (guide -> model_gene_id; the CSV carries ALIAS, which is
 ##         NA for noncoding rows, and `NA %chin% NA` is TRUE -- the trap 02b documents)
@@ -106,6 +108,19 @@ av  <- fread(file.path(RES, "all_variants_condition.csv.gz"))
 d   <- data.table::copy(cbe_df)
 av  <- merge(av, unique(d[, .(guide, model_gene_id)], by = "guide"), by = "guide")
 av  <- av[!is.na(model_gene_id)]
+## PROTEIN-ALTERING VARIANTS ONLY (James, 2026-11-11): missense and nonsense. A GO term is
+## a claim about what a gene's PRODUCT does, and a synonymous or noncoding variant does
+## not change the product, so it cannot be evidence about that function -- a synonymous
+## call that moves is more likely a bystander edit elsewhere in the window (IRA2 V1849V,
+## the case that prompted this, fails both bystander tiers). The restriction is applied
+## to the UNIVERSE, not just the hits, so the background rate, the coverage bins and the
+## permutation null are all built on the same protein-altering set the hits are drawn from.
+.cons_all <- av[, .N, by = CONSEQUENCE]
+av  <- av[CONSEQUENCE %chin% c("nonsynonymous", "stop_gained")]
+cat(sprintf("[02] protein-altering only: kept %d of %d variants (dropped %s)\n",
+            nrow(av), sum(.cons_all$N),
+            paste(.cons_all[!CONSEQUENCE %chin% c("nonsynonymous", "stop_gained"),
+                            sprintf("%s %d", CONSEQUENCE, N)], collapse = ", ")))
 cat(sprintf("[02] %d variants across %d genes\n", nrow(av), uniqueN(av$model_gene_id)))
 
 ## GOALL propagates a gene's annotation up the ontology, which is what makes the sets

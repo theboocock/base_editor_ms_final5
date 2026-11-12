@@ -121,8 +121,10 @@ s1 = [
   "MATa met15\u0394 leu2\u03940 his3\u03941 ura3\u03940 5'Can1::HIS3MX "
   "nej1\u0394::randomer [PLK77 LEU2]",
   "PLK77 + GG203", "-", "-",
-  "CRISPR-directed homologous recombination validation screen (table S8)",
-  "Galactose-inducible Cas9; separate lineage from YLK3323"],
+  "Cas9 guide-depletion screen; CRISPR-directed homologous recombination validation "
+  "screen (table S8)",
+  "Galactose-inducible Cas9; separate lineage from YLK3323. The depletion screen carries "
+  "the genome-wide GG203 library rather than the HDR guide set. User, 2026-11-11"],
  ["YLK3368", "YJbo496", "2525 (BY4741)", "2525 (BY4741)", "GG166 (BE3)",
   "none (no guide)", "-",
   "Reference for both growth comparisons: the UNG1 arm of ung1-delta vs UNG1, and the BE3 arm of BE3 vs Cas9",
@@ -652,7 +654,9 @@ pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values
 sheet("S12 Condition pathways",
       "Table S12. Pathways enriched for condition-dependent variants",
       "Every Gene Ontology biological-process and molecular-function term represented in "
-      "the screen, tested for an excess of condition-dependent variants. The null draws whole "
+      "the screen, tested for an excess of condition-dependent protein-altering (missense and "
+      "nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
+      "and the background. The null draws whole "
       "genes matched on how many scored variants the library tiles in them, so a pathway "
       "cannot qualify by being made of long genes. Terms nest, so a gene counts toward "
       "every ancestor of the term it is annotated to and rows are not independent findings; "
@@ -664,7 +668,7 @@ sheet("S12 Condition pathways",
        "Permutation P (genes)", "Permutation FDR (genes)",
        "Hypergeometric P", "Hypergeometric FDR", "Permutation draws"],
       pw_rows,
-      ["Source: 12_replication/02c_condition_pathway_enrichment.R.",
+      ["Source: 12_replication/02_condition_pathway_enrichment.R.",
        "Quote the permutation columns. The hypergeometric treats variants within a gene as "
        "independent, which they are not, and overstates by up to two orders of magnitude.",
        "Two statistics under the same null: the number of condition-dependent variants, and "
