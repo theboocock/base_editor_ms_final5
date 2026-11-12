@@ -1972,8 +1972,9 @@ these regions for non-essential genes (odds ratios `r ncess_or_rng(NC_ESS_UP)`,
 Fisher's exact test, all *P*~adj~ ≤ `r ncess_p_bound(NC_ESS_UP, "worst")`). Variants in
 distal upstream sequences, 3′ UTRs, and downstream sequences associated with essential
 genes were depleted at lower rates
-(`r ncpess_rng(c("upstream_distal", "three_prime_UTR", "downstream"))`), close to the
-`r rguide_floor$rate` rate for non-targeting controls. Variants in noncoding RNA
+(`r ncpess_rng(c("upstream_distal", "three_prime_UTR", "downstream"))`), well below the
+`r ncvs_pct("promoter_0_250", "ref_pct")` rate for nonsynonymous variants in these genes
+and above the `r rguide_floor$rate` rate for non-targeting controls. Variants in noncoding RNA
 genes showed `r ncp("noncoding_gene")` depletion and were excluded from the
 essentiality comparison because the annotations covered only
 protein-coding genes. Promoter

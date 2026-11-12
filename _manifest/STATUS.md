@@ -578,6 +578,17 @@ P_adj 0.002 -> 0.001; GAL burden bound 4.5e-6 -> 1.6e-6; glucose-specific signif
 67 -> 103. The class-balanced gene scores were already coding-only. Methods now describes
 the burden test, which the Results quoted without one.
 
+**2026-11-11: noncoding variants assigned to the nearest CDS, and the main table comes
+from the manifest build.** freeze/01 now reads cbe_df and cbe_full_export from
+base_editor_manifest/build/out/ (`make main`, pinned yeastannot/yeastedit/screenfit,
+fresh caches; identical() to the Oct 22 split rebuild) instead of 2025_jan's July 29
+cache. The only change to the tables is yeastannot's noncoding assignment rule (nearest
+CDS, not nearest gene body): 13,625 noncoding rows change gene, 20,180 change subclass, no
+coding row changes. No significance call in the text flips, raw or with covariates.
+**To revert:** the last commit before the switch is tagged `pre-noncoding-cds-rule`
+(b89f17c). `git revert` the switch commit, then `Rscript freeze/01_session_tables.R`
+(rebuilds data/frozen from the July cache, which is untouched) and `Rscript run_all.R`.
+
 Two things the reduction had to get right, both asserted in the freeze script:
 
 - **The 980 non-targeting controls must survive.** 02b's galactose side is cbe_df's

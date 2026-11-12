@@ -75,6 +75,19 @@ source(file.path(dirname(sub("^--file=", "", grep("^--file=",
          commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
 PARENT <- PIPELINE_ROOT
 CACHE  <- file.path(PARENT, "data/cache")
+## THE MAIN TABLE COMES FROM THE MANIFEST BUILD (since 2026-11-11). cbe_df and
+## cbe_full_export are built by base_editor_manifest's `make main` from the pinned
+## yeastannot/yeastedit/screenfit commits -- verified identical() to the 2026-10-22 split
+## rebuild -- not from 2025_jan's July 29 cache. The difference from the July tables is
+## the noncoding assignment rule (yeastannot: nearest CDS, not nearest gene body): it
+## moves only noncoding rows. The other inputs here are untouched by it and still come
+## from 2025_jan's cache. $MS_FINAL5_BUILD overrides the location.
+BUILD  <- Sys.getenv("MS_FINAL5_BUILD",
+                     file.path(dirname(PARENT), "base_editor_manifest", "build", "out"))
+for (f in c("cbe_df.qs", "cbe_full_export.qs"))
+  if (!file.exists(file.path(BUILD, f)))
+    stop("[freeze01] missing ", file.path(BUILD, f),
+         "\n  build it: cd base_editor_manifest && make main CACHE_TAG=<tag>", call. = FALSE)
 OUT    <- file.path(HERE, "data/frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
@@ -159,49 +172,23 @@ put <- function(x, name) {
   invisible(f)
 }
 
-## ── cbe_df: prune, then attach the alignment features ──────────────────────
-message("[freeze01] reading cbe_df ...")
-cbe <- as.data.table(qs2::qs_read(src("cbe_df.qs")))
-cbe <- prune(cbe, KEEP_CBE, "cbe_df")
-
-message("[freeze01] joining alignment features ...")
-af <- qs2::qs_read(src("yeast_alignment_features_simpson.qs"))
-af <- as.data.table(af$features)[, c("gUID", ALIGNMENT_FEATURES), with = FALSE]
-
-## COVERAGE IS ASSERTED, NOT MEASURED AND SHRUGGED AT. The loader this replaces
-## revalidates its cache against the alignment PROFILE mtime only, never against which
-## rows built it, so a caller that passed a subset once left a cache that annotates
-## nothing for everyone else -- and the merge then yields all-NA silently. That happened
-## on 2026-08-17 and cost a predictor out of a published panel. The cache currently
-## carries exactly cbe_df's coding rows, so anything less than complete coverage means
-## the pipeline moved and this freeze must not be trusted.
-elig <- cbe$CONSEQUENCE %chin% c("nonsynonymous", "synonymous", "stop_gained")
-cov  <- mean(cbe$gUID[elig] %chin% af$gUID)
-if (cov < 1)
-  stop(sprintf(paste0("[freeze01] alignment cache covers %.2f%% of cbe_df's %s coding ",
-                      "gUIDs, not 100%%. Rebuild it over the full table before freezing."),
-               100 * cov, format(sum(elig), big.mark = ",")))
-
-## An update-join rather than merge(): merge(sort = FALSE) happens to preserve cbe_df's
-## row order here but does not promise to, and a silent reordering of the manuscript's
-## primary table is not something to leave to luck. This assigns into the existing rows,
-## so the order cannot change and the row count cannot grow.
-n0 <- nrow(cbe)
-cbe[af, on = "gUID", (ALIGNMENT_FEATURES) := mget(paste0("i.", ALIGNMENT_FEATURES))]
-stopifnot(nrow(cbe) == n0, !anyDuplicated(af$gUID))
-message(sprintf("[freeze01] %s of %s coding rows annotated (%.1f%%)",
-                format(sum(!is.na(cbe[[ALIGNMENT_FEATURES[1]]])), big.mark = ","),
-                format(sum(elig), big.mark = ","),
-                100 * mean(!is.na(cbe[[ALIGNMENT_FEATURES[1]]][elig]))))
+## ── cbe_df: prune ───────────────────────────────────────────────────────────
+## The four Gini-Simpson alignment features (ALIGNMENT_FEATURES) are already on the
+## built table; they used to be update-joined here from
+## data/cache/yeast_alignment_features_simpson.qs, and the build's values are identical
+## to that cache on every row (checked 2026-11-11), so the join is gone.
+message("[freeze01] reading cbe_df from the manifest build ...")
+cbe <- as.data.table(qs2::qs_read(file.path(BUILD, "cbe_df.qs")))
+cbe <- prune(cbe, c(KEEP_CBE, ALIGNMENT_FEATURES), "cbe_df")
 put(cbe, "cbe_df.qs")
-rm(cbe, af); invisible(gc())
+rm(cbe); invisible(gc())
 
 ## ── the design universe ────────────────────────────────────────────────────
 ## cbe_full_export$df is every guide the library carries, measured or not; cbe_df is the
 ## measured subset. Its other list elements (variant_lookups, conflict_raw, long_tables)
 ## are read by nothing in the manuscript and are not carried.
 message("[freeze01] reading cbe_full_export ...")
-uni <- qs2::qs_read(src("cbe_full_export.qs"))$df
+uni <- qs2::qs_read(file.path(BUILD, "cbe_full_export.qs"))$df
 uni <- prune(uni, KEEP_UNIVERSE, "guide_universe")
 put(uni, "guide_universe.qs")
 rm(uni); invisible(gc())
