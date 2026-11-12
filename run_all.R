@@ -176,7 +176,7 @@ ANALYSIS <- c(
   "analysis/05_variant_classes/02_class_effect_distribution.R",
   "analysis/05_variant_classes/03_shen_median_adjusted.R",
   "analysis/05_variant_classes/04_count_power_simulation.R",
-  "analysis/05_variant_classes/05_syn_vs_missense_cross_species.R",
+  "analysis/05_variant_classes/05_syn_vs_missense.R",
   "analysis/05_variant_classes/06_syn_nonsyn_robustness.R",
   "analysis/05_variant_classes/07_activity_burden_decomposition.R",
   "analysis/05_variant_classes/08_bystander_position_justification.R",

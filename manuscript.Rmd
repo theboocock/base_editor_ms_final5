@@ -933,31 +933,16 @@ PRED8 <- c("sift_score", "provean_score_min", "esm1b_score_min", "evo2_delta_sco
 # written. To restore: re-add `04_evo2_correlations.R` to the render
 # pipeline and reinstate the `evo2 <- read_csv(...)` + `get_evo2()` block.
 
-# syn-vs-missense deleterious fraction (FDR) + cross-species allele constraint,
-# both essentiality strata (source: 05_variant_classes/05_syn_vs_missense_cross_species.R)
-.svm_dir  <- "results/05_variant_classes/05_syn_vs_missense_cross_species"
+# syn-vs-missense deleterious fraction (FDR), both essentiality strata
+# (source: 05_variant_classes/05_syn_vs_missense.R)
+.svm_dir  <- "results/05_variant_classes/05_syn_vs_missense"
 svm_rate  <- read_csv(file.path(.svm_dir, "deleterious_rates.csv"),  show_col_types = FALSE)
-svm_xtest <- read_csv(file.path(.svm_dir, "cross_species_tests.csv"), show_col_types = FALSE)
 svm_delr  <- function(e, cl)    svm_rate$pct_dep[svm_rate$ess == e & svm_rate$class == cl]
 # syn-vs-missense depletion-rate contrast; ess = "all" is pooled across essentiality,
 # matching the pooled median comparison in the same section.
 svm_dtest <- read_csv(file.path(.svm_dir, "deleterious_syn_vs_missense_tests.csv"),
                       show_col_types = FALSE)
 svm_dft   <- function(e, col)   svm_dtest[[col]][svm_dtest$ess == e][1]
-# Fisher's exact on the observed-vs-absent depletion RATE (raw 2x2), the test that
-# matches the rates quoted beside it. `ess` is lowercase here, as in svm_xr.
-svm_fp    <- function(e, cl)    svm_xtest$fisher_p_rate[svm_xtest$ess == e & svm_xtest$class == cl]
-# cross_species_interaction.csv suffixes every statistic `_raw` (measured callset,
-# quotable in main text) or `_cov` (covariate sensitivity, supplement only). Pass the
-# suffix explicitly; there is no default, so a `_cov` value cannot reach the prose by
-# accident. cross_species_betas.csv is consumed by 07_coding_biology/04_combined_figure.R,
-# not here: the prose reports the observed-vs-absent RATES with Fisher (svm_fp), not
-# the per-unit log-OR.
-# Unit/row-set/adjustment decomposition (cross_species_unit_comparison.csv). Used
-# only for the covariate-adjusted companion to the per-class observed-vs-absent
-# effect; the `scheme` column selects which unit the missense arm was scored on,
-# and the synonymous arm is identical under both schemes because a synonymous
-# change leaves the amino acid untouched, so only the nucleotide metric exists.
 
 # ---- formatting + provenance helpers -------------------------------------
 # `cp()` / `hc()` are defined near the top of this chunk instead of here.
