@@ -38,6 +38,16 @@ readers <- readers[!grepl("_archive|check_dead_rows", readers)]
 src <- setNames(lapply(readers, function(f)
   paste(sub("(^|[^'\"])#.*$", "\\1", readLines(f, warn = FALSE)), collapse = "\n")), readers)
 
+## Keys read through a constructed name (paste0/sprintf) are invisible to the literal
+## search below; _manifest/dynamic_keys.txt lists them, each with where it is read.
+DYNAMIC <- local({
+  f <- "_manifest/dynamic_keys.txt"
+  if (!file.exists(f)) character(0) else {
+    l <- trimws(sub("#.*$", "", readLines(f, warn = FALSE)))
+    sub("\\s.*$", "", l[nzchar(l)])
+  }
+})
+
 STRAT <- c("domain", "stratum", "set", "class", "model", "scope", "comparison",
            "block", "group", "label", "kind", "arm", "subset", "term", "metric")
 
@@ -58,10 +68,16 @@ for (f in files) {
   for (col in intersect(names(d), STRAT)) {
     v <- unique(as.character(d[[col]]))
     v <- v[!is.na(v) & nzchar(v) & nchar(v) < 48]
-    if (length(v) < 2L || length(v) > 24L) next
+    ## THE 24-VALUE CAP IS FOR STRATA, NOT KEYS. A many-valued stratum column is an
+    ## identifier, but the metric column of a key/value lookup is exactly the case this
+    ## check exists for, and it is usually LONG -- 08_noncoding/01's numbers.csv has
+    ## ~70 keys. The cap skipped every numbers.csv over 24 rows, which is why this
+    ## reported "every stratum quoted" while futr_genes, ed_3utr_rho and a dozen others
+    ## were written and never read (found 2026-11-11).
+    if (length(v) < 2L || (length(v) > 24L && col != "metric")) next
     dead <- character(0)
     for (x in v) {
-      seen <- FALSE
+      seen <- x %in% DYNAMIC
       for (r in names(src)) {
         if (grepl(paste0("/", owner, "[.](R|py)$"), r)) next      # the producer
         ## WHOLE TOKEN, NOT SUBSTRING. fixed = TRUE counted a key as read whenever a

@@ -1,0 +1,11 @@
+# Keys a reader builds with paste0()/sprintf() rather than naming literally, so
+# check_dead_rows.R cannot see the read. Each line: <key>  <where it is read>.
+# Verified 2026-11-11 by deleting the key and re-knitting: the rendered text changed.
+ptc_or_p          manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_or_p")]
+miss_or_p         manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_or_p")]
+syn_or_p          manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_or_p")]
+nc_or_p           manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_or_p")]
+ptc_grad_p_cov    manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_grad_p_cov")]
+miss_grad_p_cov   manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_grad_p_cov")]
+syn_grad_p_cov    manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_grad_p_cov")]
+nc_grad_p_cov     manuscript.Rmd acc_q: acc[paste0(GRAD_CLS, "_grad_p_cov")]
