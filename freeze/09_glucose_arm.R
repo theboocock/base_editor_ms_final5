@@ -4,24 +4,35 @@
 ## THE GLUCOSE ARM IS NOT IN cbe_df. That table carries the galactose (discovery)
 ## estimates; the only glucose-ish columns in it, costanzo_gal_fitness and
 ## gene_gal_2pct_log2_mean_fpkm, are external annotations, not screen measurements. The
-## glucose arm is a SEPARATE per-guide ROBUST POISSON refit (the `fRP` in the filename;
-## see analysis/01_preprocessing/robust_poisson_refit/ in the pipeline), shipped as
-## data/081626_BE/CBE_GLU_afterGAL_min30min3fRP.qs, and 12_replication/
-## 01_carbon_source_comparison.R is the only thing that reads it.
+## glucose arm is a SEPARATE per-guide ROBUST POISSON refit, and
+## 12_replication/01_carbon_source_comparison.R is the only thing that reads it.
+##
+## THE FIT IS UNFILTERED, LIKE THE TWO CBE SCREENS (since 2026-11-11). The fit shipped with
+## the 081626 batch, data/081626_BE/CBE_GLU_afterGAL_min30min3fRP.qs, was made from
+## CBE.filtered.umiCountTable.qs: the raw count table whitelisted to the library and then
+## put through filter_promiscuous_barcodes(min.share = 0.51), Josh's ampliconParser
+## commit 4d06ed6. Neither CBE screen had either step, so the glucose arm was the only
+## arm processed differently. The fit used here is rebuilt from the RAW
+## CBE.umiCountTable.qs with the same 4 samples, times, min30/min3 filters, rguide
+## offsets and model, so all three arms now share one processing path. The whitelist is
+## a no-op for everything downstream (the rows are subset to library guides below).
+##   recipe: screenfit `make glu_unfiltered`; file CBE_GLUafterGAL_unfiltered_RP.csv
+##   review: baseeditor/reports/glucose_promiscuity_2026-11-10/ (estimate r = 0.976
+##           against the filtered fit; signs agree for every guide significant in either)
 ##
 ## THE STANDARD ERRORS ARE HC3 SANDWICH, not model-based: the refit is a guide-level
 ## summed Poisson tidied with broom::tidy(fm, vcov = "HC3")
-## (analysis/01_preprocessing/robust_poisson_refit/shared/04_filter_and_refit.R:211).
+## (screenfit/scripts/glu_fit.R).
 ## That matters here because std.error is carried through to se_d = sqrt(s_glu^2 +
 ## s_gal^2) and from there to every delta z and P in 02b -- the interval is robust to
 ## the overdispersion the Poisson mean-variance link would otherwise understate.
 ##
-## THE SHIPPED FIT IS WHAT IS USED, deliberately. GLUafterGAL takes its t0 from the
-## galactose arm, so the fit cannot be re-derived from the glucose counts alone without
-## changing what it means. ms_final4 used the shipped fit and so does this.
+## T0 IS THE 48 h GALACTOSE SAMPLE (Amp39_S1), taken from the same cultures before the
+## transfer to glucose; it is one of the batch's own samples, so the refit needs nothing
+## outside the 081626 count table.
 ##
-## WHAT IS DROPPED. 14 columns become 5. term, statistic, dispersion, df, nbarcodes,
-## Geff, top.share and totalCounts are never read. FDR is dropped too and NOT because it
+## WHAT IS DROPPED. 10 columns become 5. statistic, dispersion, nbarcodes and
+## totalCounts are never read. FDR is dropped too and NOT because it
 ## is unused -- 02b recomputes it with p.adjust(p_glu, "BH") over the common-support set
 ## it is about to classify, which is a different family from the whole-arm FDR this file
 ## ships. Freezing the shipped FDR would invite someone to use the wrong one.
@@ -46,10 +57,11 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
 OUT  <- file.path(HERE, "data", "frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-src <- file.path(PIPE, "data", "081626_BE", "CBE_GLU_afterGAL_min30min3fRP.qs")
-if (!file.exists(src)) stop("[freeze/09] missing pipeline input: ", src)
+src <- file.path(PIPE, "data", "081626_BE", "CBE_GLUafterGAL_unfiltered_RP.csv")
+if (!file.exists(src)) stop("[freeze/09] missing pipeline input: ", src,
+                            "\n  build it in screenfit with `make glu_unfiltered`")
 
-x <- as.data.table(qs2::qs_read(src))
+x <- fread(src)
 setnames(x, "gRNA", "guide")
 stopifnot(all(c("guide", "estimate", "std.error", "p.value", "converged") %in% names(x)))
 
@@ -73,5 +85,5 @@ qs2::qs_save(y, dst)
 cat(sprintf("[freeze/09] glucose_arm.qs  %s of %s rows  (%d non-targeting)  %.1f MB\n",
             format(nrow(y), big.mark = ","), format(nrow(x), big.mark = ","),
             n_rg, file.size(dst) / 1024^2))
-cat(sprintf("[freeze/09] converged: %s  |  source was %.1f MB, 14 cols\n",
-            format(sum(y$converged), big.mark = ","), file.size(src) / 1024^2))
+cat(sprintf("[freeze/09] converged: %s  |  source was %.1f MB, %d cols (unfiltered refit)\n",
+            format(sum(y$converged), big.mark = ","), file.size(src) / 1024^2, ncol(x)))

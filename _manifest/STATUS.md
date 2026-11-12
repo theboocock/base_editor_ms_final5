@@ -562,6 +562,14 @@ is the only reader.
 351,932 rows. All 20 output files **byte-identical**, and it unblocked `figure4` and
 `figS_gal_condition`, both byte-identical too.
 
+**2026-11-11: the source is now the UNFILTERED glucose refit.** The shipped fit was
+made from a count table put through a barcode-promiscuity filter (min.share 0.51) that
+neither CBE screen had. `freeze/09` now reads `CBE_GLUafterGAL_unfiltered_RP.csv`,
+rebuilt from the raw `CBE.umiCountTable.qs` (screenfit `make glu_unfiltered`): 339,506
+rows, 5 columns, 8.6 MB. Condition-dependent 418 -> 468, galactose-specific 192 -> 239,
+glucose-specific 165 -> 161, Ras term 9 -> 11, r_arms 0.42 -> 0.44. The byte-identity
+above is to the old, filtered fit. Review: `baseeditor/reports/glucose_promiscuity_2026-11-10/`.
+
 Two things the reduction had to get right, both asserted in the freeze script:
 
 - **The 980 non-targeting controls must survive.** 02b's galactose side is cbe_df's
