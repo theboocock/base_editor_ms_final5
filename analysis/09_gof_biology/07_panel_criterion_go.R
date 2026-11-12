@@ -187,44 +187,8 @@ for (ont in c("BP", "MF")) {
 }
 
 ## ── numbers for the prose ─────────────────────────────────────────────────
-## Every value the paragraph quotes, so nothing is typed into the Rmd. Terms are
-## addressed by GO id rather than by label, because AnnotationDbi::Term() wording can
-## change between ontology releases and a renamed term would silently drop a number.
-NUM_TERMS <- c(kinase = "GO:0004672", mapkkk = "GO:0004709", mapkk = "GO:0004708",
-               scaffold = "GO:0005078",
-               ## the three blocks the paragraph names, one representative term each
-               pheromone = "GO:0000750",   # pheromone-dependent signal transduction
-               osmotic   = "GO:0071474",   # cellular hyperosmotic response
-               spindle   = "GO:0051225",   # spindle assembly
-               chromseg  = "GO:0045143")   # homologous chromosome segregation
-tn <- function(go, col) {
-  r <- out[GO == go]
-  if (!nrow(r)) return(NA_character_)
-  switch(col, fg = as.character(r$fg_hits[1]), null = sprintf("%.1f", r$null_mean[1]),
-         q = sprintf("%.3f", r$q_perm_all[1]), genes = r$genes[1])
-}
-nums <- rbindlist(lapply(names(NUM_TERMS), function(k) data.table(
-  metric = paste0(k, c("_n", "_null", "_q", "_genes")),
-  value  = vapply(c("fg", "null", "q", "genes"), function(cc) tn(NUM_TERMS[[k]], cc),
-                  character(1)))))
-## Which declared pheromone-cascade genes the scan returned, split by the direction the
-## pathway predicts for them. Emitted rather than typed into the prose: the criterion has
-## been retuned more than once and a hardcoded membership list would not survive it.
-## Script 10 runs before this one, so its gene table is current.
-pwg <- fread(file.path(ms_results("09_gof_biology", "02_mating_pathway_comprehensive"),
-                       "mating_gene_level.csv"))
-inset <- pwg[ALIAS %chin% hit$alias]
-nums <- rbind(data.table(metric = "cascade_in_set_n",
-                         value = as.character(nrow(inset))),
-              data.table(metric = "cascade_positive",
-                         value = paste(sort(inset[predicted == "enriched"]$ALIAS), collapse = " ")),
-              data.table(metric = "cascade_negative",
-                         value = paste(sort(inset[predicted == "depleted"]$ALIAS), collapse = " ")),
-              data.table(metric = "n_candidates", value = as.character(nrow(hit))),
-              data.table(metric = "n_background", value = as.character(nrow(bg0))),
-              data.table(metric = "n_bp_sig", value = as.character(out[ontology == "BP", sum(q_perm_all < 0.05)])),
-              data.table(metric = "n_mf_sig", value = as.character(out[ontology == "MF", sum(q_perm_all < 0.05)])),
-              nums)
+## The only value the prose quotes from this script; nothing is typed into the Rmd.
+nums <- data.table(metric = "n_candidates", value = as.character(nrow(hit)))
 fwrite(nums, file.path(OUT, "numbers.csv"))
 cat("\n=== numbers for the prose ===\n"); print(nums, class = FALSE)
 cat("\nsaved", OUT, "\n")

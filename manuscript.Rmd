@@ -685,8 +685,8 @@ nw <- function(x) { x <- as.integer(x)
 ## its own margins (leucine's smallest attainable one-sided P is 0.067), so it
 ## would report power rather than biology. Floor the smallest observed FDR so the
 ## quoted bound is true of every gene named, never rounded down past one of them.
-# Provenance wrappers. Defined here rather than lower down with the other inline
-# helpers because fdr_floor() below calls cp() and executes immediately.
+# Provenance wrappers. Defined here, at the top of the chunk, so every helper below
+# can use them.
 # `cp()`  wraps a value as COMPUTED (green tint, ● bullet)
 # `hc()`  wraps a value as HARDCODED (yellow tint, ○ bullet)
 cp  <- function(x) sprintf("<span class='cp'>%s</span>", x)
@@ -782,12 +782,6 @@ ipsp <- function(k) if (is.null(.ipst)) hc("NA") else pfmtc(.ipst[[k]])
 pcg <- function(m) if (is.null(.pcg)) hc("NA") else {
   r <- .pcg[.pcg$metric == m, ]; if (!nrow(r)) hc("NA") else cp(r$value[1])
 }
-## The same table unwrapped. pcg() returns a cp() span, so as.numeric() on it is NA;
-## the figure-5A caption needs the worst q across the categories it draws, which is a
-## max over values rather than a single lookup. The category keys are the ones in
-## fig5A_opposing_enrichment.R's .OE_CATS -- if a row is cut from the panel it must be
-## cut here too, or the caption bounds a category the figure no longer shows.
-fdr_floor <- function(x) cp(sprintf("%.2f", floor(min(x, na.rm = TRUE) * 100) / 100))
 # Fig 2B: RAW % depleted per predictor quartile (Q1 = most deleterious), essential
 # nonsynonymous; adjusted inference is a per-predictor Wald P, not an adjusted rate
 # (source 03e_constraint_quartile_rates).
@@ -966,8 +960,7 @@ svm_fp    <- function(e, cl)    svm_xtest$fisher_p_rate[svm_xtest$ess == e & svm
 # change leaves the amino acid untouched, so only the nucleotide metric exists.
 
 # ---- formatting + provenance helpers -------------------------------------
-# `cp()` / `hc()` are defined near the top of this chunk instead of here, because
-# fdr_floor() calls cp() and RUNS at its definition site, well above this point.
+# `cp()` / `hc()` are defined near the top of this chunk instead of here.
 nf_ <- function(x) format(round(x), big.mark = ",")
 pf1 <- function(x) sprintf("%.1f%%", 100 * x)
 # Wrapped variants — use these for inline numbers from CSVs

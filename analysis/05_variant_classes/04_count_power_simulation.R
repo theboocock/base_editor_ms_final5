@@ -59,7 +59,7 @@
 ##     s2_i    = LAM * (phi_i - 1) / mu_bar_i       lineage variance
 ##     phi_r,i = 1 + (1 - LAM) * (phi_i - 1)        residual quasi-Poisson factor
 ## which preserves the variant's marginal phi for any LAM. It is swept and reported in
-## lambda_calibration.csv, not fitted.
+## the run log, not fitted.
 ##
 ## ---------------------------------------------------------------------------
 ## WHY THIS IS FAST ENOUGH TO DO AT ALL
@@ -103,7 +103,7 @@
 ##     driven by the variance function, and the 03c-vs-03b gap must instead come from the
 ##     sandwich z being non-normal at a median of ~5 counts per observation, which is the
 ##     thing a count model buys over a Gaussian draw and is unaffected by this.
-##     So: power_curve_fixed.csv and power_thresholds.csv stand. se_vs_delta.csv beyond
+##     So: power_curve_fixed.csv and the thresholds in numbers.csv stand. se_vs_delta.csv beyond
 ##     about -5 %/gen is INDICATIVE, not measured; under a quadratic variance the se
 ##     inflation with depletion would be weaker than the column reports. Settling it
 ##     needs the per-barcode counts, not these two derived summaries, because mu_bar and
@@ -138,13 +138,10 @@
 ##                                        the 240 MB CBE_longdata.qs this used to open
 ## Outputs: results/05_variant_classes/04_count_power_simulation/
 ##            numbers.csv              headline scalars
-##            kernel_validation.csv    closed-form HC3 vs fixest, real guides
-##            lambda_calibration.csv   null se vs the lineage fraction LAM
 ##            power_curve_fixed.csv    the curve, one row per delta
 ##            power_curve_by_stratum.csv
 ##            se_vs_delta.csv          realised se and |estimate| vs true delta: the
 ##                                     count floor and the se inflation, measured
-##            power_thresholds.csv     delta at 50/80/90% power
 ##
 ## Env: POWER_B      replicates per grid point (default 5; the 308k variants are the
 ##                   Monte Carlo sample, so B only steadies the per-stratum curves)
@@ -549,38 +546,8 @@ cat(sprintf("[strata] 80%% thresholds over %d strata: %.2f to %.2f %%/gen\n",
 ## ── numbers ─────────────────────────────────────────────────────────────────
 pthr <- function(tp, col = "delta_03c_pct_gen") round(thr[target_power == tp][[col]], 4)
 numbers <- data.table(metric = c(
-  "n_variants", "replicates_B", "timepoints", "median_barcodes",
-  "median_total_counts", "median_dispersion_phi",
-  "kernel_max_err_beta_se_units", "kernel_max_rel_err_se",
-  "lineage_fraction_lambda", "sim_null_se_median", "obs_null_se_median",
-  "phi_pearson_median", "phi_se_calibrated_median", "se_poisson_only_median",
-  "se_at_minus0.5_pct_gen", "se_at_minus10_pct_gen", "se_at_minus30_pct_gen",
-  ## RENAMED from se_inflation_30_vs_0.5, which was a lie: the value has always been
-  ## which.max over the sweep, so it reported the largest delta on the grid and not 30.
-  ## The endpoints are written beside it so no reader has to type them.
-  "se_inflation_max_vs_min", "se_inflation_min_pct_gen", "se_inflation_max_pct_gen",
-  "gaussian_se_used_by_03b",
-  "delta50_03c_pct_gen", "delta80_03c_pct_gen",
-  "fixed_z_cut", "fixed_alpha",
-  "screen_n_sig_at_bh", "screen_max_p_called"),
-  value = c(
-  N, B, length(TT), median(NB_), median(TOT), round(median(PHI), 3),
-  signif(max(vres$err_beta_in_se), 3), signif(max(vres$rel_se), 3),
-  round(LAM, 4), signif(SE_SIM_NULL, 4), signif(SE_TARGET, 4),
-  round(median(PHI), 3), round(median(PHI_EFF), 3), signif(median(SE_POIS), 4),
-  ## each looked up at its NAMED delta, not at an endpoint of the grid: the grid's
-  ## lower end moved from 0.5 to 0.25 when the power and precision sweeps were merged,
-  ## and a which.min() here would have quietly relabelled the 0.25 row as the 0.5 one
-  signif(sed[which.min(abs(delta_pct_gen - 0.5)), se_median], 4),
-  signif(sed[which.min(abs(delta_pct_gen - 10)), se_median], 4),
-  signif(sed[which.min(abs(delta_pct_gen - 30)), se_median], 4),
-  round(sed[which.max(delta_pct_gen), se_inflation], 3),
-  sed[which.min(delta_pct_gen), delta_pct_gen],
-  sed[which.max(delta_pct_gen), delta_pct_gen],
-  signif(median(SE_O), 4),
-  pthr(0.5), pthr(0.8),
-  round(Z_FIXED, 4), signif(ALPHA_FIXED, 4),
-  sum(d$FDR < ALPHA), signif(max(d$p.value[d$FDR < ALPHA]), 4)))
+  "n_variants", "delta50_03c_pct_gen", "delta80_03c_pct_gen", "fixed_z_cut"),
+  value = c(N, pthr(0.5), pthr(0.8), round(Z_FIXED, 4)))
 fwrite(numbers, file.path(OUT, "numbers.csv"))
 
 cat("\n=== thresholds, count-based vs Gaussian ===\n"); print(thr, class = FALSE)

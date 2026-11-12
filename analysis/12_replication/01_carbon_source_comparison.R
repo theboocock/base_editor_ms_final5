@@ -57,7 +57,6 @@
 source("load_frozen.R")
 source("_scaffolds/units.R")
 source("_scaffolds/class_balanced_score.R")
-source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({ library(data.table) })
 setDTthreads(2)
 OUT <- ms_results("12_replication", "01_carbon_source_comparison")
@@ -172,33 +171,6 @@ r_arms <- cor(a$e_gal, a$e_glu)
 ## taking only $conf.int here meant the P had to be typed into the prose by hand.
 .ct_arms <- cor.test(a$e_gal, a$e_glu)
 r_ci   <- .ct_arms$conf.int
-
-## ── covariate-adjusted sensitivity companion for the agreement statistic ─────
-## The two arms are the SAME guides, so each editing nuisance takes the same value
-## on both sides and cancels exactly in delta / z_d: the condition-dependence test
-## above needs no adjustment by construction. It does NOT cancel in the agreement
-## statistic, where a burden shared by both arms inflates the correlation. So the
-## companion is fitted here and only here.
-##
-## Standardising both arms makes the e_gal slope equal the Pearson r, so the
-## adjusted slope is read on the same scale as r_arms. The fit runs on the guides
-## whose covariates exist, which excludes the non-targeting rguides carried in the
-## gal arm; r_arms_n_cov records that n against r_arms_n.
-.cov_src <- unique(d[is_variant_rep == TRUE], by = "guide")
-.cov_src <- .cov_src[, setdiff(names(.cov_src), setdiff(names(a), "guide")),
-                     with = FALSE]
-.ad <- merge(a, .cov_src, by = "guide")
-.ec_a <- attach_editing_covariates(.ad)
-.da <- .ec_a$d
-.da[, `:=`(e_gal_z = as.numeric(scale(e_gal)), e_glu_z = as.numeric(scale(e_glu)))]
-.b_raw <- summary(stats::lm(e_glu_z ~ e_gal_z, data = .da))$coef["e_gal_z", ]
-.b_cov <- summary(stats::lm(
-  stats::as.formula(paste("e_glu_z ~ e_gal_z +", .ec_a$rhs)),
-  data = .da))$coef["e_gal_z", ]
-cat(sprintf("\n=== Condition agreement, covariate sensitivity ===\n"))
-cat(sprintf("standardised slope: %.3f raw -> %.3f with %d editing covariates (P %.2e, n = %d)\n",
-            .b_raw["Estimate"], .b_cov["Estimate"], length(.ec_a$cov),
-            .b_cov["Pr(>|t|)"], nrow(.da)))
 
 ## calibration on the 980 non-targeting controls, which have no true condition-dependence
 rg  <- a[guide %chin% rguides]
@@ -604,91 +576,13 @@ fwrite(galp[, .(ALIAS, role, n_var, n_classes, gal, glu, delta, z, FDR = signif(
        file.path(OUT, "gal_pathway.csv"))
 
 ## flat list the Rmd reads
-nsum <- function(cl, dr) { v <- summ[class == cl & dir == dr, N]; if (length(v)) v else 0L }
 nums <- data.table(metric = character(), value = numeric())
 add  <- function(k, v) nums <<- rbind(nums, data.table(metric = k, value = as.numeric(v)))
-add("n_common_support",       nrow(a))
 add("n_delta_sig",            a[FDR_d < .05, .N])
-add("n_rguide",               nrow(rg))
-add("n_rguide_sig",           rg[FDR_d < .05, .N])
-add("sd_z_all",               cal$sd_z[1])
-add("sd_z_rguide",            cal$sd_z[2])
 add("r_arms",                 round(r_arms, 3))
-add("r_arms_lo",              round(r_ci[1], 3))
-add("r_arms_hi",              round(r_ci[2], 3))
 add("r_arms_p",               .ct_arms$p.value)
-add("r_arms_n",               nrow(a))
-add("r_arms_slope_raw",       round(unname(.b_raw["Estimate"]), 3))
-add("r_arms_cov",             round(unname(.b_cov["Estimate"]), 3))
-add("r_arms_p_cov",           unname(.b_cov["Pr(>|t|)"]))
-add("r_arms_n_cov",           nrow(.da))
-add("r_arms_n_editing_cov",   length(.ec_a$cov))
-add("n_hits_annotated",       nrow(hits))
 add("n_gal_specific",         hits[class == "galactose-specific", .N])
 add("n_glu_specific",         hits[class == "glucose-specific", .N])
-add("n_both_arms",            hits[class == "significant in both, magnitude differs", .N])
-add("n_glu_specific_depleting", nsum("glucose-specific", "more depleting on glucose"))
-add("n_gal_specific_enriching", nsum("galactose-specific", "more enriching on glucose"))
-add("n_genes_tested",         nrow(gl))
-add("n_genes_sig",            gl[FDR < 0.05, .N])
-add("n_genes_sig_glu_worse",  gl[FDR < 0.05 & delta < 0, .N])
-add("n_genes_sig_gal_worse",  gl[FDR < 0.05 & delta > 0, .N])
-add("n_gal_required_sig",     galp[role == "required" & FDR < 0.05, .N])
-add("n_gal_required",         length(GAL_REQ))
-add("n_gal_disp_sig",         galp[role == "dispensable" & FDR < 0.05, .N])
-add("gal2_delta",             galp[ALIAS == "GAL2", delta])
-add("gal4_delta",             galp[ALIAS == "GAL4", delta])
-add("gal80_gal",              galp[ALIAS == "GAL80", gal])
-add("gal80_glu",              galp[ALIAS == "GAL80", glu])
-add("gal80_fdr",              galp[ALIAS == "GAL80", FDR])
-## artefact accounting on the hit list (see hits_by_effect_essentiality above). A
-## large-effect galactose variant in an ESSENTIAL gene cannot be carbon-source specific,
-## so these count the part of the galactose-specific set that the purge artefact explains.
-hits[, big := abs(pct_gal) >= 5]
-add("n_galspec_ess_big",      hits[class == "galactose-specific" & essential %in% TRUE & big, .N])
-add("n_galspec_noness_big",   hits[class == "galactose-specific" & !(essential %in% TRUE) & big, .N])
-add("n_galspec_gal_pathway",  hits[class == "galactose-specific" &
-                                   ALIAS %chin% GAL_REQ, .N])
-## Composition of that set. The GAL pathway and the Ras regulators are a matched pair:
-## both are variant-level condition-dependent signals of comparable size, and only one of
-## them survives aggregation to the gene (see the gene-level block above). Quoting the
-## variant counts for BOTH is what makes that contrast readable rather than asserted.
-.galv <- hits[ALIAS %chin% GAL_REQ]
-add("n_galpath_var",          nrow(.galv))
-add("n_galpath_nonsyn",       .galv[CONSEQUENCE == "nonsynonymous", .N])
-add("n_galpath_stop",         .galv[CONSEQUENCE == "stop_gained", .N])
-add("n_galpath_same_dir",     .galv[dir == "more enriching on glucose", .N])
-add("n_galpath_genes",        uniqueN(.galv$ALIAS))
-## the same, for the three Ras regulators, which vanish at the gene level
-.rasv <- hits[ALIAS %chin% c("IRA1", "IRA2", "GPB2")]
-add("n_ras_var",              nrow(.rasv))
-add("n_ras_same_dir",         .rasv[dir == "more depleting on glucose", .N])
-add("n_ras_stop",             .rasv[CONSEQUENCE == "stop_gained", .N])
-add("n_gluspec_big",          hits[class == "glucose-specific" & big, .N])
-## HOW LARGE THE GLUCOSE-SPECIFIC EFFECTS ARE, against everything measured in that arm.
-## Quoted as a PERCENTILE of the glucose distribution, not in %/gen: -4.4 %/gen means
-## nothing on its own, because most variants sit near zero and the question is where in
-## that distribution these land. The reference is every scored variant in the glucose
-## arm, hit or not, which is the set the percentile is taken over.
-##
-## THE SECOND REFERENCE IS PREMATURE STOPS CALLED IN GLUCOSE, which is the fairer
-## comparison: most of the 308k are null, so "larger than 99% of all variants" is partly
-## a statement about how many variants do nothing. Against stops that the glucose arm
-## actually called, the same set is ordinary at the median and unusual only in its tail.
-.gs_med <- median(m[class == "glucose-specific"]$pct_glu)
-.stop_q05 <- m[FDR_glu < 0.05 & CONSEQUENCE == "stop_gained", quantile(pct_glu, 0.05)]
-add("gluspec_pct_rank",   round(100 * (1 - mean(m$pct_glu <= .gs_med)), 1))
-add("gluspec_med_pct",    round(.gs_med, 2))
-add("glu_stop_q05",       round(.stop_q05, 2))
-add("glu_stop_med",       round(m[FDR_glu < 0.05 & CONSEQUENCE == "stop_gained", median(pct_glu)], 2))
-add("n_gluspec_beyond_stop_q05",
-    m[class == "glucose-specific" & pct_glu <= .stop_q05, .N])
-## essentiality composition, the purity readout the prose quotes
-add("pct_ess_tested",         ess_corr[ess_lab == "essential", pct_of_tested])
-add("pct_ess_galspec",        ess_hits[class == "galactose-specific", pct_essential])
-add("pct_ess_gluspec",        ess_hits[class == "glucose-specific", pct_essential])
-add("r_essential",            ess_corr[ess_lab == "essential", r_pearson])
-add("r_nonessential",         ess_corr[ess_lab == "non-essential", r_pearson])
 ## THE HEADLINE-TERM BLOCK THAT WAS HERE IS GONE (2026-10-21). It read go_out -- the
 ## GO enrichment this script used to run, removed earlier the same day -- and wrote
 ## ras_* and galcat_* into numbers.csv. Nothing asked cnd() for either; the Ras term
@@ -696,20 +590,6 @@ add("r_nonessential",         ess_corr[ess_lab == "non-essential", r_pearson])
 ## which does the same test properly and against a pinned annotation. Deleting the
 ## enrichment left this behind referencing a name that no longer existed, which parse()
 ## accepts and only fails at runtime -- found by _manifest/check_cut.R, not by a run.
-## THE PER-GENE BURDEN RESULT, for the Results text. Only the glucose-specific null is
-## quoted there: it is the direction the induction floor cannot manufacture, because a
-## glucose-specific variant is flat in galactose and so was at full abundance when the
-## glucose clock started. The pooled and galactose-specific nulls stay in gene_burden.csv.
-add("n_glu_genes", uniqueN(hits[class == "glucose-specific" & !is.na(ALIAS) &
-                                ALIAS != "", ALIAS]))
-for (gn in c("PTK2", "IRA2")) {
-  r <- gene_burden[set == "glucose-specific" & ALIAS == gn]
-  if (nrow(r)) {
-    add(paste0(tolower(gn), "_k"),   r$k[1])
-    add(paste0(tolower(gn), "_n"),   r$n_var[1])
-    add(paste0(tolower(gn), "_fdr"), r$FDR[1])
-  }
-}
 
 fwrite(nums, file.path(OUT, "numbers.csv"))
 

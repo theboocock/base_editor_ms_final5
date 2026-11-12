@@ -1,36 +1,27 @@
 ## Manuscript Section: "Screen effects recapitulate purifying selection in
 ## natural populations."
 ##
-## Two results:
-##   1. Purifying selection as PRESENT-vs-ABSENT: variants at screen-depleted
-##      positions are less likely to segregate in the ~3,000-strain panel.
-##      Per-class logistic (present * essential); beta = log-OR for being
-##      screen-depleted given the variant is present. beta < 0 = purifying
-##      selection. (mirrors talk slide_09.)
-##   2. The signal is present/absent, NOT frequency: among natural missense,
-##      MAF does not track screen effect (Spearman ~0), and even sequence
-##      predictors (ESM1b/SIFT) track MAF only weakly -- the panel is rare-
-##      variant-dominated with little dynamic range.
+## Purifying selection as PRESENT-vs-ABSENT: variants at screen-depleted
+## positions are less likely to segregate in the ~3,000-strain panel.
+## Per-class logistic (present * essential); beta = log-OR for being
+## screen-depleted given the variant is present. beta < 0 = purifying
+## selection. (mirrors talk slide_09.)
 ##
 ## Canonical threshold: raw FDR < 0.05, depletion direction.
 ##
 ## Inputs:  cbe_df (from 00_setup/load_data.R); yeastedit
 ## Outputs: results/10_natural_variants/01_purifying_selection/
-##            present_vs_absent_betas.csv, maf_vs_effect_missense.csv,
-##            predictor_vs_maf.csv, natural_selection_numbers.csv
+##            present_vs_absent_betas.csv, natural_selection_numbers.csv
 
 ## Every REPORTED quantity here is on the one callset,
-## dep_raw := FDR < 0.05 & estimate < 0, and MAF correlations use `estimate`.
+## dep_raw := FDR < 0.05 & estimate < 0.
 ##
 ## SENSITIVITY (`_cov`): each TEST is refit on the SAME measured outcome with the
 ## four editing nuisances entered as COVARIATE TERMS —
 ##   scale(forecast_be_score) + scale(bases.edited)
 ##   + burden_high_z + burden_other_z + burden_outer_z
-## (tiered off-window editable-cytosine counts, yeastedit::attach_tiered_burden_z). Because a
-## correlation and a Wilcoxon cannot take covariates, their companions are a LINEAR
-## MODEL of the measured `estimate` and a logistic Wald respectively, named for
-## what they are. No companion exists where there is no covariate analogue: the
-## present/absent depletion RATES and the natural-variant COUNTS.
+## (tiered off-window editable-cytosine counts, yeastedit::attach_tiered_burden_z).
+## No companion exists for the natural-variant COUNTS (no covariate analogue).
 source("load_frozen.R")
 source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({library(data.table); library(ggplot2); library(patchwork)})
@@ -44,17 +35,6 @@ d <- as.data.table(cbe_df)[is_variant_rep == TRUE][!is.na(estimate) & !is.na(FDR
 ## PREMATURE STOPS ARE IN, 2026-10-12. They were filtered out here with no comment at
 ## all, which left this analysis covering three classes while the gradient analysis
 ## beside it covered four, for no stated reason.
-##
-## THE ESSENTIAL CELL IS THIN AND THE FIGURE SAYS SO. This test conditions on a variant
-## SEGREGATING and then asks how often the screen depletes it, so its power is set by
-## how many of a class nature carries, and for stops in essential genes that is 21. The
-## denominators are drawn on the panel precisely so that cell reads as a small sample
-## rather than as a null. The rarity is not a defect in the measurement, it is the
-## selection this section is about: a stop in an essential gene is close to lethal, so
-## almost none survive to be sampled.
-.ptc_present <- d[CONSEQUENCE == "stop_gained" & bases.edited == 1 & !is.na(MAF)]
-n_ptc_present_ess <- .ptc_present[essential %in% TRUE, .N]
-n_ptc_present_ne  <- .ptc_present[!(essential %in% TRUE), .N]
 
 d <- d[CONSEQUENCE %in% c("stop_gained", "nonsynonymous", "synonymous", "noncoding")]
 d[, dep_raw := FDR < 0.05 & estimate < 0]   # reported
@@ -94,9 +74,8 @@ COV_RHS <- .ec$rhs
 class_label   <- c(stop_gained = "premature stop", nonsynonymous = "missense",
                    synonymous = "synonymous", noncoding = "noncoding")
 n_isolates    <- round(max(d$AN, na.rm = TRUE) / 2)
-n_in_population <- sum(d$present)   # screened variants segregating in the panel
-## The same count restricted to the REPORTED stratum. The prose leads with the
-## single-focal-edit set, so it needs that set's own denominator: quoting the
+## Screened variants segregating in the panel, in the REPORTED stratum. The prose leads
+## with the single-focal-edit set, so it needs that set's own denominator: quoting the
 ## single-focal significant count against the all-guides denominator would understate
 ## the rate roughly twofold.
 n_in_population_focal <- sum(d$present & d$focal)
@@ -167,105 +146,24 @@ res[, .pooled := NULL]
 fwrite(res, file.path(OUT, "present_vs_absent_betas.csv"))
 cat("\n== present-vs-absent log-OR for screen depletion ==\n"); print(res)
 
-## Interpretable companion: the depletion RATE (percent) among variants present
-## in the panel vs absent, per class x essentiality. Purifying selection =
-## present (naturally segregating) variants are depleted LESS often than absent
-## ones. This is the percentage form the manuscript prose reports (measured
-## callset; a rate has no covariate companion — the inferential statement is the
-## logistic above).
-## n_dep_present / n_dep_absent are emitted beside the rates so a reader of this table,
-## and the panel drawn from it, has the numerator. The panel used to reconstruct it by
-## multiplying the rounded percentage back out against the denominator.
-## `by` is a CHARACTER VECTOR, not a .() call: .() is parsed in the data.table's own
-## frame, so passing it as a function argument fails with "could not find function .".
-.cells <- function(x, bycols) {
-  r <- x[, .(dep_present   = round(100 * mean(dep_raw[present]), 1),
-             dep_absent    = round(100 * mean(dep_raw[!present]), 1),
-             n_dep_present = sum(dep_raw & present),
-             n_dep_absent  = sum(dep_raw & !present),
-             n_present     = sum(present),
-             n_absent      = sum(!present)), by = bycols]
-  setnames(r, ".cls", "class")
-  if (".ess" %in% names(r)) setnames(r, ".ess", "essential_lab")
-  r[]
-}
-pct_pa <- rbindlist(lapply(names(STRATA), function(st) {
-  dd <- copy(if (STRATA[[st]]) d[focal == TRUE] else d)
-  dd[, .cls := unname(class_label[CONSEQUENCE])]
-  dd[, .ess := ifelse(essential %in% TRUE, "Essential", "Non-essential")]
-  rbind(cbind(stratum = st, .cells(dd, ".cls")[, essential_lab := "All"][]),
-        cbind(stratum = st, .cells(dd, c(".cls", ".ess"))),
-        use.names = TRUE)
-}))
-cat("\n== present-vs-absent depletion RATE (%) ==\n"); print(pct_pa)
-
-## ── 2. MAF does not track screen effect (missense) ─────────────────────────
-m <- d[CONSEQUENCE == "nonsynonymous" & !is.na(MAF)]
-sp <- function(x, y) { ok <- !is.na(x) & !is.na(y)
-  ct <- suppressWarnings(cor.test(x[ok], y[ok], method = "spearman"))
-  data.table(rho = unname(ct$estimate), p = ct$p.value, n = sum(ok)) }
-## rho / p = Spearman of the measured effect vs MAF (reported). SENSITIVITY: a
-## correlation has no covariate form, so the companion is a LINEAR MODEL of the
-## measured `estimate` on MAF plus the editing covariates; partial_r_cov is the
-## partial correlation implied by that t.
-lm_cov <- function(dd) {
-  ok <- !is.na(dd$estimate) & !is.na(dd$MAF)
-  if (sum(ok) < 30) return(data.table(lm_beta_cov = NA_real_, partial_r_cov = NA_real_,
-                                      p_lm_cov = NA_real_))
-  f <- stats::lm(as.formula(paste("estimate ~ MAF +", COV_RHS)), data = dd[ok])
-  co <- summary(f)$coef["MAF", ]
-  data.table(lm_beta_cov = co[1],
-             partial_r_cov = co[3] / sqrt(co[3]^2 + stats::df.residual(f)),
-             p_lm_cov = co[4])
-}
-maf_tab <- rbind(
-  cbind(stratum = "all",       sp(m$estimate, m$MAF),                     lm_cov(m)),
-  cbind(stratum = "essential", sp(m[essential == TRUE]$estimate,  m[essential == TRUE]$MAF),
-                               lm_cov(m[essential == TRUE])),
-  cbind(stratum = "non-ess",   sp(m[essential == FALSE]$estimate, m[essential == FALSE]$MAF),
-                               lm_cov(m[essential == FALSE])))
-
-maf_wilcox <- suppressWarnings(wilcox.test(MAF ~ dep_raw, data = m)$p.value)
-## SENSITIVITY for the same "does MAF differ between depleted and not" question:
-## a logistic on the SAME measured indicator with MAF and the editing covariates.
-m[, maf_z := as.numeric(scale(MAF))]
-maf_wald_cov <- summary(glm(as.formula(paste("dep_raw ~ maf_z +", COV_RHS)),
-                            data = m, family = binomial()))$coef["maf_z", ]
-maf_spectrum <- m[, .(median_MAF = round(median(MAF), 4),
-                      pct_singleton = round(100 * mean(AC == 1), 1)),
-                  by = .(depleted = dep_raw)]
-
-## predictor-vs-MAF benchmark: does ANY deleteriousness measure track MAF here?
-## All on the reported effect; the covariate form of the screen-effect row is the lm
-## in maf_vs_effect_missense.csv above.
-pv <- data.table(
-  predictor = c("screen effect", "ESM1b", "SIFT"),
-  col = c("estimate", "esm1b_score_min", "sift_score"))
-pv <- pv[col %in% names(m)]
-pvr <- rbindlist(lapply(seq_len(nrow(pv)), function(i) cbind(pv[i, .(predictor)], sp(m[[pv$col[i]]], m$MAF))))
-cat("\n== predictor vs MAF (natural missense) ==\n"); print(pvr)
-
 ## ── candidate causal natural-variant set ──────────────────────────────────
 ## segregating variants that are significantly depleted: candidate causal
 ## standing alleles with direct experimental evidence of a fitness cost
 ## (FDR < 0.05, depletion direction). Not restricted by edit multiplicity.
 dc <- as.data.table(cbe_df)[is_variant_rep == TRUE]
 causal <- dc[!is.na(MAF) & !is.na(FDR) & FDR < 0.05 & estimate < 0]
-n_causal       <- nrow(causal)                                 # full scale (depleted)
 n_causal_focal <- sum(causal$bases.edited == 1, na.rm = TRUE)  # single-focal-edit subset
-n_causal_bonf  <- n_causal   # Bonferroni tier retired under FDR-everywhere; kept = FDR count
 # enriched (beneficial) segregating variants -- the far rarer opposite tail
 n_enriched     <- nrow(dc[!is.na(MAF) & !is.na(FDR) & FDR < 0.05 & estimate > 0])
 # totals reporting both directions, for all sig and the single-focal-edit subset
 sig_nat        <- dc[!is.na(MAF) & !is.na(FDR) & FDR < 0.05]
-n_sig_total    <- nrow(sig_nat)                                        # depleted + enriched
 n_focal_sig    <- sum(sig_nat$bases.edited == 1, na.rm = TRUE)         # single-focal-edit total
 n_enriched_focal <- sum(sig_nat$bases.edited == 1 & sig_nat$estimate > 0, na.rm = TRUE)
 ## (no covariate companion for a count)
 fwrite(causal[, .(gUID, model_gene_id, CONSEQUENCE, estimate, FDR,
                   MAF, AC, essential)][order(FDR)],
        file.path(OUT, "candidate_causal_variants.csv"))
-cat(sprintf("\ncandidate causal natural variants: %d (%d Bonferroni)\n", n_causal, n_causal_bonf))
+cat(sprintf("\ncandidate causal natural variants: %d\n", nrow(causal)))
 cat("by class:\n"); print(table(causal$CONSEQUENCE))
 
 ## ── the set the prose counts, shipped as a supplementary table ─────────────
@@ -334,98 +232,23 @@ cat(sprintf("significant single-focal-edit natural variants: %d (%d depleted, %d
 ## st = "all_guides" for the sensitivity value.
 rr <- function(cl, ess, st = "single_focal_edit")
   res[stratum == st & class == cl & essential_lab == ess]
-other_absz <- max(abs(res[stratum == "single_focal_edit" &
-                          class %in% c("synonymous", "noncoding")]$z))
 g <- function(x) sprintf("%.3f", x)
 nums <- data.table(
-  metric = c("n_isolates", "n_in_population", "n_in_population_focal",
-             "miss_ess_beta", "miss_ess_z", "miss_ne_beta", "miss_ne_z", "other_max_absz",
-             "maf_rho_all", "maf_p_all", "maf_rho_ess",
-             "maf_wilcox_p", "median_maf", "pct_singleton",
-             "esm1b_maf_rho", "sift_maf_rho",
-             "n_causal", "n_causal_focal", "n_causal_bonf", "n_enriched",
-             "n_sig_total", "n_focal_sig", "n_enriched_focal"),
-  value = c(n_isolates, n_in_population, n_in_population_focal,
-            g(rr("missense","Essential")$beta), sprintf("%.1f", rr("missense","Essential")$z),
-            g(rr("missense","Non-essential")$beta), sprintf("%.1f", rr("missense","Non-essential")$z),
-            sprintf("%.1f", other_absz),
-            g(maf_tab[stratum=="all"]$rho), format(maf_tab[stratum=="all"]$p, scientific = FALSE, digits = 2),
-            g(maf_tab[stratum=="essential"]$rho),
-            format(maf_wilcox, scientific = FALSE, digits = 2),
-            sprintf("%.3f", maf_spectrum[1]$median_MAF),
-            sprintf("%.0f", mean(maf_spectrum$pct_singleton)),
-            g(pvr[predictor=="ESM1b"]$rho), g(pvr[predictor=="SIFT"]$rho),
-            n_causal, n_causal_focal, n_causal_bonf, n_enriched,
-            n_sig_total, n_focal_sig, n_enriched_focal))
-## interpretable present-vs-absent depletion RATES (%) + P, for the prose
-pa <- function(cl, ess, st = "single_focal_edit")
-  pct_pa[stratum == st & class == cl & essential_lab == ess]
-pp <- function(x) format(x, scientific = TRUE, digits = 2)
-## ALL THREE classes get explicit rows. Previously only missense was surfaced and
-## synonymous + noncoding were collapsed into the single `other_max_absz`, which is
-## why the reversed all-guides noncoding result (present depleted MORE often than
-## absent, the opposite of purifying selection) never reached review: the one number
-## the summary kept was the artefact, and no accessor in the Rmd read it.
-## `_n_present` is emitted alongside each rate because the denominators are what decide
-## whether a cell carries any inference, and a percentage on its own hides them.
-PFX  <- c(`premature stop` = "ptc", missense = "miss", synonymous = "syn",
-          noncoding = "nc")
-ESSX <- c(All = "all", Essential = "ess", `Non-essential` = "ne")
-nums <- rbind(nums, rbindlist(lapply(names(PFX), function(cl)
-  rbindlist(lapply(names(ESSX), function(ess) data.table(
-    metric = paste0(PFX[[cl]], "_", ESSX[[ess]],
-                    c("_dep_present", "_dep_absent", "_n_present", "_p", "_q")),
-    value  = c(sprintf("%.1f", pa(cl, ess)$dep_present),
-               sprintf("%.1f", pa(cl, ess)$dep_absent),
-               as.character(pa(cl, ess)$n_present),
-               pp(rr(cl, ess)$p),
-               pp(rr(cl, ess)$q))))))))
-## The premature-stop counts the prose quotes as the reason that class is not in the
-## test above. No rate, no P and no q: there is no fit for stops, by design, and
-## emitting a rate beside these counts would invite one to be quoted.
+  metric = c("n_isolates", "n_in_population_focal",
+             "n_causal_focal", "n_enriched",
+             "n_focal_sig", "n_enriched_focal"),
+  value = as.character(c(n_isolates, n_in_population_focal,
+            n_causal_focal, n_enriched,
+            n_focal_sig, n_enriched_focal)))
 nums <- rbind(nums, data.table(
-  metric = c("ptc_present_ess", "ptc_present_ne", "ptc_present_total"),
-  value  = as.character(c(n_ptc_present_ess, n_ptc_present_ne,
-                          n_ptc_present_ess + n_ptc_present_ne))))
-## SENSITIVITY rows (`_cov`): the same TESTS on the same measured callset with the
-## editing nuisances as covariate terms. Reported prose reads the un-suffixed rows.
-## No `_cov` row exists for the rates or the counts (no covariate analogue).
-## ALL-GUIDES sensitivity: the same rates and tests without the single-focal-edit
-## restriction. These are the numbers the section reported before 2026-08-04; they
-## are retained so the effect of the restriction is auditable, and are NOT quoted.
-nums <- rbind(nums, data.table(
-  metric = c("miss_ess_dep_present_allguides", "miss_ess_dep_absent_allguides",
-             "miss_ess_p_allguides", "miss_ne_dep_present_allguides",
-             "miss_ne_dep_absent_allguides", "miss_ne_p_allguides"),
-  value  = c(sprintf("%.1f", pa("missense","Essential","all_guides")$dep_present),
-             sprintf("%.1f", pa("missense","Essential","all_guides")$dep_absent),
-             pp(rr("missense","Essential","all_guides")$p),
-             sprintf("%.1f", pa("missense","Non-essential","all_guides")$dep_present),
-             sprintf("%.1f", pa("missense","Non-essential","all_guides")$dep_absent),
-             pp(rr("missense","Non-essential","all_guides")$p))))
-nums <- rbind(nums, data.table(
-  metric = c("miss_ess_p_cov", "miss_ne_p_cov",
-             ## present-vs-absent as ODDS RATIOS, measured and adjusted, so the
-             ## bystander note can quote the pair the way it does for every other
-             ## section. The prose reports these as rates; exp(beta) is the same fit.
-             "miss_ess_or", "miss_ess_or_cov", "miss_ne_or", "miss_ne_or_cov",
-             ## the four null strata, adjusted: the main text collapses them into one
-             ## "all P > 0.05" clause, so the note needs each one to show it survives.
-             "syn_ess_p_cov", "syn_ne_p_cov", "nc_ess_p_cov", "nc_ne_p_cov",
-             "maf_partial_r_cov", "maf_lm_p_cov", "maf_wald_p_cov"),
-  value  = c(pp(rr("missense","Essential")$p_cov),
-             pp(rr("missense","Non-essential")$p_cov),
-             g(exp(rr("missense","Essential")$beta)),
+  ## present-vs-absent as ODDS RATIOS, measured and adjusted, so the
+  ## bystander note can quote the pair the way it does for every other
+  ## section. exp(beta) is the present_vs_absent_betas.csv fit.
+  metric = c("miss_ess_or", "miss_ess_or_cov", "miss_ne_or", "miss_ne_or_cov"),
+  value  = c(g(exp(rr("missense","Essential")$beta)),
              g(exp(rr("missense","Essential")$beta_cov)),
              g(exp(rr("missense","Non-essential")$beta)),
-             g(exp(rr("missense","Non-essential")$beta_cov)),
-             pp(rr("synonymous","Essential")$p_cov),
-             pp(rr("synonymous","Non-essential")$p_cov),
-             pp(rr("noncoding","Essential")$p_cov),
-             pp(rr("noncoding","Non-essential")$p_cov),
-             g(maf_tab[stratum=="all"]$partial_r_cov),
-             format(maf_tab[stratum=="all"]$p_lm_cov, scientific = FALSE, digits = 2),
-             format(maf_wald_cov[4], scientific = FALSE, digits = 2))))
+             g(exp(rr("missense","Non-essential")$beta_cov)))))
 fwrite(nums, file.path(OUT, "natural_selection_numbers.csv"))
 cat("\n== manuscript numbers ==\n"); print(nums)
 cat(sprintf("\nsaved results to %s\n", OUT))
