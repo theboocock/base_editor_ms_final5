@@ -57,7 +57,12 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
 OUT  <- file.path(HERE, "data", "frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-src <- file.path(PIPE, "data", "081626_BE", "CBE_GLUafterGAL_unfiltered_RP.csv")
+## Read from screenfit's own output (the sibling checkout the manifest pins), not from a
+## copy placed by hand in the pipeline tree. Until 2026-11-16 this read
+## $PIPE/data/081626_BE/CBE_GLUafterGAL_unfiltered_RP.csv, which was that copy
+## (byte-identical, but nothing built it). $MS_FINAL5_GLU overrides.
+src <- Sys.getenv("MS_FINAL5_GLU", file.path(dirname(HERE), "screenfit", "results",
+                  "glu_afterGAL_unfiltered", "CBE_GLUafterGAL_refit.csv"))
 if (!file.exists(src)) stop("[freeze/09] missing pipeline input: ", src,
                             "\n  build it in screenfit with `make glu_unfiltered`")
 
