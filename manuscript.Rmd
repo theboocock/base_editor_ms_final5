@@ -2342,7 +2342,22 @@ The authors have no competing interests.
 
 # Data and materials availability
 
-All data are available in the manuscript or the supplementary materials.
+<!-- DRAFT 2026-11-14. Bracketed fields are placeholders until the accessions and DOIs
+exist: the SRA BioProject (submission of 11-11 awaiting confirmation; the glucose-arm
+batch is not in it), the Zenodo DOIs, and the public repository URLs. -->
+
+Raw sequencing reads from the pooled screens are deposited in the NCBI Sequence Read
+Archive under BioProject [PRJNA accession]. Processed data, including the per-sample
+guide and barcode count tables, the guide- and variant-level effect estimates, and the
+frozen inputs from which every figure, table and number in this paper is generated, are
+deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenodo
+[DOI]: library design (crisprDesigner), read parsing and barcode error correction
+(ampliconParser and screenprep), the count model (screenfit), variant annotation
+(yeastannot), base-editing outcome modelling (yeastedit), colony image quantification
+(plate-quant), and the analyses and figures of this paper (ms_final5)
+[repository URLs]. A manifest repository (base_editor_manifest) pins the commit of
+each component and rebuilds the analysis from raw reads to the manuscript. Strains and
+plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding author on request.
 
 
 # Supplementary analyses

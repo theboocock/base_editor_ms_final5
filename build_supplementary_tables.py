@@ -7,10 +7,10 @@ One workbook, one tab per table, numbered to match stab() in manuscript.Rmd:
   S3 Primers      from the validation-panel Primer3 design output
   S4 Platform     the two platform-optimisation comparisons, from data/wetlab/
   S5 Array        legend only; the table itself ships as table_S5_guide_array.tsv.gz
-  S6 Validation   the 20 reconstructed variants, their guides and both readouts
-  S7 Sanger       per-colony genotyping of those strains
-  S8 HDR          variants re-made by CRISPR-directed homologous recombination
-  S9 AUROC        discrimination of each variant-effect predictor
+  S7 Validation   the 20 reconstructed variants, their guides and both readouts
+  S8 Sanger       per-colony genotyping of those strains
+  S9 HDR          variants re-made by CRISPR-directed homologous recombination
+  S10 AUROC        discrimination of each variant-effect predictor
 
 THE NUMBERS COME FROM THE TEXT, NOT FROM THIS FILE. stab() in manuscript.Rmd assigns
 them lazily in order of first mention, and line 1893 cites strains, plasmids, primers
@@ -107,7 +107,7 @@ G3323 = "MATa met15\u0394 his3\u03941 leu2\u03940 ura3\u03940 nej1\u0394::random
 ## (LEU2) and that variant's guide on GG203 (URA3). User, 2026-10-11. Written out here
 ## rather than left blank -- it is the same string twenty times with one allele changed,
 ## and leaving it to be filled by hand is how twenty near-identical genotypes drift.
-## IT IS THE INTENDED GENOTYPE. Table S7 genotypes individual colonies and not every one
+## IT IS THE INTENDED GENOTYPE. Table S8 genotypes individual colonies and not every one
 ## carries the edit; this column says what the strain was built to be.
 G3353_CHR = G3323
 s1 = [
@@ -122,7 +122,7 @@ s1 = [
   "nej1\u0394::randomer [PLK77 LEU2]",
   "PLK77 + GG203", "-", "-",
   "Cas9 guide-depletion screen; CRISPR-directed homologous recombination validation "
-  "screen (table S8)",
+  "screen (table S9)",
   "Galactose-inducible Cas9; separate lineage from YLK3323. The depletion screen carries "
   "the genome-wide GG203 library rather than the HDR guide set. User, 2026-11-11"],
  ["YLK3368", "YJbo496", "2525 (BY4741)", "2525 (BY4741)", "GG166 (BE3)",
@@ -160,16 +160,16 @@ for r in sorted(panel, key=lambda r: ORDER[r["label"]]):
     allele = r["variant"].replace(" ", "-")
     s1.append([f"YLK{3372 + ORDER[r['label']]}", "", "YLK3353",
                f"{G3353_CHR} {allele} [GG166 LEU2] [GG203-{allele} URA3]",
-               "GG166 + GG203 carrying this variant's guide (table S6)",
+               "GG166 + GG203 carrying this variant's guide (table S7)",
                r["variant"], r["gEdit"],
-               "Arrayed validation panel (tables S6, S7)",
+               "Arrayed validation panel (tables S7, S8)",
                f'{r["consequence"]}; screen effect {r["screen_pct_per_gen"]}%/gen, FDR {r["screen_FDR"]}'])
 
 sheet("S1 Strains", "Table S1. Yeast strains used in this study",
       "Three base strains, the editor-only controls, and the individually reconstructed "
       "variants of the arrayed validation panel. Panel strains are identified by the "
       "variant they carry and by gEdit, the key that joins them to the guide array in "
-      "table S5, and the guide itself is given in table S6. Yellow cells are to be "
+      "table S5, and the guide itself is given in table S7. Yellow cells are to be "
       "completed.",
       ["Strain ID", "Alias", "Parent", "Genotype", "Plasmid(s)", "Variant installed",
        "gEdit", "Used for", "Notes"],
@@ -187,7 +187,7 @@ sheet("S1 Strains", "Table S1. Yeast strains used in this study",
        "Panel strains: results/11_validation_panel/06_panel_identity "
        "(same variant naming as the figures).",
        "Panel genotypes are the INTENDED genotype: YLK3353 plus the edited allele and "
-       "the two plasmids. Table S7 genotypes individual colonies of these strains, and "
+       "the two plasmids. Table S8 genotypes individual colonies of these strains, and "
        "not every colony carries the edit.",
        "Pilot and isolate-level cultures that appear in the plate-reader metadata but "
        "nowhere in the paper are deliberately not listed."],
@@ -401,7 +401,7 @@ for lab in sorted(plate, key=lambda L: float(plate[L]["screen_pct"])):
                gen(p_["hi"]), p_["n_clone"], sig(p_["p_adj"]),
                p_.get("agree", ""), num(c_.get("survival"), 3),
                num(c_.get("ci_lo"), 3), num(c_.get("ci_hi"), 3)])
-sheet("S6 Validation panel", "Table S6. Individually reconstructed variants: two independent readouts",
+sheet("S7 Validation panel", "Table S7. Individually reconstructed variants: two independent readouts",
       "The 20 variants rebuilt one at a time, ordered by screen effect: ten significantly "
       "depleted and ten significantly enriched. The guide each strain was built with is "
       "given here, so a row carries the variant, the reagent that installs it and both "
@@ -425,15 +425,15 @@ sheet("S6 Validation panel", "Table S6. Individually reconstructed variants: two
        "adjusted across every contrast on the plate."],
       [24, 24, 16, 20, 12, 22, 24, 8, 12, 22, 12, 12, 9, 11, 15, 30, 13, 13])
 
-# ---------------- S6 Sanger genotyping ----------------
-S6 = f"{ROOT}/results/11_validation_panel/05_sanger_genotyping/per_colony_calls.csv"
-rows6 = list(csv.DictReader(open(S6)))
+# ---------------- S8 Sanger genotyping ----------------
+SANGER = f"{ROOT}/results/11_validation_panel/05_sanger_genotyping/per_colony_calls.csv"
+rows6 = list(csv.DictReader(open(SANGER)))
 s6 = [[vname(r["label"]), vgedit(r["label"]), r["colony_id"], r["run"], r["call"], r["aa_change"],
        r["n_intended"], r["n_intended_scored"], num(r["edit_frac_mean"], 3),
        r["bystander_window"], r["bystander_proto"], r["bystander_pam"],
        num(r["mean_Q"], 1)]
       for r in sorted(rows6, key=lambda r: (r["label"], r["colony_id"]))]
-sheet("S7 Sanger genotyping", "Table S7. Sanger genotyping of individual colonies",
+sheet("S8 Sanger genotyping", "Table S8. Sanger genotyping of individual colonies",
       "One row per sequenced colony. Calls: EDITED = the complete programmed haplotype; "
       "PARTIAL_MULTI = some but not all intended bases; MIXED = not clonal; WILDTYPE = no "
       "edit; UNRESOLVED = read could not be scored.",
@@ -448,7 +448,7 @@ sheet("S7 Sanger genotyping", "Table S7. Sanger genotyping of individual colonie
        "the result for those guides, not missing data."],
       [24, 24, 10, 12, 16, 18, 10, 12, 13, 13, 15, 13, 11])
 
-# ---------------- S7 HDR reconstruction ----------------
+# ---------------- S8 HDR reconstruction ----------------
 # Both arms are per-HOUR natural-log rates, so both convert to % per generation with the
 # same factor (_scaffolds/units.R: s_per_gen = estimate * 2.8). The HDR effect
 # is `delta`, each variant against a synonymous template cutting at the same site, which
@@ -475,7 +475,7 @@ for r in sorted(rows7, key=lambda r: (BIN_ORDER.index(r["be_tranche"])
                pg(r["delta"]), pg(r["se.delta"]),
                round(fnum(r["z"]), 2) if fnum(r["z"]) is not None else "",
                r["p"], r["q"], agree, r["cch_rep"] == "TRUE"])
-sheet("S8 HDR reconstruction", "Table S8. Variants re-made by CRISPR-directed homologous recombination",
+sheet("S9 HDR reconstruction", "Table S9. Variants re-made by CRISPR-directed homologous recombination",
       "The 109 depleted variants reconstructed from a repair template, which has no editing "
       "window and installs no bystander edits, so it tests the same variant by a route that "
       "shares none of base editing's failure modes. Each is contrasted against a synonymous "
@@ -492,7 +492,7 @@ sheet("S8 HDR reconstruction", "Table S8. Variants re-made by CRISPR-directed ho
        "identically to both arms."],
       [20, 34, 12, 13, 16, 14, 14, 20, 16, 11, 18, 16, 9, 12, 12, 15, 20])
 
-# ---------------- S8 Predictor AUROC ----------------
+# ---------------- S9 Predictor AUROC ----------------
 A8 = f"{ROOT}/results/07_coding_biology/04_predictor_auroc/auroc.csv"
 rows8 = list(csv.DictReader(open(A8)))
 SUBST = {"SIFT", "PROVEAN", "ESM1b", "Evo2", "FoldX \u0394\u0394G"}
@@ -508,8 +508,8 @@ for st in STRAT:
                    round(float(r["auc"]), 3), round(float(r["auc_lo"]), 3),
                    round(float(r["auc_hi"]), 3),
                    float(r["p_mwu"]), float(r["p_mwu_BH"])])
-sheet("S9 Predictor AUROC",
-      "Table S9. Discrimination of each variant-effect predictor, by gene essentiality",
+sheet("S10 Predictor AUROC",
+      "Table S10. Discrimination of each variant-effect predictor, by gene essentiality",
       "Area under the ROC curve for separating depleted from non-depleted nonsynonymous "
       "variants, with DeLong 95% intervals; 0.5 is no discrimination. Within each "
       "stratum predictors are ordered by AUROC. Scored level distinguishes predictors "
@@ -526,7 +526,7 @@ sheet("S9 Predictor AUROC",
        "Padj is Benjamini-Hochberg across the predictors within a stratum."],
       [14, 22, 20, 14, 22, 11, 11, 9, 13, 13, 16, 18])
 
-# ---------------- S10 Gene scores ----------------
+# ---------------- S11 Gene scores ----------------
 # THE GENE SCORE ITSELF, which the gene-level section rests on and which shipped nowhere
 # until now: the section quotes three counts and fig. S19 draws 20 of 5,919 genes.
 #
@@ -551,7 +551,7 @@ for r in sorted(csv.DictReader(open(GS)), key=lambda r: float(r["gene_effect"]))
                 f2(r["z"], 1), sig(r["p"]), sig(r["padj"]),
                 r["n_classes"], int(r["n_nonsynonymous"] or 0), f2(r["pct_nonsyn"]),
                 int(r["n_stop_gained"] or 0), f2(r["pct_stop"])])
-sheet("S10 Gene scores", "Table S10. Class-balanced gene scores in galactose",
+sheet("S11 Gene scores", "Table S11. Class-balanced gene scores in galactose",
       "One row per gene: the nonsynonymous variants and the premature stops in that gene "
       "pooled within each class and then combined with equal weight, so the score is not "
       "driven by how many variants of each kind the library happened to tile. Both arms "
@@ -572,7 +572,7 @@ sheet("S10 Gene scores", "Table S10. Class-balanced gene scores in galactose",
        "alone."],
       [12, 12, 10, 14, 12, 8, 12, 12, 11, 14, 18, 15, 18])
 
-# ---------------- S11 Variant effects by condition (legend only) ----------------
+# ---------------- S12 Variant effects by condition (legend only) ----------------
 # 308,214 rows, so it ships as a gzipped tab-separated file beside the workbook and this
 # tab is its legend, the same arrangement the guide array uses. Written by
 # 12_replication/02b_carbon_source_comparison.R, which is also what computes the
@@ -598,8 +598,8 @@ vc_dict = [
 vcn = {}
 for r in csv.DictReader(open(f"{VC}/numbers.csv")):
     vcn[r["metric"]] = r["value"]
-sheet("S11 Variant conditions", "Table S11. Variant effects in galactose and in glucose",
-      "The table itself is table_S11_variant_condition.tsv.gz (one row per variant, "
+sheet("S12 Variant conditions", "Table S12. Variant effects in galactose and in glucose",
+      "The table itself is table_S12_variant_condition.tsv.gz (one row per variant, "
       "tab-separated, gzipped), shipped alongside this workbook. This tab is its legend. "
       "Cells were grown in galactose for 48 h with the editor induced and then "
       "transferred to glucose, so both arms measure the same installed variants and the "
@@ -617,7 +617,7 @@ sheet("S11 Variant conditions", "Table S11. Variant effects in galactose and in 
        "Built by analysis/12_replication/01_carbon_source_comparison.R."],
       [18, 86])
 
-# ---------------- S12 Pathways enriched for condition-dependent variants ----------------
+# ---------------- S13 Pathways enriched for condition-dependent variants ----------------
 #
 # THREE ARMS SHIP, not just the two the Results quote. The pooled arm is the instrument an
 # earlier draft used, and it FAILS on the Ras term (adjusted permutation P 0.159 against
@@ -651,8 +651,8 @@ for r in csv.DictReader(open(PW)):
 pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values() else 9,
                             float(str(x[12]).replace("<", "").replace("×10", "e")
                                   if str(x[12])[:1].isdigit() else 1)))
-sheet("S12 Condition pathways",
-      "Table S12. Pathways enriched for condition-dependent variants",
+sheet("S13 Condition pathways",
+      "Table S13. Pathways enriched for condition-dependent variants",
       "Every Gene Ontology biological-process and molecular-function term represented in "
       "the screen, tested for an excess of condition-dependent protein-altering (missense and "
       "nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
@@ -681,7 +681,7 @@ sheet("S12 Condition pathways",
        "glucose-specific signal."],
       [24, 46, 12, 11, 11, 13, 10, 11, 11, 11, 34, 13, 13, 13, 13, 13, 13, 11])
 
-# ---------------- S13 Opposing-effect gene enrichment ----------------
+# ---------------- S14 Opposing-effect gene enrichment ----------------
 # The functional enrichment of the 76 genes carrying variants with opposing effects.
 #
 # THE PERMUTATION IS THE REPORTED TEST, with the hypergeometric kept beside it as a
@@ -700,8 +700,8 @@ for r in sorted(csv.DictReader(open(GO)), key=lambda r: float(r["q_perm_all"])):
                 int(r["bg_hits"]), int(r["bg_n"]),
                 sig(r["q_perm_all"]), sig(r["q_hyper"]), r["genes"]])
     s13_sig += float(r["q_perm_all"]) < 0.05
-sheet("S13 Opposing-effect terms",
-      "Table S13. Functional enrichment of the genes carrying variants with opposing effects",
+sheet("S14 Opposing-effect terms",
+      "Table S14. Functional enrichment of the genes carrying variants with opposing effects",
       "Gene Ontology terms tested against the 76 genes that carry three or more "
       "significant protein-altering variants including at least one in each direction. "
       "The expected count and the reported Padj come from coverage-matched permutations: "
@@ -757,7 +757,7 @@ sheet("S4 Platform optimisation",
        "variation in copy number, despite the slightly higher red fraction on 2-micron."],
       [16, 18, 30, 14, 15, 22, 10, 20])
 
-# ---------------- S14 Natural variants ----------------
+# ---------------- S15 Natural variants ----------------
 # The 1,014 segregating variants the purifying-selection section counts: single focal
 # edit, FDR < 0.05, both directions.
 #
@@ -792,8 +792,8 @@ for r in sorted(csv.DictReader(open(NV)), key=lambda r: float(r["estimate"])):
                 sig(r["FDR"]), sig(r["MAF"]), int(r["AC"]),
                 int(r["n_het"]), int(r["n_hom"]),
                 {"TRUE": "yes", "FALSE": "no"}.get(r["essential"], "")])
-sheet("S14 Natural variants",
-      "Table S14. Naturally occurring variants with significant fitness effects",
+sheet("S15 Natural variants",
+      "Table S15. Naturally occurring variants with significant fitness effects",
       "Every variant that segregates among the 3,034 sequenced isolates, was installed "
       "by a guide carrying exactly one cytosine in the canonical editing window, and "
       "reached FDR < 0.05 in the screen. Ordered by effect, most depleting first. "
