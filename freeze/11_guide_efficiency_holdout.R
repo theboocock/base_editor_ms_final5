@@ -54,7 +54,11 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
 OUT  <- file.path(HERE, "data", "frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-f_mod <- file.path(PIPE, "data", "cache", "guide_efficiency_model_result.qs")
+## From the manifest build (build/00_guide_efficiency.R) since 2026-11-16, not the
+## pipeline cache. $MS_FINAL5_BUILD overrides, as in freeze/01.
+f_mod <- file.path(Sys.getenv("MS_FINAL5_BUILD",
+                              file.path(dirname(HERE), "base_editor_manifest", "build", "out")),
+                   "guide_efficiency_model_result.qs")
 f_sc  <- file.path(PIPE, "data", "cache", "crispr_tool_scores.csv")
 for (f in c(f_mod, f_sc)) if (!file.exists(f)) stop("[freeze/11] missing: ", f)
 

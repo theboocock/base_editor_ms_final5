@@ -196,8 +196,11 @@ rm(uni); invisible(gc())
 ## ── the small session tables, carried whole ────────────────────────────────
 ## Each is already small enough that a keep-list would cost more in maintenance than it
 ## saves in bytes.
+## guide_depletion comes from the manifest build (02_callset.R) since 2026-11-16;
+## rguide_df still from the pipeline cache.
 for (nm in c("rguide_df", "guide_depletion")) {
-  x <- as.data.table(qs2::qs_read(src(paste0(nm, ".qs"))))
+  f <- if (nm == "guide_depletion") file.path(BUILD, "guide_depletion.qs") else src(paste0(nm, ".qs"))
+  x <- as.data.table(qs2::qs_read(f))
   message(sprintf("[freeze01] %-16s %s rows x %d cols", nm,
                   format(nrow(x), big.mark = ","), ncol(x)))
   put(x, paste0(nm, ".qs"))
