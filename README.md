@@ -8,7 +8,7 @@ The manuscript tree, split from the annotation pipeline.
 this directory.** Every input the paper needs is either
 
 - `data/frozen/`   — built by `freeze/`, from the pipeline side of the split
-- `data/external/` — vendored published data, tracked in git, never regenerated
+- `data/external/` — vendored published data, never regenerated; not in git (45 MB): deposited on Zenodo with `data/frozen/`
 
 `freeze/` is the *only* code here allowed to reach into the parent repo. Run it
 once when the pipeline changes; after that this tree builds offline.
@@ -65,7 +65,7 @@ scripts read `data/cache`, and 91 of them read one file, `cbe_df.qs`.
 
     freeze/        builds data/frozen from the pipeline. Touches the parent repo.
     data/frozen/   the handoff. Not in git; rebuild with freeze/00_freeze_all.R
-    data/external/ vendored published data. In git.
+    data/external/ vendored published data. Not in git: Zenodo.
     _scaffolds/    shared constants and helpers (units, covariates, paths)
     analysis/      the paper's analyses
     figures/       one script per figure

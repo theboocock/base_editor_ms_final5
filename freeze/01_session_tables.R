@@ -74,7 +74,6 @@ HERE   <- dirname(dirname(normalizePath(sub("^--file=", "", grep("^--file=",
 source(file.path(dirname(sub("^--file=", "", grep("^--file=",
          commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
 PARENT <- PIPELINE_ROOT
-CACHE  <- file.path(PARENT, "data/cache")
 ## THE MAIN TABLE COMES FROM THE MANIFEST BUILD (since 2026-11-11). cbe_df and
 ## cbe_full_export are built by base_editor_manifest's `make main` from the pinned
 ## yeastannot/yeastedit/screenfit commits -- verified identical() to the 2026-10-22 split
@@ -84,7 +83,8 @@ CACHE  <- file.path(PARENT, "data/cache")
 ## from 2025_jan's cache. $MS_FINAL5_BUILD overrides the location.
 BUILD  <- Sys.getenv("MS_FINAL5_BUILD",
                      file.path(dirname(PARENT), "base_editor_manifest", "build", "out"))
-for (f in c("cbe_df.qs", "cbe_full_export.qs"))
+for (f in c("cbe_df.qs", "cbe_full_export.qs", "rguide_df.qs", "guide_depletion.qs",
+            "array_manifest.qs"))
   if (!file.exists(file.path(BUILD, f)))
     stop("[freeze01] missing ", file.path(BUILD, f),
          "\n  build it: cd base_editor_manifest && make main CACHE_TAG=<tag>", call. = FALSE)
@@ -144,7 +144,6 @@ ALIGNMENT_FEATURES <- c("aa_simpson_overall", "n_species_overall",
                         "codon_simpson_overall", "n_codon_species_overall")
 
 ## ── helpers ────────────────────────────────────────────────────────────────
-src <- function(x) file.path(CACHE, x)
 
 ## Prune to `keep`, asserting every name is present and every kept column survives the
 ## subset unchanged. A silently-missing column would be an all-NA predictor downstream,
@@ -196,10 +195,13 @@ rm(uni); invisible(gc())
 ## ── the small session tables, carried whole ────────────────────────────────
 ## Each is already small enough that a keep-list would cost more in maintenance than it
 ## saves in bytes.
-## guide_depletion comes from the manifest build (02_callset.R) since 2026-11-16;
-## rguide_df still from the pipeline cache.
+## Both from the manifest build (02_callset.R): guide_depletion since 2026-11-16,
+## rguide_df since 2026-11-17. The 2025_jan cache's rguide_df had the same 980 rows in the
+## same order and identical values on its 273 shared columns; it also carried 17
+## narrow/broad alignment columns and label_confident_null, read by nothing here, and
+## lacked the four Gini-Simpson columns.
 for (nm in c("rguide_df", "guide_depletion")) {
-  f <- if (nm == "guide_depletion") file.path(BUILD, "guide_depletion.qs") else src(paste0(nm, ".qs"))
+  f <- file.path(BUILD, paste0(nm, ".qs"))
   x <- as.data.table(qs2::qs_read(f))
   message(sprintf("[freeze01] %-16s %s rows x %d cols", nm,
                   format(nrow(x), big.mark = ","), ncol(x)))
@@ -208,15 +210,11 @@ for (nm in c("rguide_df", "guide_depletion")) {
 }
 
 ## ── the array manifest ─────────────────────────────────────────────────────
-## The one session object with no standalone cache file: load_data.R builds it by
-## calling load_array_manifest(), which reads data/arrays/ and the Twist order. Rebuilt
-## here through the package rather than copied out of the 809 MB session_data.qs, so the
-## frozen copy comes from the same code path the pipeline uses.
-message("[freeze01] building the array manifest ...")
-owd <- setwd(PARENT); on.exit(setwd(owd), add = TRUE)
-suppressPackageStartupMessages(devtools::load_all(PARENT, quiet = TRUE))
-manifest <- load_array_manifest()
-setwd(owd)
+## yeastedit's load_array_manifest(), saved by the build (00_guide_efficiency.R). Until
+## 2026-11-17 this script rebuilt it with devtools::load_all() on 2025_jan, unpinned code;
+## the build's copy is all.equal() to that one.
+message("[freeze01] reading the array manifest ...")
+manifest <- qs2::qs_read(file.path(BUILD, "array_manifest.qs"))
 message(sprintf("[freeze01] manifest: %s twist oligos, %s targeting, %s rguides",
                 format(nrow(manifest$twist_order), big.mark = ","),
                 format(length(manifest$targeting_guides), big.mark = ","),

@@ -21,9 +21,14 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
           commandArgs(FALSE), value = TRUE)[1])), ".."))
 OUT  <- file.path(HERE, "data", "frozen"); dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-SRC <- file.path(PIPE, "data", "121725_BE", "CBE_variant_statistic.csv")
-if (!file.exists(SRC)) stop("[freeze/06] missing pipeline input: ", SRC)
-d <- fread(SRC, select = c("guide", "chr", "CONSEQUENCE"))
+## Since 2026-11-17 from the manifest build's cbe_full_export (the design universe),
+## not 2025_jan's CBE_variant_statistic.csv, whose origin is untraced. Same 75 guides; the
+## vector's order differs, and its one reader uses it as a set (%chin%).
+BUILD <- Sys.getenv("MS_FINAL5_BUILD",
+                    file.path(dirname(PIPE), "base_editor_manifest", "build", "out"))
+SRC <- file.path(BUILD, "cbe_full_export.qs")
+if (!file.exists(SRC)) stop("[freeze/06] missing build input: ", SRC)
+d <- as.data.table(qs2::qs_read(SRC)$df)[, .(guide, chr, CONSEQUENCE)]
 rnd <- unique(d[chr == "rndmer" | CONSEQUENCE == "randomer"]$guide)
 stopifnot(length(rnd) > 0L, !anyNA(rnd))
 f <- file.path(OUT, "randomer_guides.qs")

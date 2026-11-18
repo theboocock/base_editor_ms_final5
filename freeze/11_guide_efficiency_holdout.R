@@ -56,10 +56,11 @@ dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
 ## From the manifest build (build/00_guide_efficiency.R) since 2026-11-16, not the
 ## pipeline cache. $MS_FINAL5_BUILD overrides, as in freeze/01.
-f_mod <- file.path(Sys.getenv("MS_FINAL5_BUILD",
-                              file.path(dirname(HERE), "base_editor_manifest", "build", "out")),
-                   "guide_efficiency_model_result.qs")
-f_sc  <- file.path(PIPE, "data", "cache", "crispr_tool_scores.csv")
+## The tool scores too, since 2026-11-17 (make crispr-scores), not 2025_jan's cache.
+BUILD <- Sys.getenv("MS_FINAL5_BUILD",
+                    file.path(dirname(HERE), "base_editor_manifest", "build", "out"))
+f_mod <- file.path(BUILD, "guide_efficiency_model_result.qs")
+f_sc  <- file.path(BUILD, "crispr_tool_scores.csv")
 for (f in c(f_mod, f_sc)) if (!file.exists(f)) stop("[freeze/11] missing: ", f)
 
 message("[freeze/11] reading the fitted result (59 MB)...")

@@ -42,8 +42,13 @@ HERE <- normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=",
 OUT  <- file.path(HERE, "data", "frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
-src <- file.path(PIPE, "data", "121725_BE", "CBE_longdata.qs")
-if (!file.exists(src)) stop("[freeze/12] missing pipeline input: ", src)
+## screenfit's build of the 121725 longdata (make -C screenfit longdata_121725),
+## identical() to 2025_jan's data/121725_BE/CBE_longdata.qs, which this read until
+## 2026-11-17. $MS_FINAL5_LONGDATA overrides.
+src <- Sys.getenv("MS_FINAL5_LONGDATA", file.path(dirname(HERE), "screenfit", "results",
+                  "screen_121725", "CBE_longdata.qs"))
+if (!file.exists(src)) stop("[freeze/12] missing ", src,
+                          "\n  build it: make -C screenfit longdata_121725", call. = FALSE)
 
 message("[freeze/12] reading CBE_longdata.qs (240 MB, legacy qs, ~4 min)...")
 L <- qs::qread(src)
