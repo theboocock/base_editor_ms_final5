@@ -83,7 +83,7 @@ figS_gene_level_repro <- function() {
     ggrepel::geom_text_repel(
       data = mark[alias == "UNG1"], aes(label = alias), size = 2.6, fontface = "italic",
       colour = "grey25", min.segment.length = 0, segment.colour = "grey70",
-      nudge_x = -1.4, nudge_y = 0.9) +
+      nudge_x = -1.4, nudge_y = 0.9, seed = 1) +   # unseeded, the label moved run to run
     annotate("text", x = lim[1], y = lim[2], hjust = 0, vjust = 1, size = 2.9,
              colour = "grey25", label = sprintf("r = %.2f", r_gene)) +
     scale_colour_manual(values = PATH_COL, drop = FALSE, name = NULL,
