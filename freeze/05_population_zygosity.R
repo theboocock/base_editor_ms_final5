@@ -37,7 +37,11 @@ source(file.path(dirname(sub("^--file=", "", grep("^--file=",
          commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
 PARENT <- PIPELINE_ROOT
 VCF    <- file.path(PARENT, "data/3000/output_multi_allelic.vcf.gz")
-CBE    <- file.path(PARENT, "data/cache/cbe_df.qs")
+## The variant universe comes from the manifest build's cbe_df, as in freeze/01, not
+## 2025_jan's July cache (changed 2026-11-17; the reachable vcf_id set is the same).
+BUILD  <- Sys.getenv("MS_FINAL5_BUILD",
+                     file.path(dirname(PARENT), "base_editor_manifest", "build", "out"))
+CBE    <- file.path(BUILD, "cbe_df.qs")
 OUT    <- file.path(HERE, "data/frozen")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
