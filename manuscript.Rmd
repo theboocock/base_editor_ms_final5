@@ -2163,12 +2163,37 @@ nonsynonymous variants in these genes significantly reduced growth
 (`r mfig("mating", "B")`). These growth-reducing variants may exert their effects by
 increasing basal signalling of the pheromone-response pathway.
 
+```{r ipl1-hdr-note, include=FALSE}
+## THE HDR RECOVERY OF W33*, added 2026-11-24. "Cas9 with a homology-directed repair
+## template" rather than "CRISPR validation": naming the template is what makes the second
+## method independent of the first, since HDR installs the substitution from a donor and so
+## carries none of base editing's 5-nt window, bystander or partial-editing caveats. The
+## gBlock pair is IPL1_W33X_gblock + IPL1_157486silent_gblock (same guide, differing only in
+## the template); design in data/external/coupled_crispr/results/ipl1_gblocks/.
+##
+## G116* IS DELIBERATELY NOT CLAIMED HERE YET. Installing it yielded no colonies on
+## induction (0 at 1:1,000 and 1:10,000) while transforming as efficiently as W33*
+## (2.0e7 in glucose for both), which would make it the converse of Q146* measured as
+## viability rather than as depletion -- past both reinitiation methionines, inside the
+## kinase domain. Two things hold it back:
+##   - IT IS A DIFFERENT GUIDE from W33* (TCGGTAAAGTTTATTGCGTT vs GGTTTCTTTGCTGCGGCGAA),
+##     so the >100-fold contrast is across guides. The same-guide control for G116* exists
+##     in the design (IPL1_157228silent_gblock) and its counts are not yet in hand; without
+##     it, efficient cutting with unrepaired breaks is not excluded.
+##   - The arrayed growth assay for these strains was still running on 2026-11-24.
+## The plate counts belong in analysis/11_validation_panel/editing_survival_counts.tsv as a
+## fourth batch (same glu/gal lethality readout, counts recorded verbatim there and
+## summarised by 03_editing_survival.R), so that any number quoted in the prose is computed
+## rather than typed. Nothing in this paragraph quotes them yet.
+```
+
 One gene with opposing variant effects was the essential Aurora kinase *IPL1*,
 in which an early premature stop (W33\*) unexpectedly increased growth
 (`r ipl1("pct", "%+.1f")`% per generation, *P*~adj~ `r ipl1("FDR")`;
 `r sfig("ipl1", "A")`). Complete loss of *IPL1* function is expected to be lethal,
-yet individual base editing readily produced viable colonies carrying W33\*, as
-confirmed by genotyping. Individual base-editing assays also
+yet viable colonies carrying W33\* were readily produced both by individual base
+editing and by Cas9 with a homology-directed repair template, in each case
+confirmed by sequencing. Individual base-editing assays also
 confirmed the growth benefit of W33\*, with targeted cultures growing faster than an
 editor-matched control (`r plgen("IPL1")`% per generation, t test,
 *P* = `r plp("IPL1")`) (`r sfig("ipl1", "B")`). By contrast, a
