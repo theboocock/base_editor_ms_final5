@@ -991,7 +991,7 @@ supp_figs <- c(
   "external", "volcano", "power", "validation", "hdr",
   "bystander", "offtarget", "ptc_position", "effectdist", "predictor_auroc", "ipl1",
   "scr1cons", "genescore",
-  "gal_condition"
+  "gal_condition", "nc_vs_nonsyn"
 )
 main_figs <- c("screen", "scr1", "ung1", "condition", "mating")
 ## MAIN-TEXT TABLES. Numbered by first mention like everything else, but unlike the
@@ -1983,7 +1983,7 @@ nonsynonymous variants in these genes (`r ncvs_pct("promoter_0_250")` versus
 `r ncvs_pct("promoter_0_250", "ref_pct")`, Fisher's exact test,
 *P*~adj~ = `r ncvs_q("promoter_0_250")`), whereas no other noncoding variant class in
 either essential or non-essential genes significantly exceeded the corresponding
-nonsynonymous depletion rate.
+nonsynonymous depletion rate (`r sfig("nc_vs_nonsyn")`).
 
 Depleted intronic variants were strongly concentrated at canonical splice signals
 (conserved sequence elements required for accurate intron removal). These sites comprised only
@@ -3058,6 +3058,12 @@ knitr::include_graphics("figures_final/supplementary/figS_ptc_position.png")
 
 **`r sfig_hdr("ptc_position")`. Position-dependent effects of premature stops.**
 Fraction of premature stops depleted against absolute distance from the C-terminus, in residues, for essential and non-essential genes. Bars are exact binomial 95% intervals; the dashed line marks the 20-residue window used in the main text.)---",
+  nc_vs_nonsyn = r"---(@@FENCE@@{r figS_nc_vs_nonsyn, echo=FALSE, out.width="100%", fig.align="center"}
+knitr::include_graphics("figures_final/supplementary/figS_nc_vs_nonsyn.png")
+@@FENCE@@
+
+**`r sfig_hdr("nc_vs_nonsyn")`. Noncoding depletion rates against the nonsynonymous rate in the same genes.**
+Odds of depletion for each noncoding subclass relative to nonsynonymous variants in genes of the same essentiality class, with unadjusted 95% confidence intervals; the dashed line marks equality with the nonsynonymous rate. Promoter variants in essential genes are the only subclass whose interval lies entirely above the line. Values at the right of each facet give the percentage of variants depleted in the subclass against the nonsynonymous reference. Significance quoted in the text is Benjamini–Hochberg adjusted across all twelve comparisons; the adjusted calls agree with the intervals shown in every cell.)---",
   effectdist = r"---(@@FENCE@@{r figS_effectdist, echo=FALSE, out.width="70%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_effect_distribution.png")
 @@FENCE@@
