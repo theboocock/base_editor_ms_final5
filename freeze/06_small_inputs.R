@@ -24,12 +24,19 @@ OUT  <- file.path(HERE, "data", "frozen"); dir.create(OUT, recursive = TRUE, sho
 ## Since 2026-11-17 from the manifest build's cbe_full_export (the design universe),
 ## not 2025_jan's CBE_variant_statistic.csv, whose origin is untraced. Same 75 guides; the
 ## vector's order differs, and its one reader uses it as a set (%chin%).
+##
+## SORTED, so the frozen file does not depend on the export's row order. Both readers use
+## it as a set -- figS_guide_model.R with %chin%, and 01_recovery_and_depletion.R
+## recomputes its own copy from guide_universe -- so the order was never observable, but it
+## WAS unstable: a clean rebuild (2026-11-24) produced the same 75 guides in a different
+## order than the working build, which is a byte difference in a frozen artifact with no
+## meaning behind it. Sorting removes the only way this file can differ between runs.
 BUILD <- Sys.getenv("MS_FINAL5_BUILD",
                     file.path(dirname(PIPE), "base_editor_manifest", "build", "out"))
 SRC <- file.path(BUILD, "cbe_full_export.qs")
 if (!file.exists(SRC)) stop("[freeze/06] missing build input: ", SRC)
 d <- as.data.table(qs2::qs_read(SRC)$df)[, .(guide, chr, CONSEQUENCE)]
-rnd <- unique(d[chr == "rndmer" | CONSEQUENCE == "randomer"]$guide)
+rnd <- sort(unique(d[chr == "rndmer" | CONSEQUENCE == "randomer"]$guide))
 stopifnot(length(rnd) > 0L, !anyNA(rnd))
 f <- file.path(OUT, "randomer_guides.qs")
 qs2::qs_save(rnd, f)
