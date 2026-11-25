@@ -96,86 +96,67 @@ def vgedit(label):  return IDENT.get(label, {}).get("gEdit", "")
 # comes from -- so the strains the paper reports were missing while pilot isolates
 # ("IPL1 edit isolate 3", "THS1 het sites", "175-1") that appear nowhere were listed.
 #
-# Three base strains, the editor-only controls, then the 20 panel strains. Panel strains
-# are identified by the VARIANT they carry and by gEdit, which is the key that joins them
-# to the guide array in table S5; their individual strain IDs are not recorded here.
-panel = list(IDENT.values())
+# The base strains, the editor/reporter strains, and nothing else.
+#
+# THE ARRAYED PANEL IS NOT LISTED, and YLK3371 onwards are gone with it (user,
+# 2026-11-24): "i just transformed and did the experiment didn't save them". The editor-only
+# controls and the 20 reconstructed variants were transformants assayed directly off the
+# transformation plate, never archived, so there is no strain for a reader to request. A
+# strain table that lists them implies a collection that does not exist, and the IDs
+# YLK3371-YLK3392 were assigned here rather than in the lab's own records. What those
+# cultures were is still recoverable: the panel is table S7 (guide, variant, gEdit) and
+# table S8 genotypes individual colonies from it.
 
 G3323 = "MATa met15\u0394 his3\u03941 leu2\u03940 ura3\u03940 nej1\u0394::randomer"
-## The panel strains are YLK3353 with one edit installed, so their genotype is YLK3353's
-## chromosomal markers, the edited allele, and the two plasmids: the editor on GG166
-## (LEU2) and that variant's guide on GG203 (URA3). User, 2026-10-11. Written out here
-## rather than left blank -- it is the same string twenty times with one allele changed,
-## and leaving it to be filled by hand is how twenty near-identical genotypes drift.
-## IT IS THE INTENDED GENOTYPE. Table S8 genotypes individual colonies and not every one
-## carries the edit; this column says what the strain was built to be.
-G3353_CHR = G3323
+## G3353_CHR went with the panel rows: it existed only to write out the twenty
+## near-identical intended genotypes (YLK3353's markers + the edited allele + the two
+## plasmids), and nothing else referenced it.
+##
+## THE gEdit COLUMN WENT TOO. It was the key joining a panel row to the guide array in
+## table S5; with the panel gone it is "-" in all seven remaining rows, and a column of
+## dashes invites the reader to look for a key that is not there. gEdit still appears
+## where it means something: tables S5, S7 and S8.
 s1 = [
- ["YLK3323", "SP7", "BY4741", G3323, "-", "-", "-", "Parent for the base-editing screen",
+ ["YLK3323", "SP7", "BY4741", G3323, "-", "-", "Parent for the base-editing screen",
   "Nej1 deficient, so non-homologous end joining is disabled"],
  ["YLK3353", "YLC167", "YLK3323",
   "MATa met15\u0394 his3\u03941 leu2\u03940 [GG166 LEU2] ura3\u03940 nej1\u0394::randomer",
-  "GG166", "-", "-",
+  "GG166", "-",
   "Base-editor strain: pooled screen and arrayed validation", "Editor carried on a plasmid, LEU2 selection"],
  ["YLK3332", "LY60", "YJbo428",
   "MATa met15\u0394 leu2\u03940 his3\u03941 ura3\u03940 5'Can1::HIS3MX "
   "nej1\u0394::randomer [PLK77 LEU2]",
-  "PLK77 + GG203", "-", "-",
+  "PLK77 + GG203", "-",
   "Cas9 guide-depletion screen; CRISPR-directed homologous recombination validation "
   "screen (table S9)",
   "Galactose-inducible Cas9; separate lineage from YLK3323. The depletion screen carries "
   "the genome-wide GG203 library rather than the HDR guide set. User, 2026-11-11"],
  ["YLK3368", "YJbo496", "2525 (BY4741)", "2525 (BY4741)", "GG166 (BE3)",
-  "none (no guide)", "-",
+  "none (no guide)",
   "Reference for both growth comparisons: the UNG1 arm of ung1-delta vs UNG1, and the BE3 arm of BE3 vs Cas9",
   "Carries the editor but no guide, so growth reflects the editor alone. The 496 in the plate-image filenames"],
  ["YLK3367", "YJbo526", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 (BE3)",
-  "none (no guide)", "-", "ung1-delta arm of ung1-delta vs UNG1",
+  "none (no guide)", "ung1-delta arm of ung1-delta vs UNG1",
   "Also carries BE3: both sides of this comparison have the editor, so it isolates the effect of losing Ung1"],
- ["YLK3370", "YJbo554", "2525 (BY4741)", "2525 (BY4741)", "GG166 + GG204", "ADE1 stop", "-",
+ ["YLK3370", "YJbo554", "2525 (BY4741)", "2525 (BY4741)", "GG166 + GG204", "ADE1 stop",
   "ADE1 editing reporter, UNG1 wild-type arm",
   "Wild-type counterpart of YLK3369 by symmetry; the source table gives no description for this strain"],
  ["YLK3369", "YJbo552", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 + GG204",
-  "ADE1 stop", "-", "ADE1 editing reporter, ung1-delta arm",
+  "ADE1 stop", "ADE1 editing reporter, ung1-delta arm",
   "Labelled UNG1_* in the plate images"],
- ["YLK3371", "GG203-1", "YLK3353", f"{G3353_CHR} [GG166 LEU2] [GG203 URA3]",
-  "GG166 + empty GG203", "none (editor only)", "-",
-  "Editor-only control, arrayed panel", "Carries the editor and an empty guide vector, so it controls for the editor's own cost"],
- ["YLK3372", "GG203-2", "YLK3353", f"{G3353_CHR} [GG166 LEU2] [GG203 URA3]",
-  "GG166 + empty GG203", "none (editor only)", "-",
-  "Editor-only control, arrayed panel", "Excluded from contrasts: failed control clone"],
 ]
-## STRAIN IDS ARE YLK3371-YLK3392, the two editor-only controls first and then the panel
-## in PANEL ORDER -- the order the panel was built and the order panel_order carries in
-## 11_validation_panel. User, 2026-10-11. The rows are listed in that order too, rather
-## than alphabetically by variant as before: a strain table whose ID column does not
-## run in sequence invites the reader to wonder which column is the key.
-ORDER = {r["label"]: int(r["panel_order"])
-         for r in csv.DictReader(open(f"{ROOT}/results/11_validation_panel/"
-                                      "01_guide_estimates/validation_guide_estimates.csv"))}
-missing_order = set(IDENT) - set(ORDER)
-if missing_order:
-    raise SystemExit(f"panel strains with no panel_order: {sorted(missing_order)}")
-for r in sorted(panel, key=lambda r: ORDER[r["label"]]):
-    allele = r["variant"].replace(" ", "-")
-    s1.append([f"YLK{3372 + ORDER[r['label']]}", "", "YLK3353",
-               f"{G3353_CHR} {allele} [GG166 LEU2] [GG203-{allele} URA3]",
-               "GG166 + GG203 carrying this variant's guide (table S7)",
-               r["variant"], r["gEdit"],
-               "Arrayed validation panel (tables S7, S8)",
-               f'{r["consequence"]}; screen effect {r["screen_pct_per_gen"]}%/gen, FDR {r["screen_FDR"]}'])
 
 sheet("S1 Strains", "Table S1. Yeast strains used in this study",
-      "Three base strains, the editor-only controls, and the individually reconstructed "
-      "variants of the arrayed validation panel. Panel strains are identified by the "
-      "variant they carry and by gEdit, the key that joins them to the guide array in "
-      "table S5, and the guide itself is given in table S7. Yellow cells are to be "
-      "completed.",
+      "The archived strains used in this study: the screen parent and its base-editor "
+      "derivative, the Cas9 strain, and the editor-only and ADE1-reporter strains behind "
+      "the editor-cost and editing-rate comparisons. Cultures of the arrayed validation "
+      "panel were assayed directly after transformation and not archived, so they are not "
+      "listed here; the panel is given in table S7 and genotyped in table S8. Yellow cells "
+      "are to be completed.",
       ["Strain ID", "Alias", "Parent", "Genotype", "Plasmid(s)", "Variant installed",
-       "gEdit", "Used for", "Notes"],
+       "Used for", "Notes"],
       s1,
-      ["Base-strain genotypes and plasmid identities: user, 2026-10-08. "
-       "Panel and control strain IDs (YLK3371-YLK3392): user, 2026-10-11.",
+      ["Base-strain genotypes and plasmid identities: user, 2026-10-08.",
        "The UNG1 strains are in the 2525 (BY4741) background, which has NEJ1 intact, "
        "unlike the YLK3323 lineage the screen runs in.",
        "Two growth comparisons are made, and BOTH sides of each carry an editor. "
@@ -184,14 +165,14 @@ sheet("S1 Strains", "Table S1. Yeast strains used in this study",
        "isolates the deaminase, and that Cas9 comparator is not yet listed here. "
        "Neither pair carries a guide. The ADE1 reporter pair (YLK3369, YLK3370) adds "
        "GG204 to read out editing rather than growth.",
-       "Panel strains: results/11_validation_panel/06_panel_identity "
-       "(same variant naming as the figures).",
-       "Panel genotypes are the INTENDED genotype: YLK3353 plus the edited allele and "
-       "the two plasmids. Table S8 genotypes individual colonies of these strains, and "
-       "not every colony carries the edit.",
+       "The arrayed panel's cultures, including the two editor-only controls, were "
+       "transformants of YLK3353 assayed off the transformation plate and were not kept "
+       "as strains (user, 2026-11-24), so no strain can be requested for them. Each is "
+       "identified instead by the variant it carries: table S7 gives the guide and gEdit, "
+       "and table S8 the genotype of individual colonies.",
        "Pilot and isolate-level cultures that appear in the plate-reader metadata but "
        "nowhere in the paper are deliberately not listed."],
-      [12, 10, 12, 54, 22, 24, 22, 44, 50],
+      [12, 10, 12, 54, 22, 24, 44, 50],
       fill_cols=("Genotype", "Alias"))
 
 # ---------------- S2 Plasmids ----------------
