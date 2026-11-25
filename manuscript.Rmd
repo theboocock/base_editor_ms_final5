@@ -1004,7 +1004,7 @@ main_tabs <- c("purifying")
 ## rule as the figures, but they have no caption block in this document, so stab() emits
 ## plain text rather than a link: there is no anchor in this file to point at.
 supp_tabs <- c("strains", "plasmids", "primers",
-               "platform_opt", "array",
+               "platform_opt", "array", "sequenced_samples",
                "validation_panel", "sanger", "hdr_variants", "predictor_auroc",
                "gene_scores", "condition_variants", "condition_pathways", "opposing_go",
                "natural_variants")
@@ -1465,7 +1465,7 @@ and retained at least 8 &times; 10^8^ cells at each passage, corresponding to
 sampled cultures before BE3 induction (T0) and every 24 hours for four days following
 induction (T1-T4). The entire induction was performed twice independently. Sequencing
 these samples allowed us to measure how the abundance of each guide changed over time
-(`r sfig("screen_design", "A")`).
+(`r sfig("screen_design", "A")`, `r stab("sequenced_samples")`).
 
 ```{r auprc-rows, include=FALSE}
 ## Deployed targeting predictor is the refit XGBoost model: guide_efficiency_flags.R
@@ -2917,6 +2917,12 @@ guide passed the activity filter and returned an estimate, and the measured fitn
 effect. Every oligonucleotide shares the same constant flanks either side of the spacer,
 which are given once in the legend rather than repeated per row. Shipped as a
 tab-separated file rather than a worksheet because of its size.)---",
+  sequenced_samples = r"---(**`r stab_hdr("sequenced_samples")`. Sequenced samples and
+their archive accessions.** Every amplicon FASTQ pair generated for this project: run,
+batch, sample, the experiment and timepoint it belongs to, its role in the paper, the file
+names, and the BioProject, BioSample and SRA run accessions where deposited. Samples
+marked as not analysed are sequenced material that no analysis in this paper reads; the
+runs still to be deposited are marked as such.)---",
   validation_panel = r"---(**`r stab_hdr("validation_panel")`. Individually reconstructed
 variants, measured by two independent readouts.** The `r pl("n_strains", "%d")` variants
 rebuilt one at a time, with the pooled screen estimate alongside the plate-reader growth

@@ -382,6 +382,51 @@ for lab in sorted(plate, key=lambda L: float(plate[L]["screen_pct"])):
                gen(p_["hi"]), p_["n_clone"], sig(p_["p_adj"]),
                p_.get("agree", ""), num(c_.get("survival"), 3),
                num(c_.get("ci_lo"), 3), num(c_.get("ci_hi"), 3)])
+# ---------------- S6 Sequenced samples ----------------
+## THE TAB THE NUMBERING ALREADY RESERVED. Every sheet from S7 on was labelled one past its
+## own citation order -- validation_panel is the sixth table cited and sat in a tab called
+## S7 -- because S6 was left for the sequenced-sample table and never built, while
+## build_sequencing_samples.py's docstring said it "Feeds the sequenced-samples tab of
+## supplementary_tables.xlsx". Adding it here makes the labels and the manuscript's
+## first-mention numbering agree again; it is cited where the screen's sequencing is
+## described.
+##
+## ALL 45 PAIRS, NOT THE 17 DEPOSITED. The table's job is to say what was sequenced and
+## where each pair ended up, so the undeposited runs have to appear: a table of only the
+## deposited ones cannot be used to check that nothing is missing. The accessions come from
+## reports/sra_submission/accessions.tsv, joined in by build_sequencing_samples.py.
+SEQ = f"{ROOT}/data/external/sequencing/sequencing_samples.csv"
+seqrows = list(csv.DictReader(open(SEQ)))
+SUB_LABEL = {"1": "Deposited (submission 1)", "2 (planned)": "To be deposited"}
+s6 = [[r["run"], r["batch"], r["sample"], r["experiment"] or "Not analysed",
+       r["label"], r["role"], r["fastq_r1"], r["fastq_r2"],
+       SUB_LABEL.get(r["sra_submission"], r["sra_submission"]),
+       r["bioproject"], r["biosample"], r["run_accession"], r["note"]]
+      for r in seqrows]
+n_dep = sum(1 for r in seqrows if r["run_accession"])
+if n_dep != 17:
+    raise SystemExit(f"S6: expected 17 rows with a run accession, found {n_dep}")
+sheet("S6 Sequenced samples", "Table S6. Sequenced samples and their archive accessions",
+      "Every amplicon FASTQ pair generated for this project, across the four sequencing "
+      "runs, with the experiment and timepoint it belongs to, its role in this paper, and "
+      "its archive accessions. Seventeen pairs -- the two base-editor screen replicates, "
+      "the Cas9 guide-depletion screen and the glucose arm -- are deposited under "
+      "BioProject PRJNA1560237; the remainder are sequenced material that no analysis in "
+      "this paper reads, held for a later submission. Run 071726 was never analysed and "
+      "its experiment and timepoint are not recorded anywhere, so they are left blank "
+      "rather than guessed.",
+      ["Sequencing run", "Batch", "Sample", "Experiment", "Timepoint", "Role in this paper",
+       "FASTQ R1", "FASTQ R2", "Deposition", "BioProject", "BioSample", "SRA run", "Notes"],
+      s6,
+      ["Source: data/external/sequencing/sequencing_samples.csv "
+       "(build_sequencing_samples.py, from the FASTQ folders, screenprep's batch configs "
+       "and reports/sra_submission/accessions.tsv).",
+       "Accessions were returned by NCBI on 2026-11-24 under submission SUB16627970. "
+       "Release is held until 2027-09-24, so the records are not yet public.",
+       "Timepoint labels are screenprep's own (for example 72gal = 72 h after galactose "
+       "induction, 72glu = the uninduced glucose reference), as used by the count model."],
+      [14, 10, 20, 26, 12, 38, 30, 30, 24, 14, 14, 14, 30])
+
 sheet("S7 Validation panel", "Table S7. Individually reconstructed variants: two independent readouts",
       "The 20 variants rebuilt one at a time, ordered by screen effect: ten significantly "
       "depleted and ten significantly enriched. The guide each strain was built with is "
