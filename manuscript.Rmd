@@ -2374,8 +2374,10 @@ repository URLs.
 TWO THINGS MUST HAPPEN BEFORE THIS STATEMENT IS TRUE FOR A READER:
   - RELEASE IS HELD AT 2027-09-24. The runs are private until then, so these accessions
     resolve to nothing; NCBI has to be told to release them when the paper publishes.
-  - SAMN65127016-18 (the three Cas9 depletion runs) registered `strain` as the literal
-    token <CAS9_STRAIN>; they need correcting to YLK3332 in the Submission Portal.
+  - UNCONFIRMED: in the first returned BioSample table SAMN65127016-18 (the three Cas9
+    depletion runs) showed <CAS9_STRAIN> in the Strain column, where the local sheet has
+    YLK3332. The later views carry no Strain column and the records are ToBeReleased, so
+    this can only be checked in the Submission Portal.
   See baseeditor/reports/sra_submission/README.md. -->
 
 Raw sequencing reads from the pooled screens are deposited in the NCBI Sequence Read
