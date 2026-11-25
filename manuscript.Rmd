@@ -2367,12 +2367,19 @@ The authors have no competing interests.
 
 # Data and materials availability
 
-<!-- DRAFT 2026-11-14. Bracketed fields are placeholders until the accessions and DOIs
-exist: the SRA BioProject (submission of 11-11 awaiting confirmation; the glucose-arm
-batch is not in it), the Zenodo DOIs, and the public repository URLs. -->
+<!-- DRAFT 2026-11-14, SRA accessions filled 2026-11-24. The BioProject and its 17 runs
+(SRR41689381-SRR41689397) are registered and DO include the glucose arm, which an earlier
+version of this note said they did not. Still bracketed: the Zenodo DOIs and the public
+repository URLs.
+TWO THINGS MUST HAPPEN BEFORE THIS STATEMENT IS TRUE FOR A READER:
+  - RELEASE IS HELD AT 2027-09-24. The runs are private until then, so these accessions
+    resolve to nothing; NCBI has to be told to release them when the paper publishes.
+  - SAMN65127016-18 (the three Cas9 depletion runs) registered `strain` as the literal
+    token <CAS9_STRAIN>; they need correcting to YLK3332 in the Submission Portal.
+  See baseeditor/reports/sra_submission/README.md. -->
 
 Raw sequencing reads from the pooled screens are deposited in the NCBI Sequence Read
-Archive under BioProject [PRJNA accession]. Processed data, including the per-sample
+Archive under BioProject PRJNA1560237. Processed data, including the per-sample
 guide and barcode count tables, the guide- and variant-level effect estimates, and the
 frozen inputs from which every figure, table and number in this paper is generated, are
 deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenodo
