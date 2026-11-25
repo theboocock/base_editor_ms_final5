@@ -2918,11 +2918,10 @@ effect. Every oligonucleotide shares the same constant flanks either side of the
 which are given once in the legend rather than repeated per row. Shipped as a
 tab-separated file rather than a worksheet because of its size.)---",
   sequenced_samples = r"---(**`r stab_hdr("sequenced_samples")`. Sequenced samples and
-their archive accessions.** Every amplicon FASTQ pair generated for this project: run,
-batch, sample, the experiment and timepoint it belongs to, its role in the paper, the file
-names, and the BioProject, BioSample and SRA run accessions where deposited. Samples
-marked as not analysed are sequenced material that no analysis in this paper reads; the
-runs still to be deposited are marked as such.)---",
+their archive accessions.** The seventeen amplicon FASTQ pairs deposited for this paper --
+the two base-editor screen replicates, the Cas9 guide-depletion screen and the glucose arm
+-- with run, batch, sample, the experiment and timepoint each belongs to, its role in the
+analysis, the file names, and its BioProject, BioSample and SRA run accessions.)---",
   validation_panel = r"---(**`r stab_hdr("validation_panel")`. Individually reconstructed
 variants, measured by two independent readouts.** The `r pl("n_strains", "%d")` variants
 rebuilt one at a time, with the pooled screen estimate alongside the plate-reader growth
