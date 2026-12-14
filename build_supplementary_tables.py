@@ -10,16 +10,19 @@ One workbook, one tab per table, numbered to match stab() in manuscript.Rmd:
   S7 Validation   the 20 reconstructed variants, their guides and both readouts
   S8 Sanger       per-colony genotyping of those strains
   S9 HDR          variants re-made by CRISPR-directed homologous recombination
-  S10 AUROC        discrimination of each variant-effect predictor
+  S10 AUROC       discrimination of each variant-effect predictor
+  S11 Noncoding   each noncoding subclass against the nonsynonymous rate in the same genes
 
 THE NUMBERS COME FROM THE TEXT, NOT FROM THIS FILE. stab() in manuscript.Rmd assigns
 them lazily in order of first mention, and line 1893 cites strains, plasmids, primers
 and platform optimisation as one group before anything else, so the array is S5 rather
 than S4. The tab names were written when the platform table did not exist and were a
 table out from S5 on: the workbook called the array S4 while the text called it S5, and
-every "key to table S4" pointed at the platform tab. Renumbered 2026-10-11. If a new
-table is cited earlier than an existing one, these names move again -- check them
-against the rendered manuscript, not against this list.
+every "key to table S4" pointed at the platform tab. Renumbered 2026-10-11, and again on
+2026-12-07 when the noncoding-vs-nonsynonymous comparison became table S11 and pushed the
+five tables after it up by one. If a new table is cited earlier than an existing one,
+these names move again -- check them against the rendered manuscript, not against this
+list.
 
 SCOPE: the STE7/STE11 bench panel is deliberately excluded from both the strain and
 the primer tabs (the pz_plate_oct01 run and results/ste_validation/). That work is
@@ -275,7 +278,49 @@ s3.append(s3row("REV_BE_1stAmp", "reverse",
                 NEXTERA_R2 + "ATAGGGCGAATTGGTAGCTC", "barcode sequencing",
                 "Step 1 amplicon PCR; adds the Nextera Read 2 adapter"))
 
-sheet("S3 Primers", "Table S3. Primers used in this study",
+## ---- the two IPL1 HDR repair templates ------------------------------------------
+## NOT A TABLE OF THEIR OWN (user, 2026-12-07). Two rows do not earn a supplementary
+## number, and this tab already carries eleven oligos that are not genotyping primers --
+## the library-amplification and barcode-sequencing sets, which sit here with "-" in every
+## primer-specific column. These extend that pattern. The title stays plain
+## ("Oligonucleotides used in this study", user 2026-12-08: the longer one was too much);
+## the legend is where the last two rows are explained as repair templates.
+##
+## THEY GO HERE RATHER THAN IN S2 because S2's "Sequence" column holds Benchling links
+## while this one holds the sequence itself, and a reader who wants a repair template
+## wants the 301 nt, not a link.
+##
+## WHICH DESIGN, AND WHY THE ASSERTION BELOW. `IPL1_W33X_gblock` names TWO DIFFERENT
+## SEQUENCES in that directory: twist_order_301.csv (guide GGCGAATGGGATATTCTCCA, the stop
+## installed as CC>TT at chrXVI 157495/157496, PAM left intact) and twist_order_FINAL.csv
+## /FINAL_manifest.csv (guide GGTTTCTTTGCTGCGGCGAA, a single C>T at 157495 plus a
+## PAM-killing G157486A). Sanger genotyping of the 2026-11-03 colonies settles it: all
+## four W33* colonies read TT at 157495/157496 and an unchanged G at 157486, which only
+## the 301 design can produce. Its matched control is IPL1_R34silent_CGT_gblock
+## (twist_order_R34silent.csv, R34 AGA>CGT at 157492/157494) -- the same guide, and a
+## block that FINAL_manifest.csv does not list at all. The guards below pin both
+## sequences, so pointing this at the FINAL file stops the build rather than silently
+## publishing the template that was designed instead of the one that was used.
+GBK = f"{ROOT}/data/external/coupled_crispr/results/ipl1_gblocks"
+def gblock(fname, name, must_contain):
+    seq = next(r["Sequence"] for r in csv.DictReader(open(f"{GBK}/{fname}"))
+               if r["Name"] == name).upper()
+    if len(seq) != 301 or must_contain not in seq:
+        raise SystemExit(f"S3: {name} in {fname} is not the design the IPL1 colonies "
+                         f"carry (expected 301 nt containing {must_contain})")
+    return seq
+IPL1_GUIDE = "GGCGAATGGGATATTCTCCA"
+for nm, fn, key, purpose in (
+    ("IPL1_W33X_gblock", "twist_order_301.csv", "ATATTCTTTATGG",
+     "CRISPR-HDR repair template installing IPL1 W33* (chrXVI 157495 C>T and 157496 C>T, "
+     "codon 33 TGG>TAA); guide " + IPL1_GUIDE),
+    ("IPL1_R34silent_CGT_gblock", "twist_order_R34silent.csv", "ATATACGCCATGG",
+     "Matched synonymous control for IPL1_W33X_gblock on the same guide (chrXVI 157492 "
+     "T>A and 157494 T>G, codon 34 AGA>CGT, no amino-acid change)")):
+    s3.append(s3row(nm, "-", gblock(fn, nm, key), "IPL1 HDR repair template", purpose))
+
+sheet("S3 Oligos",
+      "Table S3. Oligonucleotides used in this study",
       "Primers are listed as forward/reverse pairs, one pair per amplicon, and each pair "
       "is named by the variant it genotypes rather than by the internal amplicon label. "
       "The final rows are the library-amplification and amplicon-sequencing oligonucleotides. "
@@ -283,8 +328,10 @@ sheet("S3 Primers", "Table S3. Primers used in this study",
       "barcode, and 6 to 12 in the seven sequencing forward primers, which are pooled so "
       "that the random run serves as both the unique molecular identifier and the "
       "base-diversity stagger. Melting temperature, GC content and product size are not "
-      "defined for these and are given as a dash.",
-      ["Primer name", "Direction", "Sequence (5'->3')", "Length (nt)", "Tm (°C)",
+      "defined for these and are given as a dash. The last two rows are not oligonucleotides "
+      "but the two 301-nt synthetic DNA fragments used as CRISPR-HDR repair templates at "
+      "IPL1, each carrying its guide and a 121-bp homology arm.",
+      ["Name", "Direction", "Sequence (5'->3')", "Length (nt)", "Tm (°C)",
        "GC (%)", "Variant genotyped", "gEdit (key to table S5)", "Amplicon",
        "Product size (bp)", "Purpose"],
       s3,
@@ -293,10 +340,17 @@ sheet("S3 Primers", "Table S3. Primers used in this study",
       # opened -- s3 is built from validation_primers.csv plus the hardcoded library and
       # sequencing oligos below. It was a reader-visible claim pointing at nothing, which
       # is the seventh of these found in this file; the other six went during the port.
-      ["Source: results/11_validation_panel/02_primer_design/validation_primers.csv.",
-       "Tm and GC are as reported by the Primer3 design run; all pairs were unique in the genome."],
-      [26, 10, 28, 11, 9, 9, 24, 24, 14, 13, 50],
-      fill_cols=("Primer name", "Sequence (5'->3')", "Length (nt)", "Tm (°C)", "GC (%)",
+      ["Source: results/11_validation_panel/02_primer_design/validation_primers.csv; the "
+       "two repair templates from data/external/coupled_crispr/results/ipl1_gblocks/.",
+       "Tm and GC are as reported by the Primer3 design run; all pairs were unique in the genome.",
+       "The two repair templates share the guide GGCGAATGGGATATTCTCCA (protospacer "
+       "chrXVI:157478-157497, PAM TGG at 157498-157500), so the allele and its synonymous "
+       "control are cut at the same base pair and differ only in the template. Neither "
+       "alters the PAM; each blocks re-cutting by recoding the seed. Their installed "
+       "changes do not overlap: the W33* template alters protospacer positions 18 and 19 "
+       "and the control positions 15 and 17."],
+      [26, 10, 34, 11, 9, 9, 24, 24, 22, 13, 50],
+      fill_cols=("Name", "Sequence (5'->3')", "Length (nt)", "Tm (°C)", "GC (%)",
                  "Product size (bp)"))
 
 # ---------------- S4 Array (legend only; the table itself is a flat file) ----------------
@@ -549,7 +603,74 @@ sheet("S10 Predictor AUROC",
        "Padj is Benjamini-Hochberg across the predictors within a stratum."],
       [14, 22, 20, 14, 22, 11, 11, 9, 13, 13, 16, 18])
 
-# ---------------- S11 Gene scores ----------------
+## Numeric rounding that tolerates a blank cell. Used by S11 onward.
+def f2(v, nd=2):
+    try: return round(float(v), nd)
+    except (TypeError, ValueError): return ""
+
+# ---------------- S11 Noncoding subclass vs nonsynonymous ----------------
+# THE TWELVE COMPARISONS BEHIND ONE SENTENCE. The noncoding section says promoter
+# variants in essential genes are the only noncoding subclass depleted more often than
+# nonsynonymous variants in the same genes; the second half of that claim is a statement
+# about twelve tests at once, and until now eleven of them shipped nowhere.
+#
+# A TABLE RATHER THAN A FOREST PLOT (user, 2026-12-07). The figure that carried this
+# until now, figS_nc_vs_nonsyn.R, showed odds ratios with intervals but no denominators,
+# so a reader could not see that intron rests on 182 variants while the promoter row
+# rests on 1,757 -- which is the whole reason intron's interval is wide. A table carries
+# the counts and the test in the same place.
+#
+# THE REPORTED TEST ONLY. Fisher's exact on the subclass against the nonsynonymous
+# reference within the same essentiality class, BH-adjusted across all twelve. The source
+# CSV also carries an editing-covariate-adjusted LRT (`or_cov`, `wald_q_cov`); it is a
+# sensitivity analysis the text does not quote, and it is deliberately not shown here
+# (user, 2026-12-07). It disagrees with the Fisher test in one cell -- the non-essential
+# promoter row clears the rule at Padj 0.031 under adjustment and not at all without it
+# -- so printing it beside the sentence it qualifies would raise a question the paper
+# does not take up.
+NCVS = f"{ROOT}/results/08_noncoding/03_subclass_rate_adjustment/subclass_vs_nonsynonymous.csv"
+NCVS_LAB = {"promoter \u2264250 bp": "promoter 0-250 bp"}
+s11 = []
+for r in sorted(csv.DictReader(open(NCVS)),
+                key=lambda r: (r["essential"] != "TRUE", -float(r["or"]))):
+    s11.append(["essential" if r["essential"] == "TRUE" else "non-essential",
+                NCVS_LAB.get(r["label"], r["label"]),
+                int(r["n"]), int(r["n_dep"]), f2(r["pct"]),
+                int(r["ref_n"]), int(r["ref_dep"]), f2(r["ref_pct"]),
+                f2(r["or"], 3), f2(r["lo"], 3), f2(r["hi"], 3),
+                sig(r["p"]), sig(r["q"])])
+if len(s11) != 12:
+    raise SystemExit(f"S11: expected 12 comparisons, found {len(s11)}")
+_up = [x for x in s11 if x[8] > 1 and float(x[12]) < 0.05]
+if len(_up) != 1 or _up[0][1] != "promoter 0-250 bp" or _up[0][0] != "essential":
+    raise SystemExit("S11: the legend says the essential promoter row is the only "
+                     f"subclass above the nonsynonymous rate; found {[(x[0], x[1]) for x in _up]}")
+sheet("S11 Noncoding vs nonsyn",
+      "Table S11. Each noncoding subclass against the nonsynonymous rate in genes of the "
+      "same essentiality class",
+      "The twelve comparisons behind the statement that promoter variants in essential "
+      "genes are the only noncoding subclass depleted more often than nonsynonymous "
+      "variants in the same genes. Within each essentiality class every noncoding "
+      "subclass is tested against the nonsynonymous variants in genes of that class, "
+      "which is why the reference counts repeat down each block. Ordered by odds ratio, "
+      "essential genes first.",
+      ["Gene class", "Noncoding subclass", "n variants", "n depleted", "% depleted",
+       "n nonsynonymous", "n nonsynonymous depleted", "% nonsynonymous depleted",
+       "Odds ratio", "OR 95% lo", "OR 95% hi", "Fisher P", "Fisher Padj"],
+      s11,
+      ["Source: 08_noncoding/03_subclass_rate_adjustment/subclass_vs_nonsynonymous.csv, "
+       "built by analysis/08_noncoding/03_subclass_rate_adjustment.R.",
+       "Depleted means FDR < 0.05 and a negative effect, the same call the rest of the "
+       "paper uses. Intervals are exact (Fisher) and unadjusted; Padj is "
+       "Benjamini-Hochberg across all twelve comparisons.",
+       "The promoter class is the pooled 0-250 bp class the noncoding section reports, "
+       "not the 0-100 / 100-250 split the annotation carries. Functional RNA genes are "
+       "absent because the essentiality annotation covers protein-coding genes only.",
+       "Eight of the twelve are significant in the opposite direction, depleted less "
+       "often than nonsynonymous variants in the same genes."],
+      [14, 20, 11, 12, 12, 17, 24, 24, 11, 11, 11, 12, 13])
+
+# ---------------- S12 Gene scores ----------------
 # THE GENE SCORE ITSELF, which the gene-level section rests on and which shipped nowhere
 # until now: the section quotes three counts and fig. S19 draws 20 of 5,919 genes.
 #
@@ -564,9 +685,6 @@ sheet("S10 Predictor AUROC",
 # truncating arm, so a gene with a surprising score is read by looking at which arm
 # carries it and on how many variants.
 GS = f"{ROOT}/results/06_gene_level/02_gene_score/class_balanced_gene_score.csv"
-def f2(v, nd=2):
-    try: return round(float(v), nd)
-    except (TypeError, ValueError): return ""
 s10 = []
 for r in sorted(csv.DictReader(open(GS)), key=lambda r: float(r["gene_effect"])):
     s10.append([r["alias"], r["GENEID"], "yes" if r["essential"] == "TRUE" else "no",
@@ -574,7 +692,7 @@ for r in sorted(csv.DictReader(open(GS)), key=lambda r: float(r["gene_effect"]))
                 f2(r["z"], 1), sig(r["p"]), sig(r["padj"]),
                 r["n_classes"], int(r["n_nonsynonymous"] or 0), f2(r["pct_nonsyn"]),
                 int(r["n_stop_gained"] or 0), f2(r["pct_stop"])])
-sheet("S11 Gene scores", "Table S11. Class-balanced gene scores in galactose",
+sheet("S12 Gene scores", "Table S12. Class-balanced gene scores in galactose",
       "One row per gene: the nonsynonymous variants and the premature stops in that gene "
       "pooled within each class and then combined with equal weight, so the score is not "
       "driven by how many variants of each kind the library happened to tile. Both arms "
@@ -595,7 +713,7 @@ sheet("S11 Gene scores", "Table S11. Class-balanced gene scores in galactose",
        "alone."],
       [12, 12, 10, 14, 12, 8, 12, 12, 11, 14, 18, 15, 18])
 
-# ---------------- S12 Variant effects by condition (legend only) ----------------
+# ---------------- S13 Variant effects by condition (legend only) ----------------
 # 308,214 rows, so it ships as a gzipped tab-separated file beside the workbook and this
 # tab is its legend, the same arrangement the guide array uses. Written by
 # 12_replication/02b_carbon_source_comparison.R, which is also what computes the
@@ -621,8 +739,8 @@ vc_dict = [
 vcn = {}
 for r in csv.DictReader(open(f"{VC}/numbers.csv")):
     vcn[r["metric"]] = r["value"]
-sheet("S12 Variant conditions", "Table S12. Variant effects in galactose and in glucose",
-      "The table itself is table_S12_variant_condition.tsv.gz (one row per variant, "
+sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in glucose",
+      "The table itself is table_S13_variant_condition.tsv.gz (one row per variant, "
       "tab-separated, gzipped), shipped alongside this workbook. This tab is its legend. "
       "Cells were grown in galactose for 48 h with the editor induced and then "
       "transferred to glucose, so both arms measure the same installed variants and the "
@@ -640,7 +758,7 @@ sheet("S12 Variant conditions", "Table S12. Variant effects in galactose and in 
        "Built by analysis/12_replication/01_carbon_source_comparison.R."],
       [18, 86])
 
-# ---------------- S13 Pathways enriched for condition-dependent variants ----------------
+# ---------------- S14 Pathways enriched for condition-dependent variants ----------------
 #
 # THREE ARMS SHIP, not just the two the Results quote. The pooled arm is the instrument an
 # earlier draft used, and it FAILS on the Ras term (adjusted permutation P 0.159 against
@@ -674,8 +792,8 @@ for r in csv.DictReader(open(PW)):
 pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values() else 9,
                             float(str(x[12]).replace("<", "").replace("×10", "e")
                                   if str(x[12])[:1].isdigit() else 1)))
-sheet("S13 Condition pathways",
-      "Table S13. Pathways enriched for condition-dependent variants",
+sheet("S14 Condition pathways",
+      "Table S14. Pathways enriched for condition-dependent variants",
       "Every Gene Ontology biological-process and molecular-function term represented in "
       "the screen, tested for an excess of condition-dependent protein-altering (missense and "
       "nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
@@ -704,7 +822,7 @@ sheet("S13 Condition pathways",
        "glucose-specific signal."],
       [24, 46, 12, 11, 11, 13, 10, 11, 11, 11, 34, 13, 13, 13, 13, 13, 13, 11])
 
-# ---------------- S14 Opposing-effect gene enrichment ----------------
+# ---------------- S15 Opposing-effect gene enrichment ----------------
 # The functional enrichment of the 76 genes carrying variants with opposing effects.
 #
 # THE PERMUTATION IS THE REPORTED TEST, with the hypergeometric kept beside it as a
@@ -723,8 +841,8 @@ for r in sorted(csv.DictReader(open(GO)), key=lambda r: float(r["q_perm_all"])):
                 int(r["bg_hits"]), int(r["bg_n"]),
                 sig(r["q_perm_all"]), sig(r["q_hyper"]), r["genes"]])
     s13_sig += float(r["q_perm_all"]) < 0.05
-sheet("S14 Opposing-effect terms",
-      "Table S14. Functional enrichment of the genes carrying variants with opposing effects",
+sheet("S15 Opposing-effect terms",
+      "Table S15. Functional enrichment of the genes carrying variants with opposing effects",
       "Gene Ontology terms tested against the 76 genes that carry three or more "
       "significant protein-altering variants including at least one in each direction. "
       "The expected count and the reported Padj come from coverage-matched permutations: "
@@ -780,7 +898,7 @@ sheet("S4 Platform optimisation",
        "variation in copy number, despite the slightly higher red fraction on 2-micron."],
       [16, 18, 30, 14, 15, 22, 10, 20])
 
-# ---------------- S15 Natural variants ----------------
+# ---------------- S16 Natural variants ----------------
 # The 1,014 segregating variants the purifying-selection section counts: single focal
 # edit, FDR < 0.05, both directions.
 #
@@ -815,8 +933,8 @@ for r in sorted(csv.DictReader(open(NV)), key=lambda r: float(r["estimate"])):
                 sig(r["FDR"]), sig(r["MAF"]), int(r["AC"]),
                 int(r["n_het"]), int(r["n_hom"]),
                 {"TRUE": "yes", "FALSE": "no"}.get(r["essential"], "")])
-sheet("S15 Natural variants",
-      "Table S15. Naturally occurring variants with significant fitness effects",
+sheet("S16 Natural variants",
+      "Table S16. Naturally occurring variants with significant fitness effects",
       "Every variant that segregates among the 3,034 sequenced isolates, was installed "
       "by a guide carrying exactly one cytosine in the canonical editing window, and "
       "reached FDR < 0.05 in the screen. Ordered by effect, most depleting first. "
