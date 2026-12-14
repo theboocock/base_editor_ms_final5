@@ -8,7 +8,12 @@ The manuscript tree, split from the annotation pipeline.
 this directory.** Every input the paper needs is either
 
 - `data/frozen/`   — built by `freeze/`, from the pipeline side of the split
-- `data/external/` — vendored published data, never regenerated; not in git (45 MB): deposited on Zenodo with `data/frozen/`
+- `data/external/` — vendored published data, never regenerated; not in git (47 MB): deposited on Zenodo with `data/frozen/`
+
+What the deposit contains, with a checksum manifest per source directory, is recorded
+in `_manifest/zenodo_deposit.md` — regenerate it with
+`_manifest/build_zenodo_manifest.py` whenever an input is added or replaced, since
+nothing else in the tree can see `data/` to notice.
 
 `freeze/` is the *only* code here allowed to reach into the parent repo. Run it
 once when the pipeline changes; after that this tree builds offline.
