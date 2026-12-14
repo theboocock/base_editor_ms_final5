@@ -14,7 +14,7 @@
 -->
 # Materials and Methods
 
-Unless otherwise specified, computational analyses were performed in R (v`r paste0(R.version$major, ".", R.version$minor)`) [@r_core_team_2025] and figures were produced with ggplot2 (v`r as.character(utils::packageVersion("ggplot2"))`) [@wickham_2016]. Strains, plasmids, and oligonucleotides used in this study are listed in tables S1 to S3. Unless otherwise stated P adj refers to a Benjamini-Hochberg adjusted P value, corrected within the family of tests stated for that analysis
+Unless otherwise specified, computational analyses were performed in R (v`r paste0(R.version$major, ".", R.version$minor)`) [@r_core_team_2025] and figures were produced with ggplot2 (v`r as.character(utils::packageVersion("ggplot2"))`) [@wickham_2016]. Strains, plasmids, and oligonucleotides used in this study are listed in tables S1 to S3. Unless otherwise stated P adj refers to a Benjamini-Hochberg adjusted P value, corrected within the family of tests stated for that analysis. Claude was used to assist with programming tasks.
 
 ## Strains and Plasmids
 
@@ -30,7 +30,7 @@ Individual editing plasmids were constructed using the same approach as for GG20
 
 ### Yeast strains
 
-All strains were derived from BY4741. The parental strain used for the base-editing screen was YLK3323 (MATa met15Δ his3Δ1 leu2Δ0 ura3Δ0 nej1Δ::randomer), which lacks NEJ1 and is therefore deficient in non-homologous end joining. We transformed YLK3323 with the BE3 expression plasmid GG166 to generate YLK3353, with plasmid maintenance supported by selection for LEU2. Two independent transformants carrying GG166 and the empty guide RNA backbone GG203 served as editor-only controls.
+All strains were derived from BY4741. The parental strain used for the base-editing screen was YLK3323 (MATa met15Δ his3Δ1 leu2Δ0 ura3Δ0 nej1Δ::randomer), which lacks NEJ1 and is therefore deficient in non-homologous end joining. We transformed YLK3323 with the BE3 expression plasmid GG166 to generate YLK3353, with plasmid maintenance supported by selection for LEU2. Two independent transformants carrying GG166 and the empty guide RNA backbone GG203 (YLK3371 and YLK3372) served as editor-only controls.
 
 For validation by CRISPR-directed homologous recombination, we used YLK3332 (MATa met15Δ leu2Δ0 his3Δ1 ura3Δ0 5′CAN1::HIS3MX nej1Δ::randomer), carrying the Cas9 expression plasmid PLK77 and the guide RNA backbone GG203.
 
