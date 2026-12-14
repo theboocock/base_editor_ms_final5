@@ -92,8 +92,10 @@ fig2A_depletion_rates <- function() {
   ## NO CODING BENCHMARK ON THIS PANEL (user, 2026-10-13). Premature stops were added
   ## and then taken out again: at 49.5% in essential genes they forced a per-facet axis
   ## and pushed every noncoding bar the panel exists for into the left fifth. The
-  ## coding comparison lives in the supplement instead, where it can be drawn as a ratio
-  ## rather than as a bar forty points longer than its neighbours.
+  ## coding comparison lives in the supplement instead, as table S11 -- twelve rows of
+  ## odds ratios with their denominators, which is what the sentence it backs needs and
+  ## what a bar forty points longer than its neighbours could not show. It was briefly a
+  ## forest plot (figS_nc_vs_nonsyn.R, deleted 2026-12-07) before becoming a table.
   b <- rbind(ess[, .(label, block, pct, n, n_dep, split = TRUE)],
              pool[, .(label, block, pct, n, n_dep, split = FALSE)])
   add_binom_ci(b, dep = "n_dep", tot = "n")

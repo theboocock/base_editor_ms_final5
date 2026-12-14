@@ -381,7 +381,7 @@ fwrite(m[order(FDR_d, -abs(pct_delta)),
            pct_glu = round(pct_glu, 3), FDR_glu = signif(FDR_glu, 3),
            pct_delta = round(pct_delta, 3), z_d = round(z_d, 3),
            FDR_d = signif(FDR_d, 3), class, guide)],
-       file.path(OUT, "table_S11_variant_condition.tsv.gz"), sep = "\t")
+       file.path(OUT, "table_S13_variant_condition.tsv.gz"), sep = "\t")
 
 ## THE EFFECT-SIZE CONTROL. The per-class correlations above are not comparable to each
 ## other as they stand, because agreement between conditions is bounded by how much
