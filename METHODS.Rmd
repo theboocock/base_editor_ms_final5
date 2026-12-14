@@ -110,6 +110,8 @@ The two screens were matched by gene and amino-acid change because guide identit
 
 CRISPR-directed HDR-based effects of targeted edits were normalized against matched synonymous repair templates. Standard errors incorporated uncertainty in the variant estimate, variation among synonymous templates sharing the guide, and uncertainty in the matched reference. One-sided P values were calculated for depletion. Both screens were analysed using per-hour natural-log rates fitted over the 0–96 h window.
 
+The *IPL1* W33\* allele was additionally reconstructed individually by the same route. Two 301-nt synthetic DNA fragments, each carrying the guide GGCGAATGGGATATTCTCCA and a 121-bp homology arm, were transformed into the galactose-inducible Cas9 strain: one installing W33\* (chrXVI 157495 C→T and 157496 C→T, codon 33 TGG→TAA) and one a matched synonymous control recoding the adjacent codon (chrXVI 157492 T→A and 157494 T→G, codon 34 AGA→CGT). Because both templates are repaired from the same cut, any difference between the two arms is attributable to the stop codon rather than to cutting. Neither template alters the PAM; each blocks re-cutting by recoding the protospacer seed. Both are given in `r stab("primers")`. Colonies recovered after induction were genotyped by Sanger sequencing of the *IPL1* amplicon. All four colonies from each arm carried the programmed template and no other difference across the sequenced amplicon, and two untransformed controls were wild type at every programmed position.
+
 ## Individual Strain Assays
 
 ### Plate-reader based base-editor validation
@@ -267,6 +269,8 @@ The gene-level effect was the unweighted mean of the qualifying class estimates,
 SE_gene = √(Σⱼ SEⱼ²) / k,
 
 where k is the number of qualifying classes. Genes with only one qualifying class were scored using that class alone. Wald P values were adjusted across the `r if (!is.null(cbn)) nf(cbn["n_genes"]) else hc("5,919")` scored genes using the Benjamini–Hochberg procedure, with significance defined as FDR < 0.05.
+
+Gene scores were tested against zero and were not centred on the mean score of all genes. Variant effects are measured relative to the non-targeting control guides, which carry the base editor and the guide plasmid but install no edit, so the growth cost of base-editor expression is already removed at the variant level. The remaining screen-wide negative mean is the average cost of mutating a coding position rather than a technical offset, and a gene score therefore tests whether protein-altering variants in that gene reduce growth relative to an unedited cell, not whether the gene differs from a typical mutated gene.
 
 ### Gene-level enrichment
 
