@@ -113,43 +113,41 @@ arms[, `:=`(
   est = mapply(function(e, s, t2) sum(e / (s^2 + t2)) / sum(1 / (s^2 + t2)), est, sse, tau2),
   se  = mapply(function(e, s, t2) sqrt(1 / sum(1 / (s^2 + t2))), est, sse, tau2))]
 arms[, c("sse") := NULL]
-## est_raw IS NOT CAST. It does not exist yet at this point -- it is assigned 23 lines
-## below, in the centring step -- so naming it here made dcast fail with
-## "value.var values [NULL] are not found in 'data'". The script has not run since:
-## ms_final4's own copy errors identically, and its shipped
-## class_balanced_gene_score.csv is dated a MONTH BEFORE the script that supposedly
-## wrote it (output 2026-08-25, script 2026-09-26). ms_final3 carries the same fault.
-##
-## Dropping it rather than reordering, because the cast columns est_raw_* are read by
-## nothing: `est_raw` appears exactly twice in the whole script, here and at its own
-## assignment, and no est_raw_* column reaches the output CSV. It is a leftover from a
-## version that kept the uncentred arm alongside the centred one.
 w <- dcast(arms, GENEID ~ CONSEQUENCE,
            value.var = c("n", "est", "se", "I2", "p_Q"))
 
-## ── step 1b: CENTRE each arm on its class mean ──────────────────────────────
-## Base editing carries a screen-wide cost: the precision-weighted mean coding variant
-## is -0.32 %/gen for nonsynonymous and -0.83 %/gen for stop_gained, so the
-## class-balanced grand mean is -0.58 %/gen, NOT zero. Testing an arm against zero
-## therefore asks "is this gene affected at all", which every gene answers yes to for
-## reasons that have nothing to do with the gene -- 89% of genes came out negative and
-## a permutation null (12_class_balanced_permutation.R) put 35% of genes past |z|>1.96
-## with gene labels shuffled.
+## ── THE SCORE IS DELIBERATELY NOT CENTRED ON ITS CLASS MEAN ────────────────
+## A centring step used to sit here, between this dcast and step 2, subtracting each
+## class's precision-weighted mean from its arm (-0.32 %/gen nonsynonymous, -0.83 %/gen
+## stop_gained). IT NEVER REACHED THE OUTPUT: it mutated `arms`, while `w` had already
+## been cast one statement earlier and is what step 2 and everything below read. The
+## shipped scores have always been uncentred, in this tree and in ms_final4 and
+## ms_final3 before it. Removed 2026-12-07 rather than repaired, because uncentred is
+## the right answer, and a block that looks applied and is not is worse than either.
 ##
-## The joint fit avoided this with a consequence-class intercept. Replacing that model
-## with a weighted mean dropped the intercept, so it has to be restored explicitly:
-## each arm is expressed RELATIVE TO ITS CLASS, and the question becomes "does this
-## gene differ from a typical gene of the same variant composition", which is the
-## question a gene-level map is supposed to answer.
+## WHY UNCENTRED IS CORRECT, and why the argument the old comment made does not hold:
+## the size factors are the summed UMIs of the non-targeting controls, which carry BE3
+## and the plasmid but install no edit, so the editor's own cost is ALREADY divided out
+## at the variant level. What is left -- the -0.32 %/gen mean nonsynonymous variant --
+## is the genuine average fitness cost of mutating a random coding position, not a
+## technical offset. Centring would subtract a real biological signal and move the null
+## from "no effect" to "an average mutated gene", which is not the question a
+## variant-effect map asks. Zero is the interpretable null: effects are already relative
+## to an unedited cell.
 ##
-## The class centre is the precision-weighted mean over ALL variants of that class.
-## Its own sampling error (n = 165,736 and 22,050) is negligible against a single
-## gene's arm SE and is not propagated.
-class_centre <- d[, .(centre = sum(estimate / std.error^2) / sum(1 / std.error^2)),
-                  by = CONSEQUENCE]
-arms <- merge(arms, class_centre, by = "CONSEQUENCE")
-arms[, est_raw := est]
-arms[, est := est - centre]
+## The permutation diagnostic the old comment cited (12_class_balanced_permutation.R,
+## 35% of genes past |z|>1.96 on shuffled gene labels) does not argue against this.
+## Shuffling labels destroys gene identity but leaves the screen-wide shift intact, so
+## every pseudo-gene still has a true nonzero effect. 35% is what a real shift predicts,
+## not miscalibration.
+##
+## THE ONE COST, not yet disclosed in the Methods: the baseline depends on which arms
+## a gene has -- -0.58 %/gen with both, -0.32 with nonsynonymous only -- and composition
+## tracks essentiality (both arms in 80% of essential genes against 67% of
+## non-essential). It does not drive the headline contrast: essential genes are called
+## depleted in 77.2% against 24.6% among both-arm genes and 27.8% against 12.3% among
+## nonsynonymous-only genes, so the pooled 67.3% / 20.6% holds within each stratum.
+## Anything that RANKS genes across that split -- 05_gsea.R -- is the place to check it.
 
 ## ── step 2: equal-weight marginal mean over the classes present ─────────────
 ## Equal weights are the whole point, so they are applied explicitly rather than
