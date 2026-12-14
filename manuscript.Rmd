@@ -1,5 +1,5 @@
 ---
-title: "Genome-wide CRISPR base editor screen in *Saccharomyces cerevisiae*"
+title: "Genome-scale base editing reveals the functional effects of variants in yeast"
 date: "`r format(Sys.Date(), '%Y-%m-%d')`"
 output:
   html_document:
@@ -969,6 +969,20 @@ pfmtc <- function(p) cp(pfmt(p))
 ## belongs to the range rather than to each endpoint. The "< 10⁻¹⁰" floor keeps its
 ## operator: dropping it there would state a bound as an equality.
 pnumc <- function(p) cp(sub("^= ", "", pfmt(p)))
+## Both models in one bound, for the Note 3 bullets that report a statistic before and
+## after the guide-level covariates. Rounds the LARGER of the two p-values up to the next
+## power of ten, so the single "< x" is true of both. Quoting each p exactly would put
+## four numbers in a sentence whose claim is only that significance held.
+## Refuses a pair that straddles 0.05: there the two models disagree about significance,
+## so a single bound covering both is vacuous ("< 1.000") and contradicts the sentence.
+pboth <- function(p1, p2) {
+  a <- as.numeric(p1); b <- as.numeric(p2)
+  if (min(a, b) < 0.05 && max(a, b) >= 0.05)
+    stop("pboth(): pair straddles 0.05; quote the two P values separately")
+  m <- max(a, b)
+  e <- floor(log10(m)) + 1
+  cp(if (e <= -3) sprintf("< 10%s", .sup(e)) else sub("^= ", "< ", pfmt(10^e)))
+}
 
 # ---- Auto-numbered cross-references --------------------------------------
 # NUMBERS COME FROM ORDER OF FIRST MENTION IN THE TEXT, assigned lazily. knitr
@@ -991,7 +1005,7 @@ supp_figs <- c(
   "external", "volcano", "power", "validation", "hdr",
   "bystander", "offtarget", "ptc_position", "effectdist", "predictor_auroc", "ipl1",
   "scr1cons", "genescore",
-  "gal_condition", "nc_vs_nonsyn"
+  "gal_condition"
 )
 main_figs <- c("screen", "scr1", "ung1", "condition", "mating")
 ## MAIN-TEXT TABLES. Numbered by first mention like everything else, but unlike the
@@ -1006,6 +1020,7 @@ main_tabs <- c("purifying")
 supp_tabs <- c("strains", "plasmids", "primers",
                "platform_opt", "array", "sequenced_samples",
                "validation_panel", "sanger", "hdr_variants", "predictor_auroc",
+               "nc_vs_nonsyn",
                "gene_scores", "condition_variants", "condition_pathways", "opposing_go",
                "natural_variants")
 
@@ -1983,11 +1998,11 @@ nonsynonymous variants in these genes (`r ncvs_pct("promoter_0_250")` versus
 `r ncvs_pct("promoter_0_250", "ref_pct")`, Fisher's exact test,
 *P*~adj~ = `r ncvs_q("promoter_0_250")`), whereas no other noncoding variant class in
 either essential or non-essential genes significantly exceeded the corresponding
-nonsynonymous depletion rate (`r sfig("nc_vs_nonsyn")`).
+nonsynonymous depletion rate (`r stab("nc_vs_nonsyn")`).
 
 Depleted intronic variants were strongly concentrated at canonical splice signals
-(conserved sequence elements required for accurate intron removal). These sites comprised only
-`r cp(nn["intron_splice_share_all"])`% of intronic variants scored but
+(conserved sequence elements required for accurate intron removal). These sites accounted for only
+`r cp(nn["intron_splice_share_all"])`% of all measured intronic variants but
 `r cp(nn["intron_atsplice_frac"])`% of depleted intronic variants
 (fold enrichment = `r cp(nn["intron_splice_fold"])`, Fisher's exact test,
 *P* `r pfmtc(as.numeric(nn["intron_splice_p"]))`). Interestingly, the strongest intronic
@@ -2090,7 +2105,7 @@ Among the `r cp(nf_(bn("n_enriched")))` genes with significantly positive gene s
 glycosylase, which initiates base-excision repair by removing uracil from DNA
 [@guillet_2003]. BE3 generates a uracil intermediate and contains a uracil glycosylase
 inhibitor to suppress its removal and favor C&rarr;T editing [@komor_2016]. Despite
-this inhibition, `r ungw("n_enriched")` of the `r un("n_coding")` coding variants in
+this inhibition, `r ungw("n_enriched")` of the `r un("n_coding")` protein-altering variants in
 *UNG1* were enriched, including `r ungw("n_enriched_stop")` premature stop codons
 (`r stab("array")`).
 
@@ -2128,9 +2143,8 @@ effects only in galactose (`r mfig("condition", "A")`). These variants were enri
 the six genes required for efficient galactose utilization (binomial test, all
 *P*~adj~ ≤ `r gal_burden_worst()`) (`r sfig("gal_condition")`). A further
 `r cni("n_glu_specific")` variants had detectable effects only in glucose
-(`r mfig("condition", "A")`). Glucose-specific variants were enriched in genes
-controlling cell size and growth, with the strongest enrichment in negative regulators
-of Ras signalling (`r cpw("glucose-specific","GO:0051058","k")` variants,
+(`r mfig("condition", "A")`). Glucose-specific variants were strongly enriched in
+negative regulators of Ras signalling (`r cpw("glucose-specific","GO:0051058","k")` variants,
 `r cpw("glucose-specific","GO:0051058","exp_k","%.1f")` expected, permutation test,
 *P*~adj~ = `r cpw("glucose-specific","GO:0051058","fdr_perm_k")`)
 (`r stab("condition_pathways")`). These
@@ -2168,8 +2182,22 @@ increasing basal signalling of the pheromone-response pathway.
 ## template" rather than "CRISPR validation": naming the template is what makes the second
 ## method independent of the first, since HDR installs the substitution from a donor and so
 ## carries none of base editing's 5-nt window, bystander or partial-editing caveats. The
-## gBlock pair is IPL1_W33X_gblock + IPL1_157486silent_gblock (same guide, differing only in
-## the template); design in data/external/coupled_crispr/results/ipl1_gblocks/.
+## gBlock pair is IPL1_W33X_gblock AS IT STANDS IN twist_order_301.csv + its matched
+## control IPL1_R34silent_CGT_gblock (twist_order_R34silent.csv), same guide
+## GGCGAATGGGATATTCTCCA, differing only in the template; both are now rows of table S3 and
+## the designs are in data/external/coupled_crispr/results/ipl1_gblocks/.
+##
+## WHICH IPL1_W33X_gblock, BECAUSE THE NAME IS AMBIGUOUS (settled 2026-12-07 by Sanger).
+## That directory holds two different sequences under that one name. twist_order_301.csv
+## installs the stop as CC>TT at chrXVI 157495/157496 (codon 33 TGG>TAA) on guide
+## GGCGAATGGGATATTCTCCA and leaves the PAM intact; twist_order_FINAL.csv and
+## FINAL_manifest.csv carry a single C>T at 157495 (TGG>TGA) plus a PAM-killing G157486A,
+## on guide GGTTTCTTTGCTGCGGCGAA, paired with IPL1_157486silent_gblock. The ten traces of
+## 2026-11-03 settle which was built: all four W33* colonies read TT at 157495/157496 and
+## an unchanged G at 157486, which only the 301 design produces, and the four control
+## colonies read the R34 AGA>CGT recoding, which FINAL_manifest.csv does not list at all.
+## This note previously named the FINAL pair. Table S3's builder asserts both sequences,
+## so the wrong file cannot be published silently.
 ##
 ## G116* IS DELIBERATELY NOT CLAIMED HERE YET. Installing it yielded no colonies on
 ## induction (0 at 1:1,000 and 1:10,000) while transforming as efficiently as W33*
@@ -2212,8 +2240,8 @@ predicted C→T substitution more confidently. Of these substitutions,
 `r cp(nf_(as.numeric(nnat["n_focal_sig"])))` of the corresponding guides:
 `r cp(nf_(as.numeric(nnat["n_causal_focal"])))` reduced growth and
 `r cp(nf_(as.numeric(nnat["n_enriched_focal"])))` increased it
-(`r stab("natural_variants")`). These included two variants in the galactose
-utilization gene *PGM2* (R295K and S512L) that reduced growth by
+(`r stab("natural_variants")`). Two variants in the galactose
+utilization gene *PGM2* (R295K and S512L) reduced growth by
 `r natv_pct("PGM2", 295, "K")`% and `r natv_pct("PGM2", 512, "L")`% per generation,
 respectively (both *P*~adj~ `r natv_fdr("PGM2", 295, "K")`). Both were rare in natural isolates and observed only
 in heterozygous form, with R295K present in `r natv_n("PGM2", 295, "K", "n_het")`
@@ -2369,8 +2397,8 @@ The authors have no competing interests.
 
 <!-- DRAFT 2026-11-14, SRA accessions filled 2026-11-24. The BioProject and its 17 runs
 (SRR41689381-SRR41689397) are registered and DO include the glucose arm, which an earlier
-version of this note said they did not. Still bracketed: the Zenodo DOIs and the public
-repository URLs.
+version of this note said they did not. Still bracketed: the Zenodo DOIs. Repository URLs
+filled 2026-12-10; the repositories are private and the links 404 until they are made public.
 TWO THINGS MUST HAPPEN BEFORE THIS STATEMENT IS TRUE FOR A READER:
   - RELEASE IS HELD AT 2027-09-24. The runs are private until then, so these accessions
     resolve to nothing; NCBI has to be told to release them when the paper publishes.
@@ -2385,12 +2413,16 @@ Archive under BioProject PRJNA1560237. Processed data, including the per-sample
 guide and barcode count tables, the guide- and variant-level effect estimates, and the
 frozen inputs from which every figure, table and number in this paper is generated, are
 deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenodo
-[DOI]: library design (crisprDesigner), read parsing and barcode error correction
-(ampliconParser and screenprep), the count model (screenfit), variant annotation
-(yeastannot), base-editing outcome modelling (yeastedit), colony image quantification
-(plate-quant), and the analyses and figures of this paper (ms_final5)
-[repository URLs]. A manifest repository (base_editor_manifest) pins the commit of
-each component and rebuilds the analysis from raw reads to the manuscript. Strains and
+[DOI]: library design (crisprDesigner, <https://github.com/theboocock/crisprDesigner>),
+read parsing and barcode error correction (ampliconParser,
+<https://github.com/theboocock/ampliconParser>, and screenprep,
+<https://github.com/theboocock/screenprep>), the count model (screenfit,
+<https://github.com/theboocock/screenfit>), variant annotation (yeastannot,
+<https://github.com/theboocock/yeastannot>), base-editing outcome modelling (yeastedit,
+<https://github.com/theboocock/yeastedit>), colony image quantification (plate-quant,
+<https://github.com/theboocock/plate-quant>), and the analyses and figures of this paper
+(<https://github.com/theboocock/base_editor_ms_final5>). A manifest repository
+(<https://github.com/theboocock/base_editor_manifest>) pins the commit of each component and rebuilds the analysis from raw reads to the manuscript. Strains and
 plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding author on request.
 
 
@@ -2547,9 +2579,9 @@ assessed retained their direction and statistical significance.
   noncoding variants (all *P*~adj~ `r pbare(max(c1d_ess_q))`).
 - *Position in the coding sequence.* Premature stops near the C terminus remained less
   likely to be depleted (odds ratio
-  `r cp(sprintf("%.2f", ptcwg("wg_or_logit")))` to
-  `r cp(sprintf("%.2f", ptcwg("wg_or_cov")))`, *P*
-  `r pfmtc(ptcwg("wg_p_cov"))`).
+  `r cp(sprintf("%.2f", ptcwg("wg_or_logit")))` without covariates,
+  `r cp(sprintf("%.2f", ptcwg("wg_or_cov")))` with covariates; both *P*
+  `r pboth(ptcwg("wg_p_logit"), ptcwg("wg_p_cov"))`).
 - *Molecular consequence.* The ordering of depletion rates across classes persisted. Odds
   ratios changed from
   `r cp(sprintf("%.2f", adjc("stop_gained vs nonsynonymous", "or")))` to
@@ -2641,18 +2673,21 @@ Individual variant effect estimates were retained without covariates.
 - *Promoters against the nonsynonymous rate.* Promoter variants in essential genes
   remained more frequently depleted than nonsynonymous variants in the same genes, and
   the contrast strengthened with the covariates entered (odds ratio
-  `r ncvs_or("promoter_0_250")` to `r ncvs_orc("promoter_0_250")`, *P*~adj~
-  `r ncvs_qc("promoter_0_250")`). The same comparison in non-essential genes, which the
+  `r ncvs_or("promoter_0_250")` without covariates,
+  `r ncvs_orc("promoter_0_250")` with covariates;
+  both *P*~adj~
+  `r pboth(.ncvs("promoter_0_250", "q", TRUE), .ncvs("promoter_0_250", "wald_q_cov", TRUE))`). The same comparison in non-essential genes, which the
   body reports as not significant (*P*~adj~ = `r ncvs_q("promoter_0_250", FALSE)`),
   reaches significance under the covariate model (odds ratio
-  `r ncvs_or("promoter_0_250", FALSE)` to `r ncvs_orc("promoter_0_250", FALSE)`,
-  *P*~adj~ = `r ncvs_qc("promoter_0_250", FALSE)`); the body quotes the unadjusted
+  `r ncvs_or("promoter_0_250", FALSE)` without covariates,
+  `r ncvs_orc("promoter_0_250", FALSE)` with covariates,
+  *P*~adj~ = `r ncvs_qc("promoter_0_250", FALSE)` with the covariates); the body quotes the unadjusted
   statistic throughout.
 - *Enrichment at splice signals.* Variants at canonical splice signals remained more likely
   to be depleted than variants elsewhere in introns (odds ratio
-  `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or"])))` to
-  `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or_cov"])))`, *P*
-  `r pfmtc(as.numeric(nn["intron_splice_p_cov"]))`).
+  `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or"])))` without covariates,
+  `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or_cov"])))` with covariates; both *P*
+  `r pboth(as.numeric(nn["intron_splice_p"]), as.numeric(nn["intron_splice_p_cov"]))`).
 
 **Base-editor screening identifies candidate causal alleles and evidence of purifying
 selection in natural populations.** We incorporated the guide-level covariates into models
@@ -2888,7 +2923,7 @@ if (!is.null(.t1)) {
 The tables themselves are the tabs of `supplementary_tables.xlsx`, except
 `r stab("array")` and `r stab("condition_variants")`, which are too large for a worksheet
 and ship as `table_S5_guide_array.tsv.gz` and
-`table_S11_variant_condition.tsv.gz`. The legends are
+`table_S13_variant_condition.tsv.gz`. The legends are
 here because the tables are cited from the main text and a reader should not have to open
 a workbook to find out what one contains.
 
@@ -2902,10 +2937,13 @@ background, genotype and the plate runs each appears in.)---",
   plasmids = r"---(**`r stab_hdr("plasmids")`. Plasmids used in this study.** Plasmid
 identifier, description, backbone and assembly route, selection marker, promoter and
 insert.)---",
-  primers = r"---(**`r stab_hdr("primers")`. Primers used in this study.** Primer name,
-sequence, length, melting temperature, GC content, amplicon and product size. Genotyping
-primers are those designed for the arrayed validation panel; all pairs were unique in the
-genome.)---",
+  primers = r"---(**`r stab_hdr("primers")`. Oligonucleotides used in this
+study.** Name, sequence, length, melting temperature, GC content, amplicon and product
+size. Genotyping primers are those designed for the arrayed validation panel; all
+pairs were unique in the genome. The library-amplification and amplicon-sequencing
+oligonucleotides follow, and the last two rows are the 301-nt synthetic fragments used as
+CRISPR-HDR repair templates at *IPL1*: one installing W33\* and one its matched synonymous
+control on the same guide.)---",
   platform_opt = r"---(**`r stab_hdr("platform_opt")`. Base-editor platform
 optimisation.** Colony counts behind the two choices made while building the platform,
 both read out as the fraction of red colonies on the *ADE1* stop-codon reporter: the
@@ -2949,6 +2987,13 @@ bystander edits. Each is contrasted against a synonymous template cutting at the
 site. Both arms are reported as percent per generation, and variants are grouped into the
 effect-size bins they were sampled from so that agreement can be read against effect size
 rather than pooled.)---",
+  nc_vs_nonsyn = r"---(**`r stab_hdr("nc_vs_nonsyn")`. Each noncoding subclass against the
+nonsynonymous rate in genes of the same essentiality class.** The twelve comparisons
+behind the statement that promoter variants in essential genes are the only noncoding
+subclass depleted more often than nonsynonymous variants in the same genes. Each row
+gives the subclass and its nonsynonymous reference as counts and percentages, the odds
+ratio with its exact 95% interval, and Fisher's exact *P* with the Benjamini–Hochberg
+adjustment applied across all twelve.)---",
   gene_scores = r"---(**`r stab_hdr("gene_scores")`. Class-balanced gene scores in
 galactose.** One row for each of the `r cp(nf_(bn("n_genes")))` genes scored: the
 nonsynonymous and premature-stop variants in that gene pooled within each class and then
@@ -3097,13 +3142,7 @@ knitr::include_graphics("figures_final/supplementary/figS_ptc_position.png")
 
 **`r sfig_hdr("ptc_position")`. Position-dependent effects of premature stops.**
 Fraction of premature stops depleted against absolute distance from the C-terminus, in residues, for essential and non-essential genes. Bars are exact binomial 95% intervals; the dashed line marks the 20-residue window used in the main text.)---",
-  nc_vs_nonsyn = r"---(@@FENCE@@{r figS_nc_vs_nonsyn, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_nc_vs_nonsyn.png")
-@@FENCE@@
-
-**`r sfig_hdr("nc_vs_nonsyn")`. Noncoding depletion rates against the nonsynonymous rate in the same genes.**
-Odds of depletion for each noncoding subclass relative to nonsynonymous variants in genes of the same essentiality class, with unadjusted 95% confidence intervals; the dashed line marks equality with the nonsynonymous rate. Promoter variants in essential genes are the only subclass whose interval lies entirely above the line. Values at the right of each facet give the percentage of variants depleted in the subclass against the nonsynonymous reference. Significance quoted in the text is Benjamini–Hochberg adjusted across all twelve comparisons; the adjusted calls agree with the intervals shown in every cell.)---",
-  effectdist = r"---(@@FENCE@@{r figS_effectdist, echo=FALSE, out.width="70%", fig.align="center"}
+  effectdist =r"---(@@FENCE@@{r figS_effectdist, echo=FALSE, out.width="70%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_effect_distribution.png")
 @@FENCE@@
 
