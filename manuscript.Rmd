@@ -2413,9 +2413,7 @@ Archive under BioProject PRJNA1560237. Processed data, including the per-sample
 guide and barcode count tables, the guide- and variant-level effect estimates, and the
 frozen inputs from which every figure, table and number in this paper is generated, are
 deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenodo
-[DOI]: library design (crisprDesigner, <https://github.com/theboocock/crisprDesigner>),
-read parsing and barcode error correction (ampliconParser,
-<https://github.com/theboocock/ampliconParser>, and screenprep,
+[DOI]: read parsing and barcode error correction (screenprep,
 <https://github.com/theboocock/screenprep>), the count model (screenfit,
 <https://github.com/theboocock/screenfit>), variant annotation (yeastannot,
 <https://github.com/theboocock/yeastannot>), base-editing outcome modelling (yeastedit,

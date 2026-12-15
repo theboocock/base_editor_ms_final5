@@ -92,7 +92,7 @@ Unique molecular identifiers (UMIs) were incorporated by a three-cycle PCR using
 
 ### Barcode counting and abundance estimation
 
-Sequencing reads were processed using ampliconParser (v0.1), which incorporates FLASH2 (v2.2.0) [@magoc_2011], starcode (v1.4) [@zorita_2015] and seqtk (v1.3, <https://github.com/lh3/seqtk>). Paired-end reads were merged with FLASH2 using minimum and maximum overlaps of 40 and 200 nt, respectively. Merged reads were parsed using a regular expression to extract the 6–12 nt UMI, 20 nt guide spacer, scaffold sequence, and 30 nt lineage barcode. Reads that did not match the expected structure were discarded.
+Sequencing reads were processed with FLASH2 (v2.2.0) [@magoc_2011], starcode (v1.4) [@zorita_2015] and seqtk (v1.3, <https://github.com/lh3/seqtk>). Paired-end reads were merged with FLASH2 using minimum and maximum overlaps of 40 and 200 nt, respectively. Merged reads were parsed using a regular expression to extract the 6–12 nt UMI, 20 nt guide spacer, scaffold sequence, and 30 nt lineage barcode. Reads that did not match the expected structure were discarded.
 
 Lineage barcodes were random sequences introduced during cloning and were therefore identified without a predefined whitelist. Barcode counts were pooled across all samples within each experiment and clustered using starcode with an edit distance of 3, the message-passing algorithm, and a dominance ratio of 5. Each observed barcode was replaced by its cluster centroid. A count-weighted scaffold consensus was generated for each guide–barcode pair, and pairs whose consensus did not exactly match the expected 99 nt scaffold were discarded. Guide spacers were assigned to the designed library by exact sequence matching, with no mismatches permitted.
 
