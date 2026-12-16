@@ -815,8 +815,9 @@ sheet("S14 Condition pathways",
        "Two statistics under the same null: the number of condition-dependent variants, and "
        "the number of genes carrying at least one. A term significant on the first and not "
        "the second rests on few genes.",
-       "A permutation P cannot fall below 1/(draws + 1). Terms at the floor were redrawn "
-       "with 100,000 draws, so the floor varies by row and the draw count is given.",
+       "A permutation P cannot fall below 1/(draws + 1). Terms at the floor received a "
+       "further 20,000 draws, pooled with the first 2,000, so the floor varies by row and "
+       "the draw count is given.",
        "The pooled arm is reported for comparison and is not the basis of any claim in the "
        "text: pooling the directions raises the background rate and loses the "
        "glucose-specific signal."],

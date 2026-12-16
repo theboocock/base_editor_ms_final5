@@ -163,7 +163,16 @@ gstat0 <- av[, .(n_var = .N), by = .(ORF = model_gene_id)]
 gstat0 <- gstat0[ORF %chin% unique(gv_all$ORF)]
 gstat0[, bin := cut(n_var, breaks = unique(quantile(n_var, seq(0, 1, 0.1))),
                     include.lowest = TRUE, labels = FALSE)]
-bin_idx <- split(seq_len(nrow(gstat0)), gstat0$bin)
+## NO bin_idx HERE. It used to be built on gstat0 row positions, but the null draws index
+## NSIG/NHIT, which are taken from `gs` -- and gs is merge()d, so it comes back sorted by
+## ORF while gstat0 is in first-appearance order. The permuted sets therefore scored the
+## WRONG GENES: a draw picked row 400 because gstat0's row 400 was in the right decile,
+## then read the significance count of whatever gene sat at row 400 of the ORF-sorted
+## table. The coverage matching was destroyed and the null collapsed to roughly a uniform
+## draw over all GO-annotated genes, which understated the expectation (GO:0051058: 0.19
+## against a true 0.77) and so overstated significance. The observed statistic was never
+## affected -- it indexes gs correctly via match(). Fixed 2026-12-15 by building the bins
+## inside the scan, on gs, so draws and counts share one row space.
 term_genes <- split(gv_all[, unique(ORF), by = GO]$V1,
                     gv_all[, unique(ORF), by = GO]$GO)
 
@@ -209,6 +218,11 @@ scan_direction <- function(lab) {
 
   gs <- merge(gstat0, av[, .(n_sig = sum(sig)), by = .(ORF = model_gene_id)], by = "ORF")
   NSIG <- gs$n_sig; NHIT <- as.integer(gs$n_sig > 0)
+  ## Built HERE, on gs, not on gstat0 above: the draws below index NSIG/NHIT, so the bins
+  ## have to be in gs row space. gs is an inner join of gstat0 against a superset of its
+  ## ORFs, so it holds the same genes in a different order; splitting after the merge is
+  ## what keeps the two aligned. See the note where gstat0 is built.
+  bin_idx <- split(seq_len(nrow(gs)), gs$bin)
 
   #' Draw B coverage-matched gene sets for one term and return both exceedance counts.
   #' Counts rather than P values, so a second stage can be POOLED with the first instead
