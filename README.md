@@ -18,7 +18,9 @@ nothing else in the tree can see `data/` to notice.
 `freeze/` is the *only* code here allowed to reach into the parent repo. Run it
 once when the pipeline changes; after that this tree builds offline.
 
-`check_selfcontained.R` enforces the rule and is the test that the split holds.
+Nothing in this repository enforces the rule automatically; it is maintained by
+review. Paths are the easy half — an external binary resolved by an absolute
+path escapes the tree just as surely, and is not visible to a path check.
 
 ### The rule is about paths, not packages
 

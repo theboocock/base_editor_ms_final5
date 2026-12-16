@@ -37,7 +37,21 @@ RES <- ms_results("08_noncoding", "05_scr1_structure_domains")
 ## to cut a line it does not own outright.
 SCR1_START <- 441987L
 
-RNAFOLD <- Sys.getenv("RNAFOLD_BIN", "~/miniforge3/envs/rnafold_mrna/bin/RNAfold")
+## RESOLVED IN THREE STEPS, NOT ONE. The default used to be the author's conda path,
+## ~/miniforge3/envs/rnafold_mrna/bin/RNAfold, which exists on one machine. RNAFOLD_BIN is
+## set nowhere in base_editor_manifest -- not in baseeditor.def, run.sh or the Makefile --
+## so `containers/run.sh make main` died here at script 38 of 65, even though the image
+## ships RNAfold at /opt/envs/popgen/bin/RNAfold and puts it on PATH. Sys.which() is what
+## closes that gap, for the container and for any reader who has RNAfold installed; the
+## old path stays last so this machine keeps working if PATH is bare. The same pattern is
+## already handled for PyMOL in run_all.R via MS5_PYMOL.
+RNAFOLD <- local({
+  e <- Sys.getenv("RNAFOLD_BIN", "")
+  if (nzchar(e)) return(e)
+  w <- Sys.which("RNAfold")
+  if (nzchar(w)) return(unname(w))
+  "~/miniforge3/envs/rnafold_mrna/bin/RNAfold"
+})
 
 ## ── sequence and variants ────────────────────────────────────────────────────
 f   <- fread(ms_frozen("scr1_fold.tsv"))
