@@ -78,11 +78,13 @@ fig4B_glucose_specific <- function() {
   ## limits, and limits DROP a label rather than clipping it -- it vanished with only a
   ## warning. Repulsion is given more room instead (force and box.padding below), which
   ## cannot move a label off the panel.
-  ## THREE PER FACET, not six. At five facets each is about half the width it had as
-  ## one of two, and six labels in that space overprinted each other in GPB2 and ran off
-  ## the panel edge in PTK2. Three names the largest movers in every gene; the rest are
-  ## still drawn, unlabelled, which is the point the panel makes anyway.
-  lab <- lab[order(-abs(pct_delta)), head(.SD, 3L), by = ALIAS]
+  ## EVERY SIGNIFICANT VARIANT IS LABELLED (user, 2026-12-14). The cap was three per
+  ## facet, set when B had five facets and six labels overprinted each other in GPB2 and
+  ## ran off the panel edge in PTK2. B has had three facets since 2026-10-14, each about
+  ## 67% wider, and the counts are GPB2 4, IRA2 4, IRA1 2 -- so the cap was dropping two
+  ## labels and never reached the crowding it was written for. It also made the caption
+  ## false: that promises every highlighted variant carries its amino-acid change.
+  lab <- lab[order(-abs(pct_delta))]
 
   ## AXES ARE SCALED SEPARATELY, 2026-10-14. One shared range across both axes stretched
   ## the x axis out to -15 to fit the GLUCOSE effects, while every galactose value in

@@ -18,9 +18,6 @@
 ## stable identifier that manuscript.Rmd and figS_guide_model.R both hardcode, so the
 ## script was renamed to it rather than the other way round.
 ##
-## NOTE: the manuscript draft still says "logistic regression model"; the deployed
-## predictor is XGBoost. Update the manuscript text accordingly.
-##
 ## Inputs:
 ##   data/frozen/guide_efficiency_holdout.qs   (freeze/11)
 ## Outputs:
