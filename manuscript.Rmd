@@ -338,10 +338,12 @@ acc_q <- local({
 ## of the class. 01b now ships the pooled 2x2 itself.
 ##
 ## TEST: Fisher's exact on (present, absent) x (<= -2, > -2), run in 01b, BH over the
-## four classes -- the same family acc_q declares for the gradient fit. This is NOT the
-## logistic odds ratio in occurrence_or.csv, which fits presence on the continuous
-## effect over every variant in the class and is what Table 1 reports; see the note
-## beside Table 1.
+## four classes -- the same family acc_q declares for the gradient fit. THIS is what
+## Table 1 reports: its note says so in the reader's words ("the two groups are compared
+## by Fisher's exact test"), and .t1 is built from occb below. It is NOT the logistic
+## odds ratio in occurrence_or.csv, which fits presence on the continuous effect over
+## every variant in the class; that is the gradient fit, and it reaches the prose only
+## through acc_q, never through Table 1.
 ##
 ## THE FIELD NAMES ARE THE READER'S, not the file's: ob()/obp() are called as pct_cost
 ## and pct_none throughout the prose, so the rename happens here once.
@@ -2368,7 +2370,9 @@ Shivani Patel: Methodology; Investigation; Validation.
 
 Cindy Vo: Investigation; Validation.
 
-Curtis Lui: Investigation.
+Curtis Liu: Investigation.
+
+Preston Zhang: Validation.
 
 Heriberto Marquez: Data curation; Project administration; Resources.
 
@@ -2727,8 +2731,7 @@ significance, and comparisons without a significant association remained nonsign
   population presence among synonymous variants.
 
 **Conclusions.** Across the four sections examined, all significant associations retained
-their direction, and all but one retained statistical significance with the covariates
-entered. These results support the robustness of the principal biological conclusions,
+their direction and significance. These results support the robustness of the principal biological conclusions,
 although the covariates reduced the magnitude of some associations, including differences
 between nonsynonymous and synonymous variants. The remaining sections use the measured variant effects directly,
 which were not re-estimated in these analyses. The covariates are imperfect proxies for
@@ -3111,7 +3114,7 @@ knitr::include_graphics("figures_final/supplementary/figS_power.png")
 @@FENCE@@
 
 **`r sfig_hdr("power")`. Power to detect a fitness effect.**
-Power vs effect size from simulations.. Power reaches 50% at 1.7% and 80% at 2.3% per generation, and varied little across consequence class, essentiality or the number of programmed bases (80% thresholds 2.3 to 2.5% per generation, data not shown).)---",
+Power vs effect size from simulations. Power reaches 50% at `r cp(sprintf("%.1f%%", pwc["delta50_03c_pct_gen"]))` and 80% at `r cp(sprintf("%.1f%%", pwc["delta80_03c_pct_gen"]))` per generation, and varied little across consequence class, essentiality or the number of programmed bases (80% thresholds 2.4 to 2.6% per generation, data not shown).)---",
   validation = r"---(@@FENCE@@{r figS_validation, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_validation.png")
 @@FENCE@@

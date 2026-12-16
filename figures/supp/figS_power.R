@@ -1,7 +1,10 @@
 ## Supplementary figure — what the screen could and could not detect.
 ##
 ## Backs: "At this false-discovery threshold the screen had 80% power to detect growth
-## differences of 2.3% per generation, and 50% power at 1.7% per generation."
+## differences of 2.4% per generation, and 50% power at 1.8% per generation."
+## Both the sentence and this figure's caption read those live out of
+## 04_count_power_simulation/numbers.csv (delta80_03c_pct_gen, delta50_03c_pct_gen);
+## the values here are a reader's convenience, not a source -- do not quote them back.
 ##
 ## COUNT-BASED SIMULATION ONLY (04_count_power_simulation.R). The companion on the
 ## estimate scale (03b) draws beta ~ Normal(delta, se) with the observed standard errors
