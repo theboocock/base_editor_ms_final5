@@ -85,6 +85,11 @@ sm <- data.table(
   ## it used to restate are quoted straight from the per-class table instead, via
   ## otcls(); the strict-PAM percentage and the two covariate-shift summaries had no
   ## reader at all.
+  ## PER SCORED VARIANT, not per guide: d is cbe_df[is_variant_rep] filtered to the four
+  ## classes with a forecast score. figS_offtarget panel A is per GUIDE over the whole
+  ## offtarget_load table (338,670 guides, 83.5% with none, i.e. 16.5% with one or more),
+  ## so this number and that one are on different denominators and do not sum to 100.
+  ## Note 3 names its denominator for that reason -- keep it named.
   metric = "ot_pct_loose",
   value  = round(100 * mean(d$ot_loose), 1))
 fwrite(sm, file.path(OUT, "summary.csv"))

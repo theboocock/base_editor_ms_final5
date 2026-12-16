@@ -2545,7 +2545,7 @@ cytosines in the low tier (&Delta;AIC `r cp(bmc("dAIC_3tier_vs_high_other"))`).
 
 **Off-target editing.** We assessed potential off-target editing by identifying genomic
 sites lying within three mismatches of the guide and carrying an NGG or NAG PAM. Across
-the screen, `r cp(otc["ot_pct_loose"])`% of guides had at least one such site, with no
+the screen, `r cp(otc["ot_pct_loose"])`% of the scored variants had at least one such site, with no
 evidence of increased depletion in any of the four variant classes. For nonsynonymous
 variants, the odds ratio was `r cp(sprintf("%.3f", otcls("OR_loose", "nonsynonymous")))`
 (*P* `r pfmtc(otcls("p_loose", "nonsynonymous"))`); in the other three classes, guides with
@@ -3078,13 +3078,13 @@ knitr::include_graphics("figures_final/supplementary/figS_library_design.png")
 @@FENCE@@
 
 **`r sfig_hdr("library_design")`. Guide-library design.**
-(**A**) Composition of the targeting library by designed variant type. (**B**) Guides per gene across the `r nf(gcov["n_genes_in_feature_verified"])` verified ORFs, showing tiling density (dashed line, median; genes with more than 200 guides are collected in the final bin). (**C**) Predicted number of cytosines edited per guide across the whole design. (**D**) The same edit multiplicity split by variant class; synonymous guides are almost all single-cytosine, whereas noncoding guides carry the most multi-cytosine edits. (**E**) Saturation of the cytosine base-editable target space. This panel shows the fraction of guides in our targeting library compared to the total number of possible NGG-pam sites with cytosines in the editing window (4-8 base pair of the pam))---",
+(**A**) Composition of the targeting library by designed variant type. (**B**) Guides per gene across the `r nf(gcov["n_genes_in_feature_verified"])` verified ORFs, showing tiling density (dashed line, median; genes with more than 200 guides are collected in the final bin). (**C**) Predicted number of cytosines edited per guide across the whole design. (**D**) The same edit multiplicity split by variant class; synonymous guides are almost all single-cytosine, whereas noncoding guides carry the most multi-cytosine edits. (**E**) Saturation of the cytosine base-editable target space. This panel shows the fraction of guides in our targeting library compared to the total number of possible NGG PAM sites carrying a cytosine in the editing window (protospacer positions 4–8))---",
   guide_model = r"---(@@FENCE@@{r figS_guide_model, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_guide_model.png")
 @@FENCE@@
 
 **`r sfig_hdr("guide_model")`. Predictive model of guide targeting.**
-(**A**) Depletion z in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the z &lt; −3 call.. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline shows what would happen if you randomly guessed. (**C**) The 15 features with the highest contribution to the model measured in gain (unsigned).)---",
+(**A**) Depletion z in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the z &lt; −3 call. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline shows what would happen if you randomly guessed. (**C**) The 15 features with the highest contribution to the model measured in gain (unsigned).)---",
   screen_design = r"---(@@FENCE@@{r figS_screen_design, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_screen_design.png")
 @@FENCE@@
@@ -3120,7 +3120,7 @@ knitr::include_graphics("figures_final/supplementary/figS_validation.png")
 @@FENCE@@
 
 **`r sfig_hdr("validation")`. Individual-variant validation.**
-(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates, against the screen estimate. This is a lethality readout rather than a competition assay (**C**) Sanger genotyping outcome per target: the fraction of colonies carrying the complete programmed haplotype, a partial or mixed edit, or no edit.)---",
+(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates, against the screen estimate. This is a lethality readout rather than a competition assay. (**C**) Sanger genotyping outcome per target: the fraction of colonies carrying the complete programmed haplotype, a partial or mixed edit, or no edit.)---",
   hdr = r"---(@@FENCE@@{r figS_hdr, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_hdr.png")
 @@FENCE@@
@@ -3180,7 +3180,7 @@ knitr::include_graphics("figures_final/supplementary/figS_scr1_conservation.png"
 knitr::include_graphics("figures_final/supplementary/figS_gal_condition.png")
 @@FENCE@@
 
-**`r sfig_hdr("gal_condition")`. Variants in the galactose-utilization genes have large effects in galactose than in glucose.**
+**`r sfig_hdr("gal_condition")`. Variants in the galactose-utilization genes have larger effects in galactose than in glucose.**
 Every scored variant in the six genes required for efficient galactose utilization, measured in galactose vs glucose, one facet per gene. Purple points differ between conditions (*P*~adj~ &lt; 0.05) and the two largest in each gene are labeled, with 95% confidence intervals on both axes; grey points are every other variant in that gene.)---"
 
 )
