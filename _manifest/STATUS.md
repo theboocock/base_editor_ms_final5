@@ -626,9 +626,10 @@ entirely superseded) and 24 of `sep1426` (SSD1, IPL1, POL31). **Verified both wa
 `qc_reads.csv` and `per_position.csv`. The EXCLUDE rules stay in the script although they
 now match nothing: they are the record of why those traces are absent.
 
-These are reader-facing. The supplement offers `sanger_traces.zip` with "a manifest
-linking every trace to its row"; the rows are in `per_colony_calls.csv`, so the traces
-that have rows are exactly this set.
+These are reader-facing. The supplement offers `table_S8_sanger_traces.zip` with "a
+manifest linking every trace to its row"; the rows are in `per_colony_calls.csv`, so the
+traces that have rows are exactly this set, and `12_trace_archive.R` selects them by
+resolving each row back to its file.
 
 Downstream: `06` (8 files), `10_edit_completeness_by_burden` (3) and `08`'s
 `correlations.csv` all **byte-identical**. (That script is now `10_edit_completeness.R`

@@ -1014,8 +1014,8 @@ sheet("S16 IPL1 HDR genotyping",
        "no other colony scores it at all, which is trace-start noise rather than a "
        "variant.",
        "Built by analysis/11_validation_panel/11_ipl1_hdr_genotyping.R from the traces "
-       "in data/external/sanger/nov0326_ipl1_hdr, which are deposited with the rest in "
-       "sanger_traces.zip."],
+       "in data/external/sanger/nov0326_ipl1_hdr, which are deposited, with a manifest, "
+       "as table_S16_sanger_traces.zip."],
       [18, 28, 10, 20, 14, 14, 14, 14, 20, 12, 18, 18])
 
 

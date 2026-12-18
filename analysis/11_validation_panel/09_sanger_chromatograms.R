@@ -21,7 +21,9 @@ suppressMessages({
 })
 
 ## The vendored traces, see 05. The per-target PNGs sit beside the multi-page PDF they
-## compose because together they are the sanger_traces.zip the supplement offers.
+## compose, which is where a reader of the figures looks. NEITHER IS DEPOSITED: the
+## supplement offers the .ab1 files themselves, as table_S8_sanger_traces.zip, built by
+## 12_trace_archive.R. These renderings are for the figures only.
 AB1_ROOT <- ms_external("sanger", "ab1")
 RES_DIR  <- ms_results("11_validation_panel", "05_sanger_genotyping")
 PLOT_DIR <- file.path(.MS5_ROOT, "figures_final", "supplementary", "chromatograms")
@@ -194,10 +196,11 @@ for (lab in targets) {
   ## files are vendored under data/external/sanger/ab1, so a panel for another target
   ## is this one line plus a re-run.
   ##
-  ## THIS IS NOT THE SUPPLEMENT'S sanger_traces.zip. That is the per-target PNGs and
-  ## the multi-page PDF written below, which are still produced for EVERY target --
-  ## manuscript.Rmd promises the raw traces for all colonies, and this loop keeps
-  ## delivering them.
+  ## WHAT THE SUPPLEMENT DEPOSITS IS NOT WRITTEN HERE. manuscript.Rmd promises the raw
+  ## traces for all colonies, and those are the .ab1 files, selected and given a
+  ## manifest by 12_trace_archive.R as table_S8_sanger_traces.zip. The per-target PNGs
+  ## and the multi-page PDF written below are renderings for the figures and are not
+  ## deposited at all; they are still produced for EVERY target.
   ## qs2, not saveRDS: it is what data/frozen and every other cache in the tree use,
   ## it round-trips this object identically, and it is 58% of the size.
   TRACE_CACHE_LABELS <- "IPL1"
