@@ -234,6 +234,8 @@ ANALYSIS <- c(
   ## of the edit took). Placed here because it is the same assay type, not because it
   ## reads anything the scripts above write.
   "analysis/11_validation_panel/11_ipl1_hdr_genotyping.R",
+  ## Must follow 05 and 11: it selects the traces those two gave a row to.
+  "analysis/11_validation_panel/12_trace_archive.R",
   "analysis/12_replication/01_carbon_source_comparison.R",
   "analysis/12_replication/02_condition_pathway_enrichment.R",
   "analysis/12_replication/03_coupled_crispr.R",
