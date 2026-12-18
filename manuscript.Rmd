@@ -1024,7 +1024,12 @@ supp_tabs <- c("strains", "plasmids", "primers",
                "validation_panel", "sanger", "hdr_variants", "predictor_auroc",
                "nc_vs_nonsyn",
                "gene_scores", "condition_variants", "condition_pathways", "opposing_go",
-               "natural_variants")
+               ## ipl1_hdr IS BEFORE natural_variants and that is not cosmetic. Numbers
+               ## are assigned by .ref_num() on FIRST CITATION, so this vector only has
+               ## to contain the key -- but keeping it in citation order means the list
+               ## reads as the table order a reader will see. ipl1_hdr is cited in the
+               ## IPL1 paragraph, natural_variants in the section after it.
+               "ipl1_hdr", "natural_variants")
 
 .refs <- new.env(parent = emptyenv())
 .refs$n   <- list(note = 0L, sfig = 0L, mfig = 0L, stab = 0L, mtab = 0L)
@@ -2225,7 +2230,9 @@ in which an early premature stop (W33\*) unexpectedly increased growth
 `r sfig("ipl1", "A")`). Complete loss of *IPL1* function is expected to be lethal,
 yet viable colonies carrying W33\* were readily produced both by individual base
 editing and by Cas9 with a homology-directed repair template, in each case
-confirmed by sequencing. Individual base-editing assays also
+confirmed by Sanger sequencing
+(`r sfig("validation", "C")` and `r stabs("sanger", "ipl1_hdr")`).
+Individual base-editing assays also
 confirmed the growth benefit of W33\*, with targeted cultures growing faster than an
 editor-matched control (`r plgen("IPL1")`% per generation, t test,
 *P* = `r plp("IPL1")`) (`r sfig("ipl1", "B")`). By contrast, a
@@ -3034,6 +3041,17 @@ and that test's adjusted *P*, with the hypergeometric adjustment alongside. A ge
 enters the candidate set only if the screen tiled enough variants in it to call effects
 in both directions, so the permutation null is drawn from genes the screen could have
 called the same way.)---",
+  ipl1_hdr = r"---(**`r stab_hdr("ipl1_hdr")`. Sanger genotyping of the coupled-CRISPR
+*IPL1* colonies.** One row per sequenced colony from the individual reconstruction of
+W33\* by Cas9 and a repair template. Both templates are cut by the same guide, so the
+comparison between them isolates the stop codon: one installs W33\* and one recodes the
+adjacent codon synonymously. The four programmed positions are reported as the base
+actually called in the trace, against a reference that reads T, T, C, C. Every colony
+carried the template it was given and the two untransformed controls read wild type,
+with no other difference from the reference across the amplicon. This is a separate
+table from `r stab("sanger")` because these colonies were not base edited: there is no
+editing window and no bystander, so the columns that table reports do not exist for
+them.)---",
   natural_variants = r"---(**`r stab_hdr("natural_variants")`. Naturally occurring
 variants with significant fitness effects.** The
 `r cp(nf_(as.numeric(nnat["n_focal_sig"])))` variants that segregate among the
