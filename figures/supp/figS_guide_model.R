@@ -94,18 +94,13 @@ or_tg  <- rv("OR_targeting_vs_rguide")
 ## discrimination is in how far past the cut each arm goes, which is what the odds
 ## ratio measures and what the shapes here show.
 ## TRUNCATED, NOT SQUISHED. Piling everything below XLO into the edge bin drew a spike
-## there that reads as a real mode. The axis is cut instead and the guides beyond it are
-## counted in the legend, so the clipping is a stated number rather than a shape.
+## there that reads as a real mode. The axis is cut instead; n_clip holds how many guides
+## fall beyond it, for the caption to state.
 XLO <- -30
+## The clipped counts are NOT on the panel (user, 2026-12-16). They were in the legend
+## keys as "(13,300 < -30)", which sat a few centimetres from a dashed line labelled
+## "z = -3" and read as a statement about the -3 call. They belong in the caption.
 n_clip <- gd[statistic < XLO, .N, by = grp]
-.clip  <- function(g) { v <- n_clip[grp == g]$N; if (!length(v)) 0L else v }
-gd[, grp := factor(grp, levels = levels(grp),
-                   labels = vapply(levels(grp), function(g) {
-                     k <- .clip(g)
-                     ## kept short: the full phrasing ran off the panel edge
-                     if (k == 0L) g else sprintf("%s (%s < %d)", g,
-                                                 format(k, big.mark = ","), XLO)
-                   }, character(1)))]
 p_A <- ggplot(gd[statistic >= XLO],
               aes(statistic, after_stat(density), fill = grp, colour = grp)) +
   geom_density(alpha = 0.45, linewidth = 0.4, adjust = 1.1) +

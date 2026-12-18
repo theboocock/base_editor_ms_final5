@@ -40,16 +40,19 @@ d <- load_screen()
 ## THE TRACK GETS THE WIDTH IT ALWAYS NEEDED. In figure 5 it had two of three cells on a
 ## 9 in row and still had to drop its reinitiation marks to fit W33stop's label. Here it
 ## takes two thirds of a 7.6 in figure with nothing competing for the row's height.
-## ALL THREE PANELS AGAIN (user, 2026-10-12). IPL1 spent a few hours in figure 5 and
-## came back: that figure is the sterile genes now. The vignette is one gene's result,
-## its reconstruction and the genotyping behind it, and those three belong together
-## wherever they sit. Panel C is cited this time, on "as confirmed by genotyping".
+## PANEL C DROPPED (user, 2026-12-17): the Sanger traces. The 2026-10-12 note below
+## kept all three on the grounds that panel C was cited this time; it is not cited in
+## the current draft, and an uncited panel is the thing the citation audit is for. The
+## editing it showed is still reported: IPL1 is one of the 16 targets in the 120-colony
+## Sanger set, and figure S11C gives the genotyping outcome per target. What goes with
+## the panel is only the R34K bystander at protospacer position 2, seen in 2 of the 8
+## colonies -- S11C scores those as partial edits without naming the position. The
+## caption drops the genotyping sentence entirely (user, 2026-12-17).
+## fig_ipl1_traces() is left in place and still sourced.
 p_A <- fig5_protein_track(d, "IPL1", key = TRUE, label = "stops")
 p_B <- figS_ipl1_growth()
-p_C <- fig_ipl1_traces()
 
-panels <- list(A = list(p_A, c(5.0, 2.6)), B = list(p_B, c(2.8, 3.0)),
-               C = list(p_C, c(2.6, 3.0)))
+panels <- list(A = list(p_A, c(5.0, 2.6)), B = list(p_B, c(2.8, 3.0)))
 for (nm_ in names(panels)) {
   p <- panels[[nm_]][[1]]; dim <- panels[[nm_]][[2]]
 }
@@ -58,17 +61,19 @@ for (nm_ in names(panels)) {
 ## the residue axis and the domain band already composed -- and plot_grid cannot draw a
 ## patchwork, so it silently rendered panel A as an empty grey rectangle without error.
 ##
-## TWO ROWS. A draws 368 residues and needs the full width; B and C are three x
-## categories and eleven protospacer positions and do not. One row of three would put
-## the track back at the width it had in figure 5, which is the width that forced its
-## annotations off in the first place.
-fig <- (p_A / (p_B | p_C)) +
-  patchwork::plot_layout(heights = c(0.44, 0.56), widths = 1) +
+## ONE ROW, B TO THE RIGHT OF THE TRACK (user, 2026-12-17). With panel C gone there is
+## no second row worth having: B on its own under the track left half the figure empty
+## whether it was centred or right-aligned. B is two x categories and takes a quarter of
+## the width; the track keeps the rest. That is close to the width it had in figure 5,
+## which is the width that once forced its annotations off -- so check W33* and Q146*
+## still have their labels after any further change here.
+fig <- (p_A | p_B) +
+  patchwork::plot_layout(widths = c(0.76, 0.24)) +
   patchwork::plot_annotation(tag_levels = "A") &
   ggplot2::theme(plot.tag = ggplot2::element_text(size = 12, face = "bold"))
 ## agg_png because the track prints P values through psup(), which emits Unicode
 ## superscripts; the default device drops them silently through mbcsToSbcs
-ggsave(file.path(FIG, "figS_ipl1.png"), fig, width = 7.6, height = 5.8,
+ggsave(file.path(FIG, "figS_ipl1.png"), fig, width = 8.4, height = 3.2,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
 cat(sprintf("saved IPL1 supp figure to %s/figS_ipl1.png\n", FIG))

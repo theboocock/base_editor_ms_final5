@@ -54,8 +54,9 @@ p_B <- ggplot(q, aes(q, pct)) +
   geom_col(fill = "#3182BD", width = 0.7) +
   geom_text(aes(label = sprintf("%.0f%%", pct)), vjust = -0.4, size = 3) +
   scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.08))) +
-  labs(x = "predicted editing-activity quartile", y = "% depleted",
-       title = "Essential-gene premature stops by editing activity") +
+  ## No panel title (user, 2026-12-16). The caption names what each panel shows, and the
+  ## axes carry the rest; a title repeated both.
+  labs(x = "predicted editing-activity quartile", y = "% depleted") +
   th
 
 ## ── Panel C: measured fitness footprint of an editable C, by position ───────
@@ -88,12 +89,21 @@ p_C <- ggplot(pp, aes(position, spearman)) + win +
                     limits = c("high", "medium", "low")) +
   scale_x_continuous(breaks = c(1, 4, 8, 10, 12, 16, 20)) +
   labs(x = "protospacer position", y = "correlation with measured effect",
-       title = "Off-window fitness footprint",
        subtitle = "negative = more depleted") +
   th + theme(plot.subtitle = element_text(size = 8.5, colour = "grey30"),
              legend.position = "top", legend.key.size = unit(0.35, "cm"))
 
-fig <- plot_grid(p_A, p_B, p_C, labels = c("A", "B", "C"), label_size = 13, nrow = 1,
-                 rel_widths = c(1.15, 1, 1.1))
-ggsave(file.path(FIG, "figS_bystander.png"), fig, width = 11.6, height = 3.4,
+## PANEL A DROPPED (user, 2026-12-16): the per-class efficiency violins. Its code is kept
+## above, like the earlier dropped panel. It was the only panel of this figure whose claim
+## -- that predicted efficiency is not balanced across classes -- appeared nowhere in the
+## manuscript except its own caption, so a reader met a result with no argument attached
+## to it. What it was really there to support, that low efficiency attenuates effects
+## toward zero and so biases the low-efficiency classes toward UNDER-calling depletion, is
+## an argument the note makes in prose and does not need a panel for.
+## The two that remain are the two the note actually cites, and they move up a letter:
+## the activity-quartile panel is now A and the off-window footprint is now B. Every
+## `fig. S9B` in the text means this A, and every `fig. S9C` means this B.
+fig <- plot_grid(p_B, p_C, labels = c("A", "B"), label_size = 13, nrow = 1,
+                 rel_widths = c(1, 1.1))
+ggsave(file.path(FIG, "figS_bystander.png"), fig, width = 7.8, height = 3.4,
        dpi = 300, device = ragg::agg_png)

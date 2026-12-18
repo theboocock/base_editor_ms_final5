@@ -33,8 +33,9 @@ p_A <- ggplot(cnt, aes(bin, pct)) +
   geom_col(fill = "#8DA0CB", width = 0.7) +
   geom_text(aes(label = sprintf("%.1f%%", pct)), vjust = -0.4, size = 3) +
   scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.08))) +
-  labs(x = "near-cognate sites per guide (≤3 mismatches)", y = "% of guides",
-       title = "Off-target potential") + th
+  ## No panel title (user, 2026-12-16): the caption names the panel and the axes carry
+  ## the rest.
+  labs(x = "near-cognate sites per guide (≤3 mismatches)", y = "% of guides") + th
 
 ## ── Panel B: does off-target load inflate depletion? ───────────────────────
 ## dep_ot / dep_no_ot are the measured depletion rates in each stratum;
@@ -66,7 +67,7 @@ p_B <- ggplot(al, aes(pct, label)) +
   scale_colour_manual(values = c("no off-target site" = "#B3B3B3",
                                  "with off-target site" = "#3182BD"), name = NULL) +
   scale_x_continuous(limits = c(0, x_or), expand = expansion(mult = c(0, 0.02))) +
-  labs(x = "% depleted", y = NULL, title = "Depletion by off-target load") +
+  labs(x = "% depleted", y = NULL) +
   th + theme(legend.position = "top", legend.key.size = unit(0.35, "cm"),
              legend.text = element_text(margin = margin(r = 8)))
 

@@ -108,15 +108,21 @@ p_A <- ggplot(e, aes(pct, T24h_log2fc)) +
                        guide = guide_colourbar(title.vjust = 1)) +
   geom_smooth(method = "lm", formula = y ~ x, se = FALSE, linetype = 2,
               colour = "grey30", linewidth = 0.45) +
+  ## r AND n, NO P (user, 2026-12-16), matching figS_reproducibility: plain text on two
+  ## lines rather than the parsed r/P/n one-liner. On 4,535 guides the P was bounded at
+  ## 10^-10 anyway -- it reported that the test had not underflowed, not anything about
+  ## the agreement, which is what r and n carry. corner() stays defined: panel B, kept
+  ## above for restoring, still calls it.
   annotate("text", x = -Inf, y = Inf, hjust = -0.08, vjust = 1.8, size = 2.7,
-           parse = TRUE, label = corner(hd$pearson_raw, hd$pearson_raw_p, hd$n)) +
+           label = sprintf("r = %.2f\n%s guides", hd$pearson_raw,
+                           format(hd$n, big.mark = ","))) +
   coord_cartesian(xlim = xl, ylim = yl) +
-  labs(x = XLAB, y = YLAB,
-       subtitle = "premature stops in essential genes") +
+  ## No subtitle (user, 2026-12-16). It read "premature stops in essential genes", which
+  ## the caption's first sentence already says.
+  labs(x = XLAB, y = YLAB) +
   th + theme(legend.justification = "left",
              legend.key.height = unit(0.3, "cm"), legend.key.width = unit(0.8, "cm"),
-             legend.title = element_text(size = 8, margin = margin(r = 4)),
-             plot.subtitle = element_text(size = 8.5, colour = "grey20"))
+             legend.title = element_text(size = 8, margin = margin(r = 4)))
 
 ## ── Panel B: the published screen's silent control guides ──────────────────
 ## Points, not hexes: 370 guides do not fill a 60-bin grid, and an almost-empty hexbin

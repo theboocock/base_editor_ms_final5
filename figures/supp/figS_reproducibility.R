@@ -126,9 +126,10 @@ for (nm in names(panels)) {
 ## agreement rising from 60.4% across all pairs to 88.5% once one guide is significant,
 ## which is a restatement of A conditioned on significance rather than new evidence.
 ## Both panels' code is kept above so either can be restored.
-fig <- cowplot::plot_grid(p_A, p_B, ncol = 2,
-                          labels = c("A", "B"), label_size = 12,
-                          label_fontface = "bold")
-ggsave(file.path(FIG, "figS_reproducibility.png"), fig, width = 7.3, height = 3.4,
+## PANEL B DROPPED TOO (user, 2026-12-16). Its code is kept above on the same terms.
+## The figure is now the single hexbin, so it carries no panel letter: a lone "A" on a
+## one-panel figure invites a reader to look for the B that is not there.
+fig <- p_A
+ggsave(file.path(FIG, "figS_reproducibility.png"), fig, width = 3.9, height = 3.4,
        dpi = 300, device = ragg::agg_png)
 cat(sprintf("saved reproducibility supp figure to %s/figS_reproducibility.png\n", FIG))
