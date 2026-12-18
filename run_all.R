@@ -229,6 +229,11 @@ ANALYSIS <- c(
   "analysis/11_validation_panel/08_sanger_vs_survival.R",
   "analysis/11_validation_panel/09_sanger_chromatograms.R",
   "analysis/11_validation_panel/10_edit_completeness.R",
+  ## Coupled-CRISPR IPL1 colonies. Independent of 05-10, which genotype the base-edited
+  ## panel: different colonies, different question (which repair template, not how much
+  ## of the edit took). Placed here because it is the same assay type, not because it
+  ## reads anything the scripts above write.
+  "analysis/11_validation_panel/11_ipl1_hdr_genotyping.R",
   "analysis/12_replication/01_carbon_source_comparison.R",
   "analysis/12_replication/02_condition_pathway_enrichment.R",
   "analysis/12_replication/03_coupled_crispr.R",

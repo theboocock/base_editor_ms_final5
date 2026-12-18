@@ -963,6 +963,54 @@ sheet("S16 Natural variants",
       [12, 16, 24, 16, 14, 18, 10, 13, 11, 11, 11, 12, 20, 20, 10])
 
 
+# ---------------- S17 coupled-CRISPR IPL1 genotyping ----------------
+# A SEPARATE TABLE FROM S8, not extra rows in it. S8 is the base-edited panel: its
+# columns are edit fractions, intended-edit counts and bystanders in the protospacer,
+# all of which presuppose a base editor and an editing window. These colonies were
+# repaired from a synthetic template after a Cas9 cut, so none of those columns mean
+# anything for them and the only question is which of the two templates they carry.
+# Forcing them into S8 would have put eight rows of blanks under half its headings.
+HDRG = f"{ROOT}/results/11_validation_panel/11_ipl1_hdr_genotyping/per_colony_calls.csv"
+rows17 = list(csv.DictReader(open(HDRG)))
+CALL17 = {"NONSENSE_TEMPLATE": "W33* template",
+          "SILENT_TEMPLATE": "synonymous template",
+          "WILD_TYPE": "unedited", "LOW_QUALITY": "not scored", "OTHER": "other"}
+ARM17 = {"nonsense": "W33* (TGG>TAA, codon 33)",
+         "silent": "synonymous (AGA>CGT, codon 34)"}
+s17 = [[r["sample"], ARM17.get(r["arm"], r["arm"]),
+        "control" if r["is_control"] == "TRUE" else "colony",
+        CALL17.get(r["call"], r["call"]),
+        r["base_157492"], r["base_157494"], r["base_157495"], r["base_157496"],
+        f"{r['aln_start']}-{r['aln_end']}", int(r["n_scored"]),
+        int(float(r["q_min_programmed"])), int(r["n_other_mismatches"])]
+       for r in sorted(rows17, key=lambda r: (r["arm"], r["sample"]))]
+sheet("S17 IPL1 HDR genotyping",
+      "Table S17. Sanger genotyping of the coupled-CRISPR IPL1 colonies",
+      "One row per sequenced colony from the individual CRISPR-directed homologous "
+      "recombination reconstruction of IPL1 W33*. Both repair templates were cut by the "
+      "same guide, so the comparison between them isolates the stop codon. The four "
+      "programmed positions are given as the base actually called in the trace; the "
+      "sacCer3 reference reads T, T, C, C.",
+      ["Colony", "Template transformed", "Type", "Genotype called",
+       "chrXVI:157492", "chrXVI:157494", "chrXVI:157495", "chrXVI:157496",
+       "Aligned span (chrXVI)", "Bases scored", "Minimum Phred at programmed positions",
+       "Other differences from reference"],
+      s17,
+      [f"{sum(1 for r in rows17 if r['is_control'] != 'TRUE')} colonies and "
+       f"{sum(1 for r in rows17 if r['is_control'] == 'TRUE')} untransformed controls. "
+       "Every colony carried the template it was given and the controls read wild type.",
+       "Other differences counts high-quality positions across the aligned amplicon that "
+       "disagree with sacCer3, excluding the four programmed positions and a 15-base "
+       "margin at each end of the read. The margin matters: without it two traces, the "
+       "only two reaching chrXVI:157262, each report a difference at that position and "
+       "no other colony scores it at all, which is trace-start noise rather than a "
+       "variant.",
+       "Built by analysis/11_validation_panel/11_ipl1_hdr_genotyping.R from the traces "
+       "in data/external/sanger/nov0326_ipl1_hdr, which are deposited with the rest in "
+       "sanger_traces.zip."],
+      [18, 28, 10, 20, 14, 14, 14, 14, 20, 12, 18, 18])
+
+
 ## S15 and S16 (occurrence-by-effect and present-vs-absent) were removed on
 ## 2026-10-19: the manuscript no longer cites either, and an uncited supplementary
 ## table is an orphan. 01_purifying_selection.R and 01b_natural_occurrence_by_effect.R
