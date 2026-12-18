@@ -1365,14 +1365,15 @@ editing to measure the growth effects of `r cp(nf(abs_nums["n_scored"]))` varian
 across coding and noncoding regions of the yeast genome. We identified
 `r cp(nf(n_var_sig))` variants with significant effects, including
 `r cp(nf(n_var_dep))` that reduce growth and `r cp(nf(n_var_enr))` that increase it.
-Variant effects depend on functional consequence, gene essentiality, evolutionary
-conservation and protein structure. Effects of noncoding variants revealed sites
+Significant effects were enriched in essential genes, among protein-altering variants,
+and at evolutionarily conserved or structurally important sites. Effects of noncoding
+variants revealed sites
 critical for splicing and RNA function, with certain substitutions in noncoding RNAs
 causing some of the largest growth defects in our screen. Comparison between growth in
 glucose and galactose identified `r cni("n_delta_sig")` variants with
 condition-dependent effects, including variants in negative regulators of Ras
-signalling that cause strong growth defects in glucose. We find genes in which some
-variants increase growth while others reduce it, revealing variant effects not readily
+signalling that had glucose-specific effects. We find genes in which some
+variants increase growth while others reduce it, revealing effects not readily
 explained by loss of function. Protein-altering variants that cause large growth
 defects are less likely to be observed in natural populations, consistent with
 purifying selection. Our results establish genome-scale base editing as a systematic
@@ -1457,15 +1458,15 @@ RNA (gRNA). We designed a `r nf(abs_nums["n_library_total"])` guide library comp
 `r nf(abs_nums["n_targeting_guides"])` targeting gRNAs across the coding and regulatory
 regions of the yeast genome, as well as
 `r nf(as.numeric(abs_nums["n_library_total"]) - as.numeric(abs_nums["n_targeting_guides"]))`
-non-targeting controls (`r sfig("library_design", "A")`, `r stab("array")`). The library
+non-targeting controls (`r sfig("library_design")`, `r stab("array")`). The library
 was designed to target all unique NGG-PAM sites in the yeast genome that met our design
 criteria and contained both cytosines and adenines within the expected editing window
 [@komor_2016]. This design provides maximal coverage of the eligible target space while
 retaining future compatibility with adenine base editors (see materials and methods).
 The library targets each of the `r nf(gcov["n_genes_in_feature_verified"])`
 protein-coding genes in the yeast genome with an average of
-`r cp(sprintf("%.0f", gcov["mean_guides_per_gene_verified"]))` guides
-(`r sfig("library_design", "B")`), providing broad genome-wide coverage. We empirically
+`r cp(sprintf("%.0f", gcov["mean_guides_per_gene_verified"]))` guides, providing broad
+genome-wide coverage. We empirically
 tested guide targeting and retained `r nf(recov["n_functional_retained"])` guides with
 evidence of cleavage activity for subsequent analyses (`r sfig("guide_model")`,
 **`r snote("model")`**).
@@ -1473,12 +1474,12 @@ evidence of cleavage activity for subsequent analyses (`r sfig("guide_model")`,
 To carry out a genome-wide base-editor screen, we built a barcoded plasmid library
 which contains each gRNA and allows guide abundance to be tracked in a pooled
 population by amplicon sequencing. We transformed the library into a haploid strain
-carrying galactose-inducible BE3 and obtained ~10^7^ distinct barcoded lineages,
-corresponding to an average of
-~`r cp(sprintf("%.0f", 1e7 / as.numeric(abs_nums["n_targeting_guides"])))`
-lineages per guide (see materials and methods). We expanded the transformed population
+carrying galactose-inducible BE3 and obtained approximately 10^7^ distinct barcoded
+lineages, corresponding to an average of approximately
+`r cp(sprintf("%.0f", 1e7 / as.numeric(abs_nums["n_targeting_guides"])))`
+lineages per guide. We expanded the transformed population
 and retained at least 8 &times; 10^8^ cells at each passage, corresponding to
-~`r cp(nf_(8e8 / as.numeric(recov["n_functional_retained"])))` cells per guide. We
+approximately `r cp(nf_(8e8 / as.numeric(recov["n_functional_retained"])))` cells per guide. We
 sampled cultures before BE3 induction (T0) and every 24 hours for four days following
 induction (T1-T4). The entire induction was performed twice independently. Sequencing
 these samples allowed us to measure how the abundance of each guide changed over time
@@ -1775,8 +1776,9 @@ methods). Variant effects are expressed as percentage changes in relative growth
 cell generation, with negative values indicating reduced growth and positive values
 indicating increased growth. For guides containing multiple cytosines within the
 canonical editing window, we defined the programmed variant as the expected local
-haplotype produced by conversion of all cytosines in the editing window. Three lines of
-evidence support the robustness of our screen. First, estimates
+haplotype produced by conversion of all cytosines in the editing window.
+
+Three lines of evidence support the robustness of our screen. First, estimates
 for the same guides were concordant between our two independently executed screens
 (*r* = `r cp(sprintf("%.2f", xs("all_guides", "pearson")))`, Pearson correlation,
 *P* `r pfmtc(xs("all_guides", "pearson_p"))`) (`r mfig("screen", "B")`). Second, because
@@ -1800,7 +1802,7 @@ protein-coding sequences (*n* = `r nf(overall_nonco$n_total)`).
 
 ## Base editing identifies thousands of variants that affect growth
 
-Of the `r nf(abs_nums["n_scored"])` variants, `r nf(n_var_sig)`
+Of the `r nf(abs_nums["n_scored"])` variants scored, `r nf(n_var_sig)`
 (`r pf1(frac_var_sig)`) had a significant effect on growth at a false discovery rate
 (FDR) of 5% [@benjamini_1995]. Nearly all reduced growth, with `r nf(n_var_dep)` variants
 depleted and `r nf(n_var_enr)` enriched (`r sfig("volcano")` and `r stab("array")`). At
