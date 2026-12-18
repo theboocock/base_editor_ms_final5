@@ -2984,8 +2984,8 @@ bystander edits counted separately within the editing window, elsewhere in the
 protospacer, and in the PAM. The four guides that yielded almost no colonies under
 induction were not genotyped, which is their result rather than missing
 data. The raw traces for all `r sg("n_colonies")` colonies are provided as
-`sanger_traces.zip`, with a manifest linking every trace to its row here, so any call
-can be checked against the chromatogram it was made from.)---",
+`table_S8_sanger_traces.zip`, with a manifest linking every trace to its row here, so
+any call can be checked against the chromatogram it was made from.)---",
   predictor_auroc = r"---(**`r stab_hdr("predictor_auroc")`. Discrimination of each
 variant-effect predictor, by gene essentiality.** Area under the ROC curve for separating
 depleted from non-depleted nonsynonymous variants, with DeLong 95% intervals, for each of
@@ -3051,7 +3051,8 @@ carried the template it was given and the two untransformed controls read wild t
 with no other difference from the reference across the amplicon. This is a separate
 table from `r stab("sanger")` because these colonies were not base edited: there is no
 editing window and no bystander, so the columns that table reports do not exist for
-them.)---",
+them. The traces are provided as `table_S16_sanger_traces.zip`, with a manifest, on the
+same terms as those for `r stab("sanger")`.)---",
   natural_variants = r"---(**`r stab_hdr("natural_variants")`. Naturally occurring
 variants with significant fitness effects.** The
 `r cp(nf_(as.numeric(nnat["n_focal_sig"])))` variants that segregate among the
