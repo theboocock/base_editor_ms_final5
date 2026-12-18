@@ -899,7 +899,7 @@ sheet("S4 Platform optimisation",
        "variation in copy number, despite the slightly higher red fraction on 2-micron."],
       [16, 18, 30, 14, 15, 22, 10, 20])
 
-# ---------------- S16 Natural variants ----------------
+# ---------------- S17 Natural variants ----------------
 # The 1,014 segregating variants the purifying-selection section counts: single focal
 # edit, FDR < 0.05, both directions.
 #
@@ -934,8 +934,8 @@ for r in sorted(csv.DictReader(open(NV)), key=lambda r: float(r["estimate"])):
                 sig(r["FDR"]), sig(r["MAF"]), int(r["AC"]),
                 int(r["n_het"]), int(r["n_hom"]),
                 {"TRUE": "yes", "FALSE": "no"}.get(r["essential"], "")])
-sheet("S16 Natural variants",
-      "Table S16. Naturally occurring variants with significant fitness effects",
+sheet("S17 Natural variants",
+      "Table S17. Naturally occurring variants with significant fitness effects",
       "Every variant that segregates among the 3,034 sequenced isolates, was installed "
       "by a guide carrying exactly one cytosine in the canonical editing window, and "
       "reached FDR < 0.05 in the screen. Ordered by effect, most depleting first. "
@@ -963,7 +963,15 @@ sheet("S16 Natural variants",
       [12, 16, 24, 16, 14, 18, 10, 13, 11, 11, 11, 12, 20, 20, 10])
 
 
-# ---------------- S17 coupled-CRISPR IPL1 genotyping ----------------
+# ---------------- S16 coupled-CRISPR IPL1 genotyping ----------------
+# IT IS S16 AND NOT S17 BECAUSE OF WHERE IT IS FIRST CITED. Table numbers in this paper
+# run in order of first citation -- S1-S4 at line 109, then 114, 132, 176, 181, 190, 265,
+# 289, 338, 383, 387, 402, 427 -- with no exception. This table is first cited in the
+# IPL1 paragraph of the results, which sits at line 414, between S15 (402) and the
+# natural-variants table (427). So it takes 16 and natural variants moves to 17.
+# Renumbering natural variants costs two edits in the document: its one body citation
+# and its caption. Do not find-and-replace "S16" to do it -- FIGURE S16 is a different
+# object, cited at lines 325 and 2116, and a blanket replace breaks it.
 # A SEPARATE TABLE FROM S8, not extra rows in it. S8 is the base-edited panel: its
 # columns are edit fractions, intended-edit counts and bystanders in the protospacer,
 # all of which presuppose a base editor and an editing window. These colonies were
@@ -984,8 +992,8 @@ s17 = [[r["sample"], ARM17.get(r["arm"], r["arm"]),
         f"{r['aln_start']}-{r['aln_end']}", int(r["n_scored"]),
         int(float(r["q_min_programmed"])), int(r["n_other_mismatches"])]
        for r in sorted(rows17, key=lambda r: (r["arm"], r["sample"]))]
-sheet("S17 IPL1 HDR genotyping",
-      "Table S17. Sanger genotyping of the coupled-CRISPR IPL1 colonies",
+sheet("S16 IPL1 HDR genotyping",
+      "Table S16. Sanger genotyping of the coupled-CRISPR IPL1 colonies",
       "One row per sequenced colony from the individual CRISPR-directed homologous "
       "recombination reconstruction of IPL1 W33*. Both repair templates were cut by the "
       "same guide, so the comparison between them isolates the stop codon. The four "

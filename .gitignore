@@ -27,3 +27,8 @@ data/
 
 # Local pipeline location for freeze/ -- machine-specific, see freeze/_pipeline_root.R
 freeze/.pipeline_root
+
+## Byte-compiled Python. build_supplementary_tables.py is run as a script, never
+## imported, so this only ever appears after a py_compile syntax check.
+__pycache__/
+*.pyc
