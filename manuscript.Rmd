@@ -2537,7 +2537,7 @@ editing is expected to reduce growth. Across `r nf(dcp["n_ess_stop"])` guides, t
 depleted increased from `r pctc(dcp["dep_q1_pct"])` in the lowest predicted-activity
 quartile to `r pctc(dcp["dep_q4_pct"])` in the highest (odds ratio per SD =
 `r cp(round(dcp["or_activity"], 2))`, logistic regression, *P* `r pfmtc(dcp["p_activity"])`)
-(`r sfig("bystander", "B")`), supporting the use of predicted activity as a covariate.
+(`r sfig("bystander", "A")`), supporting the use of predicted activity as a covariate.
 
 **Editable cytosines within the canonical window.** The programmed variant represents the
 haplotype predicted from conversion of all cytosines within the canonical window
@@ -2557,14 +2557,14 @@ canonical-window cytosine count.
 **Off-window editing.** To account for positional variation in potential off-window
 editing, we examined the association between the presence of a cytosine at each off-window
 protospacer position and measured fitness effects among the
-`r cp(ppc("n_guides"))` synonymous variants installed by efficient guides specifying a
-single edit within the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
+`r cp(ppc("n_guides"))` synonymous variants installed by efficient guides carrying
+exactly one editable cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
 positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
 *P* < 0.05; the exception was position `r cp(ppc("pos_ns"))`, BH-adjusted
 *P* = `r cp(ppc("p_ns"))`), with the strongest associations at positions
 `r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
 `r cp(ppc("rho_min"))`, all BH-adjusted *P* `r pbare(as.numeric(ppc("p_worst")))`)
-(`r sfig("bystander", "C")`). We
+(`r sfig("bystander", "B")`). We
 represented off-window cytosines using counts in three tiers: high {10, 16}, medium
 {3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
 for the three tiers improved model fit relative to pooling all off-window cytosines into a
@@ -3172,7 +3172,7 @@ knitr::include_graphics("figures_final/supplementary/figS_bystander.png")
 @@FENCE@@
 
 **`r sfig_hdr("bystander")`. Bystander and bystander-burden contamination.**
-(**A**) Predicted editing efficiency for each variant class (violins, full distribution; boxes, interquartile range and median). Efficiency is not balanced across classes (Kruskal-Wallis P &lt; 10⁻¹⁰): it is lowest for synonymous (median -0.19) and noncoding variants (-0.12), and highest for nonsynonymous variants (0.00). (**B**) Among essential-gene premature stops, whose focal edit is likely lethal, depletion rises steeply across quartiles of predicted base-editor activity.)---",
+(**A**) Among essential-gene premature stops, whose focal edit is likely lethal, depletion rises steeply across quartiles of predicted base-editor activity. (**B**) Association between cytosines outside the canonical window and measured growth effects. Among efficient guides carrying exactly one editable cytosine in the window, whose programmed variant is synonymous, bars give the Spearman correlation between the presence of a cytosine at each protospacer position and the measured effect. Colour denotes the three tiers entered as separate bystander-burden covariates (high: 10 and 16; medium: 3, 9, 11 and 12; low: all remaining off-window positions). The shaded region is the canonical window (positions 4-8), which is excluded from the scan.)---",
   offtarget = r"---(@@FENCE@@{r figS_offtarget, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_offtarget.png")
 @@FENCE@@
