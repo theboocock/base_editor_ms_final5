@@ -141,17 +141,32 @@ c1d_ess_q <- p.adjust(vapply(c("stop_gained", "nonsynonymous", "noncoding"),
 ppc <- local({
   f <- "results/05_variant_classes/08_bystander_position_justification/per_position_correlations.csv"
   t <- if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
-  function(what, cls = "missense", top = c(10, 9, 16, 11, 3)) {
+  ## SYNONYMOUS, which is what figS_bystander.R line 81 plots. It was "missense" here
+  ## while the figure drew the synonymous scan, so the note quoted one class and the
+  ## panel beside it showed another. Changing the class is the fix rather than changing
+  ## the figure: synonymous guides carry no protein-level effect of their own, so an
+  ## association with an off-window cytosine is bystander editing and not the variant.
+  function(what, cls = "synonymous") {
     if (is.null(t)) return(NA_character_)
     ## Off-window positions INSIDE the protospacer only. The scan also covers flank and
     ## PAM positions, where no edit can occur, so counting those would put positions with
     ## no possible editing into a statement about editable cytosines.
     x <- t[t$consequence_class == cls & !is.na(t$spearman) &
            t$tier %in% c("high", "other", "outer"), ]
-    k <- x[x$position %in% top, ]
+    ## The five strongest are TAKEN FROM THE DATA, not listed here. They were a hardcoded
+    ## c(10, 9, 16, 11, 3) -- the missense order -- which stayed put when the class
+    ## changed and silently named the wrong positions. Ordering by |rho| cannot drift.
+    x <- x[order(-abs(x$spearman)), ]
+    k  <- utils::head(x, 5)
+    ns <- x[x$p_spearman_BH >= 0.05, ]
     switch(what,
       n_scanned = nrow(x),
       n_sig     = sum(x$p_spearman_BH < 0.05, na.rm = TRUE),
+      n_guides  = format(x$n[1], big.mark = ","),
+      ## "10, 9, 3, 16 and 12", strongest first.
+      top_pos   = sub(",([^,]*)$", " and\\1", paste(k$position, collapse = ", ")),
+      pos_ns    = paste(ns$position, collapse = ", "),
+      p_ns      = sprintf("%.2f", max(ns$p_spearman_BH)),
       rho_max   = sprintf("%.2f", min(k$spearman)),
       rho_min   = sprintf("%.2f", max(k$spearman)),
       p_worst   = max(k$p_spearman_BH),
@@ -2541,11 +2556,15 @@ canonical-window cytosine count.
 
 **Off-window editing.** To account for positional variation in potential off-window
 editing, we examined the association between the presence of a cytosine at each off-window
-protospacer position and measured fitness effects among guides specifying a single edit
-within the canonical window. All `r cp(ppc("n_scanned"))` off-window positions showed an
-association (all BH-adjusted *P* < 0.05), with the strongest associations at positions 10,
-9, 16, 11 and 3 (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to `r cp(ppc("rho_min"))`, all
-BH-adjusted *P* `r pbare(as.numeric(ppc("p_worst")))`) (`r sfig("bystander", "C")`). We
+protospacer position and measured fitness effects among the
+`r cp(ppc("n_guides"))` synonymous variants installed by efficient guides specifying a
+single edit within the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
+positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
+*P* < 0.05; the exception was position `r cp(ppc("pos_ns"))`, BH-adjusted
+*P* = `r cp(ppc("p_ns"))`), with the strongest associations at positions
+`r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
+`r cp(ppc("rho_min"))`, all BH-adjusted *P* `r pbare(as.numeric(ppc("p_worst")))`)
+(`r sfig("bystander", "C")`). We
 represented off-window cytosines using counts in three tiers: high {10, 16}, medium
 {3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
 for the three tiers improved model fit relative to pooling all off-window cytosines into a
