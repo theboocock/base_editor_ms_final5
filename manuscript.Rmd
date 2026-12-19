@@ -2838,7 +2838,7 @@ shown at the top left of the panel.
 by functional consequence and essentiality of the targeted gene. As a reference,
 non-targeting control guides are shown in both the essential and non-essential
 sub-panels. Error bars indicate exact binomial 95% confidence intervals. Percentages and
-counts within bars indicate the number depleted relative to the total number scored.)---",
+counts within bars indicate the number of depleted variants relative to the total number assessed.)---",
   scr1 = r"---(@@FENCE@@{r figure_scr1, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics(mfile("scr1"))
 @@FENCE@@
@@ -3112,7 +3112,7 @@ knitr::include_graphics("figures_final/supplementary/figS_library_design.png")
 @@FENCE@@
 
 **`r sfig_hdr("library_design")`. Guide-library design.**
-(**A**) Composition of the targeting library by designed variant type. (**B**) Guides per gene across the `r nf(gcov["n_genes_in_feature_verified"])` verified ORFs, showing tiling density (dashed line, median; genes with more than 200 guides are collected in the final bin). (**C**) Predicted number of cytosines edited per guide across the whole design. (**D**) The same edit multiplicity split by variant class; synonymous guides are almost all single-cytosine, whereas noncoding guides carry the most multi-cytosine edits. (**E**) Saturation of the cytosine base-editable target space. This panel shows the fraction of guides in our targeting library compared to the total number of possible NGG PAM sites carrying a cytosine in the editing window (protospacer positions 4–8))---",
+(**A**) Composition of the targeting library by designed variant type. (**B**) Guides per gene across the `r nf(gcov["n_genes_in_feature_verified"])` verified ORFs, showing tiling density (dashed line, median; genes with more than 200 guides are collected in the final bin). (**C**) Predicted number of cytosines edited for every guide in our array. (**D**) The same edit multiplicity split by variant class; synonymous guides are almost all single-cytosine, whereas noncoding guides carry the most multi-cytosine edits. (**E**) Saturation of the cytosine base-editable target space. This panel shows the fraction of guides in our targeting library compared to the total number of possible NGG PAM sites carrying a cytosine in the editing window (protospacer positions 4–8))---",
   guide_model = r"---(@@FENCE@@{r figS_guide_model, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_guide_model.png")
 @@FENCE@@
