@@ -95,6 +95,26 @@ B_PERM <- 2000L
 B_REFINE  <- 20000L
 REFINE_AT <- 0.005
 NCORE  <- 12L
+
+## SEEDED, as of 2026-12-18. Nothing seeded this before, so every run returned slightly
+## different P values and the number the manuscript quotes moved with them: the Ras term
+## came back 0.00916 one run and 0.00764 the next, and the glucose arm had 18 significant
+## terms and then 17. Neither is wrong -- that is permutation error at B = 2000 -- but a
+## paper whose numbers change when the pipeline is re-run cannot be checked against
+## itself, and a reader re-running run_all.R should get the table that is printed.
+##
+## L'ECUYER + mc.set.seed = TRUE, not set.seed() alone. With mc.set.seed = FALSE every
+## forked child inherits ONE state, so the k-th term in each chunk draws from the same
+## uniform stream as the k-th term in every other chunk -- the draws are correlated
+## across chunks, which is not what a per-term null is supposed to be. L'Ecuyer-CMRG
+## gives each child its own substream, derived deterministically from this seed.
+##
+## Still load-bearing, for the same reason as before: the substream a term gets depends
+## on which child it lands in, so NCORE and the term ORDER both have to stay fixed. They
+## are pinned here and sorted at the call site.
+RNGkind("L'Ecuyer-CMRG")
+SEED   <- 20261218L
+set.seed(SEED)
 ## SIZE WINDOW REMOVED, 2026-10-19, matching 09_gof_biology/07_panel_criterion_go.R,
 ## which has never had one. The 10-300 window was justified by a resolution floor that
 ## the adaptive second stage above already removed: at B = 2000 a 5-gene term bottomed
@@ -266,9 +286,9 @@ scan_direction <- function(lab) {
     data.table(GO = go, B = B, sum_k = sum(d), ge_k = sum(d >= obs_k))
   }
 
-  ## SORTED, AND THAT IS LOAD-BEARING. mc.set.seed = FALSE means every forked child
-  ## inherits one RNG state, and mc.preschedule splits the input into contiguous chunks
-  ## -- so WHICH TERMS SHARE A CHUNK, and therefore which draws each term gets, is a
+  ## SORTED, AND THAT IS LOAD-BEARING. mc.preschedule splits the input into contiguous
+  ## chunks and each child draws from its own L'Ecuyer substream, so WHICH TERMS SHARE A
+  ## CHUNK, and therefore which substream each term gets, is a
   ## function of this vector's ORDER. Until 2026-10-21 that order came from
   ## AnnotationDbi::select()'s row order, which nothing documents and no one controls.
   ## Sorting makes the draw depend on the terms themselves and not on how the annotation
@@ -276,7 +296,7 @@ scan_direction <- function(lab) {
   ## boundaries move with the worker count, so it is pinned at the top of this file.
   .terms <- sort(unique(r$GO))
   st1 <- rbindlist(mclapply(.terms, draw_term, B = B_PERM,
-                            mc.cores = NCORE, mc.set.seed = FALSE))
+                            mc.cores = NCORE, mc.set.seed = TRUE))
   ## stage two on the terms whose stage-one P is at or near the floor
   hot <- if (REFINE_AT > 0)
     sort(st1[(1 + ge_k) / (1 + B) <= REFINE_AT]$GO)
@@ -284,7 +304,7 @@ scan_direction <- function(lab) {
   if (length(hot)) {
     cat(sprintf("[02] %s: refining %d terms at %d draws\n", lab, length(hot), B_REFINE))
     st2 <- rbindlist(mclapply(hot, draw_term, B = B_REFINE,
-                              mc.cores = NCORE, mc.set.seed = FALSE))
+                              mc.cores = NCORE, mc.set.seed = TRUE))
     st1 <- rbind(st1, st2)
   }
   perm <- st1[, .(B_total = sum(B), null_k = sum(sum_k) / sum(B),
