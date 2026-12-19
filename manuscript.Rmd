@@ -2566,8 +2566,8 @@ canonical-window cytosine count.
 **Off-window editing.** To account for positional variation in potential off-window
 editing, we examined the association between the presence of a cytosine at each off-window
 protospacer position and measured fitness effects among the
-`r cp(ppc("n_guides"))` synonymous variants installed by efficient guides carrying
-exactly one editable cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
+`r cp(ppc("n_guides"))` variants installed by efficient guides specifying a single
+synonymous edit, with one cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
 positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
 *P* < 0.05; the exception was position `r cp(ppc("pos_ns"))`, BH-adjusted
 *P* = `r cp(ppc("p_ns"))`), with the strongest associations at positions
@@ -3184,7 +3184,7 @@ knitr::include_graphics("figures_final/supplementary/figS_bystander.png")
 @@FENCE@@
 
 **`r sfig_hdr("bystander")`. Bystander and bystander-burden contamination.**
-(**A**) Among essential-gene premature stops, whose focal edit is likely lethal, depletion rises steeply across quartiles of predicted base-editor activity. (**B**) Association between cytosines outside the canonical window and measured growth effects. Among efficient guides carrying exactly one editable cytosine in the window, whose programmed variant is synonymous, bars give the Spearman correlation between the presence of a cytosine at each protospacer position and the measured effect. Colour denotes the three tiers entered as separate bystander-burden covariates (high: 10 and 16; medium: 3, 9, 11 and 12; low: all remaining off-window positions). The shaded region is the canonical window (positions 4-8), which is excluded from the scan.)---",
+(**A**) Among essential-gene premature stops, whose focal edit is likely lethal, depletion rises steeply across quartiles of predicted base-editor activity. (**B**) Association between cytosines outside the canonical window and measured growth effects. Among efficient guides specifying a single synonymous edit, with one cytosine in the window, bars give the Spearman correlation between the presence of a cytosine at each protospacer position and the measured effect. Colour denotes the three tiers entered as separate bystander-burden covariates (high: 10 and 16; medium: 3, 9, 11 and 12; low: all remaining off-window positions). The shaded region is the canonical window (positions 4-8), which is excluded from the scan.)---",
   offtarget = r"---(@@FENCE@@{r figS_offtarget, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_offtarget.png")
 @@FENCE@@
