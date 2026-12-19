@@ -1588,7 +1588,7 @@ cpw <- function(set, go, col, fmt = "%d") {
   if (!nrow(r)) return(hc("NA"))
   v <- r[[col]][1]
   ## bare value for the two P columns: every call site supplies its own "P~adj~ ="
-  if (col %in% c("fdr_perm_k", "fdr_perm_genes")) return(pnumc(v))
+  if (col == "fdr_perm_k") return(pnumc(v))
   if (col == "fold") return(cp(sprintf("%.1f", r$pct[1] / r$pct_background[1])))
   cp(if (is.numeric(v)) sprintf(fmt, v) else as.character(v))
 }
@@ -3047,10 +3047,10 @@ reported: variants with effects specific to glucose, variants specific to galact
 the two pooled. The null draws whole genes matched on how many scored variants the
 library tiles in them, so a pathway cannot qualify by being composed of long genes; the
 hypergeometric adjustment is given alongside and is anticonservative, because variants
-within a gene are not independent. Two statistics are reported under the same null: the
-number of condition-dependent variants, and the number of genes carrying at least one. A
-term significant on the first and not the second rests on few genes, which is why the
-genes carrying the variants are named in each row. Terms nest, so a gene contributes to
+within a gene are not independent. The number of genes carrying the variants is reported
+as a count rather than as a second test: a term whose variants fall in one or two genes
+rests on those genes however small its *P*, and the genes are named in each row. Terms
+nest, so a gene contributes to
 every ancestor of the term it is annotated to and rows are not independent findings.)---",
   opposing_go = r"---(**`r stab_hdr("opposing_go")`. Functional enrichment of the genes
 carrying variants with opposing effects.** Gene Ontology terms tested against the

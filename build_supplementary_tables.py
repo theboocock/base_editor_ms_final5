@@ -785,18 +785,21 @@ for r in csv.DictReader(open(PW)):
     pw_rows.append([ARM.get(r["set"], r["set"]), r["term"], r["GO"],
                     int(r["n_genes"]), int(r["n_var"]), int(r["k"]),
                     f2(r["exp_k"]), f2(fold, 1) if fold != "" else "",
-                    int(r["n_genes_hit"]), f2(r["exp_genes_hit"]), r["genes_hit"],
+                    int(r["n_genes_hit"]), r["genes_hit"],
                     sig(r["p_perm_k"]), sig(r["fdr_perm_k"]),
-                    sig(r["p_perm_genes"]), sig(r["fdr_perm_genes"]),
                     sig(r["p_hyper"]), sig(r["fdr_hyper"]), int(r["B_total"])])
 pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values() else 9,
-                            float(str(x[12]).replace("<", "").replace("×10", "e")
-                                  if str(x[12])[:1].isdigit() else 1)))
+                            # index 11 = "Permutation FDR (variants)". It was 12 until
+                            # the gene-test columns came out on 2026-12-18; a positional
+                            # sort key has to move with them or it silently sorts on the
+                            # wrong column.
+                            float(str(x[11]).replace("<", "").replace("×10", "e")
+                                  if str(x[11])[:1].isdigit() else 1)))
 sheet("S14 Condition pathways",
       "Table S14. Pathways enriched for condition-dependent variants",
-      "Every Gene Ontology biological-process and molecular-function term represented in "
-      "the screen, tested for an excess of condition-dependent protein-altering (missense and "
-      "nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
+      "Every Gene Ontology biological-process and molecular-function term carrying at least "
+      "three condition-dependent variants in the arm being tested, tested for an excess of "
+      "condition-dependent protein-altering (missense and nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
       "and the background. The null draws whole "
       "genes matched on how many scored variants the library tiles in them, so a pathway "
       "cannot qualify by being made of long genes. Terms nest, so a gene counts toward "
@@ -804,24 +807,22 @@ sheet("S14 Condition pathways",
       "the genes carrying the variants are named in each row so the overlap is visible.",
       ["Arm", "Pathway", "GO", "Genes in pathway", "Variants tested",
        "Condition-dependent variants", "Expected", "Fold enrichment",
-       "Genes with a hit", "Genes expected", "Genes carrying the variants",
-       "Permutation P (variants)", "Permutation FDR (variants)",
-       "Permutation P (genes)", "Permutation FDR (genes)",
+       "Genes with a hit", "Genes carrying the variants",
+       "Permutation P", "Permutation FDR",
        "Hypergeometric P", "Hypergeometric FDR", "Permutation draws"],
       pw_rows,
       ["Source: 12_replication/02_condition_pathway_enrichment.R.",
        "Quote the permutation columns. The hypergeometric treats variants within a gene as "
        "independent, which they are not, and overstates by up to two orders of magnitude.",
-       "Two statistics under the same null: the number of condition-dependent variants, and "
-       "the number of genes carrying at least one. A term significant on the first and not "
-       "the second rests on few genes.",
+       "Genes with a hit is a count, not a test. A term whose variants fall in one or two "
+       "genes rests on those genes however small its P, and the genes are named beside it.",
        "A permutation P cannot fall below 1/(draws + 1). Terms at the floor received a "
        "further 20,000 draws, pooled with the first 2,000, so the floor varies by row and "
        "the draw count is given.",
        "The pooled arm is reported for comparison and is not the basis of any claim in the "
        "text: pooling the directions raises the background rate and loses the "
        "glucose-specific signal."],
-      [24, 46, 12, 11, 11, 13, 10, 11, 11, 11, 34, 13, 13, 13, 13, 13, 13, 11])
+      [24, 46, 12, 11, 11, 13, 10, 11, 11, 34, 13, 13, 13, 13, 11])
 
 # ---------------- S15 Opposing-effect gene enrichment ----------------
 # The functional enrichment of the 76 genes carrying variants with opposing effects.

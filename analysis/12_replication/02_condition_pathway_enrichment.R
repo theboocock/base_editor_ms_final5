@@ -24,10 +24,21 @@
 ## annotated to a specific term also counts toward that term's ancestors. (The 10-300
 ## size window this line used to describe was removed on 2026-10-19; see the note at
 ## MIN_K below.) The test, the statistics and the null are 02b's, unchanged and
-## deliberately so: the same hypergeometric point estimate, the same coverage-matched
-## permutation over whole genes binned by scored-variant deciles, and the same pair of
-## statistics (k over variants, n_genes_hit over genes) so a pathway resting on one
-## densely-tiled gene is still visible as such.
+## deliberately so: the same hypergeometric point estimate and the same coverage-matched
+## permutation over whole genes binned by scored-variant deciles.
+##
+## ONE TEST, OVER VARIANTS (user, 2026-12-18). A second permutation over the NUMBER OF
+## GENES hit was reported beside it until today, and it was removed rather than
+## explained. It was not the guard it looked like: both statistics came from the same
+## draw of whole genes, so the variant test ALREADY carries the clustering correction --
+## ten variants from three genes are compared against random three-gene sets carrying
+## all of their variants. Flattening each gene's count to a 0/1 indicator only threw
+## information away, and in small sets the resulting null is too coarse to reach any
+## useful P: all 18 glucose-specific terms that cleared the variant test sat between
+## 0.163 and 0.431 on the gene test, which is the argument this file's own header makes
+## against leaf-level terms, turned on itself. What it was meant to show -- a pathway
+## resting on one densely-tiled gene -- is shown by n_genes_hit and genes_hit, which are
+## counts and are still emitted. A reader can see "1" without being given a P value.
 ##
 ## THIS IS NOT A REPLACEMENT FOR 02b's SCAN and does not write to its outputs. 02b
 ## answers "which processes are condition-dependent at all"; this answers "which
@@ -45,7 +56,8 @@
 ##         NA for noncoding rows, and `NA %chin% NA` is TRUE -- the trap 02b documents)
 ## Output: results/12_replication/02_condition_pathway_enrichment/
 ##           pathway_enrichment.csv   one row per pathway x direction
-##           numbers.csv
+##         numbers.csv was dropped on 2026-12-18: nothing read it. The three counts it
+##         held are in the console summary, where a person running this can see them.
 source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table) })
 ## single-threaded underneath, because the permutation forks (see the fork-BLAS note)
@@ -217,7 +229,7 @@ scan_direction <- function(lab) {
   r[, p_hyper := phyper(k - 1, K, N - K, n_var, lower.tail = FALSE)]
 
   gs <- merge(gstat0, av[, .(n_sig = sum(sig)), by = .(ORF = model_gene_id)], by = "ORF")
-  NSIG <- gs$n_sig; NHIT <- as.integer(gs$n_sig > 0)
+  NSIG <- gs$n_sig
   ## Built HERE, on gs, not on gstat0 above: the draws below index NSIG/NHIT, so the bins
   ## have to be in gs row space. gs is an inner join of gstat0 against a superset of its
   ## ORFs, so it holds the same genes in a different order; splitting after the merge is
@@ -245,14 +257,13 @@ scan_direction <- function(lab) {
     idx <- match(term_genes[[go]], gs$ORF); idx <- idx[!is.na(idx)]
     if (!length(idx)) return(NULL)
     want  <- table(gs$bin[idx])
-    obs_k <- sum(NSIG[idx]); obs_h <- sum(NHIT[idx])
+    obs_k <- sum(NSIG[idx])
     d <- vapply(seq_len(B), function(.) {
       pick <- unlist(lapply(names(want), function(b)
         bin_idx[[b]][sample.int(length(bin_idx[[b]]), want[[b]])]), use.names = FALSE)
-      c(sum(NSIG[pick]), sum(NHIT[pick]))
-    }, numeric(2))
-    data.table(GO = go, B = B, sum_k = sum(d[1, ]), sum_h = sum(d[2, ]),
-               ge_k = sum(d[1, ] >= obs_k), ge_h = sum(d[2, ] >= obs_h))
+      sum(NSIG[pick])
+    }, numeric(1))
+    data.table(GO = go, B = B, sum_k = sum(d), ge_k = sum(d >= obs_k))
   }
 
   ## SORTED, AND THAT IS LOAD-BEARING. mc.set.seed = FALSE means every forked child
@@ -268,7 +279,7 @@ scan_direction <- function(lab) {
                             mc.cores = NCORE, mc.set.seed = FALSE))
   ## stage two on the terms whose stage-one P is at or near the floor
   hot <- if (REFINE_AT > 0)
-    sort(st1[(1 + ge_k) / (1 + B) <= REFINE_AT | (1 + ge_h) / (1 + B) <= REFINE_AT]$GO)
+    sort(st1[(1 + ge_k) / (1 + B) <= REFINE_AT]$GO)
   else character(0)
   if (length(hot)) {
     cat(sprintf("[02] %s: refining %d terms at %d draws\n", lab, length(hot), B_REFINE))
@@ -277,9 +288,7 @@ scan_direction <- function(lab) {
     st1 <- rbind(st1, st2)
   }
   perm <- st1[, .(B_total = sum(B), null_k = sum(sum_k) / sum(B),
-                  null_h = sum(sum_h) / sum(B),
-                  p_perm_k = (1 + sum(ge_k)) / (1 + sum(B)),
-                  p_perm_h = (1 + sum(ge_h)) / (1 + sum(B))), by = GO]
+                  p_perm_k = (1 + sum(ge_k)) / (1 + sum(B))), by = GO]
 
   r <- merge(r, perm, by = "GO", all.x = TRUE)
   ## term names from the same snapshot, so a label cannot come from a different
@@ -288,8 +297,7 @@ scan_direction <- function(lab) {
   r[, `:=`(set = lab, term = .tm$term[match(GO, .tm$GO)],
            pct = 100 * k / n_var, pct_background = 100 * K / N,
            fdr_hyper   = p.adjust(p_hyper,  "BH"),
-           fdr_perm_k  = p.adjust(p_perm_k, "BH"),
-           fdr_perm_genes = p.adjust(p_perm_h, "BH"))]
+           fdr_perm_k  = p.adjust(p_perm_k, "BH"))]
   setorder(r, p_perm_k, p_hyper)
   r
 }
@@ -309,11 +317,9 @@ res <- merge(res, ont_of, by = "GO", all.x = TRUE)
 
 fwrite(res[, .(set, term, GO, ontology, n_genes, n_var, k, n_genes_hit, genes_hit,
                pct = round(pct, 3), pct_background = round(pct_background, 3),
-               exp_k = round(null_k, 2), exp_genes_hit = round(null_h, 2),
+               exp_k = round(null_k, 2),
                p_hyper = signif(p_hyper, 3), fdr_hyper = signif(fdr_hyper, 3),
                p_perm_k = signif(p_perm_k, 3), fdr_perm_k = signif(fdr_perm_k, 3),
-               p_perm_genes = signif(p_perm_h, 3),
-               fdr_perm_genes = signif(fdr_perm_genes, 3),
                ## how many draws stand behind this row: B_PERM, or B_PERM + B_REFINE for
                ## a term the second stage resolved. A reader comparing two P values needs
                ## it, because 1/(1 + B_total) is the floor of each one.
@@ -321,19 +327,12 @@ fwrite(res[, .(set, term, GO, ontology, n_genes, n_var, k, n_genes_hit, genes_hi
        file.path(OUT, "pathway_enrichment.csv"))
 
 for (s in unique(res$set)) {
-  cat(sprintf("\n=== %s: %d pathways tested, %d at permutation FDR < 0.05 (k), %d (genes) ===\n",
-              s, res[set == s, .N], res[set == s & fdr_perm_k < 0.05, .N],
-              res[set == s & fdr_perm_genes < 0.05, .N]))
+  cat(sprintf("\n=== %s: %d pathways tested, %d at permutation FDR < 0.05 ===\n",
+              s, res[set == s, .N], res[set == s & fdr_perm_k < 0.05, .N]))
   print(head(res[set == s, .(term, n_genes, n_var, k, n_genes_hit, exp_k = round(null_k, 1),
                              fdr_hyper = signif(fdr_hyper, 2),
-                             fdr_perm_k = signif(fdr_perm_k, 2),
-                             fdr_perm_genes = signif(fdr_perm_genes, 2))], 15),
+                             fdr_perm_k = signif(fdr_perm_k, 2))], 15),
         class = FALSE)
 }
 
-num <- rbindlist(lapply(unique(res$set), function(s) data.table(
-  metric = paste0(sub("-specific", "", s), c("_path_tested", "_path_sig_k", "_path_sig_genes")),
-  value  = c(res[set == s, .N], res[set == s & fdr_perm_k < 0.05, .N],
-             res[set == s & fdr_perm_genes < 0.05, .N]))))
-fwrite(num, file.path(OUT, "numbers.csv"))
 cat("\nwrote ", OUT, "\n", sep = "")
