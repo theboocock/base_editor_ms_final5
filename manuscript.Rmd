@@ -2610,8 +2610,7 @@ observations and variant callset. Paired estimates are reported without and with
 covariates, respectively, and the *P* value for each pair is from the model with covariates.
 Throughout, *P*~adj~ denotes *P* values adjusted using the Benjamini-Hochberg procedure.
 
-**Variant effects depend on gene essentiality, molecular consequence, and genomic
-context.** We incorporated the covariates into models of class-specific depletion rates and
+**Variant effects depend on gene essentiality and functional consequence.** We incorporated the covariates into models of class-specific depletion rates and
 comparisons among classes. We did not add covariates to the comparison with non-targeting
 controls because these guides lack an intended target at which to define the editing
 features.
