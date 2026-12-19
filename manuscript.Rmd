@@ -1271,6 +1271,11 @@ vsrg_syn         <- .vs_rguide("synonymous")
 }
 vsrg_ess_q <- p.adjust(c(essential     = .vs_rguide_ess(TRUE)$p,
                          non_essential = .vs_rguide_ess(FALSE)$p), "BH")
+## The body states this pair as "P_adj > 0.05", not as the values (author's call,
+## 2026-12-19). The values are still what the claim rests on, so they are checked
+## here rather than left uncomputed: if either comparison ever became significant
+## the sentence would be false, and the knit stops instead of printing it.
+stopifnot(all(vsrg_ess_q > 0.05))
 
 # ---- adjacent-class ordering tests (essential genes, Fisher) --------------
 ## pooled across genes: each adjacent step of the severity ordering. An omnibus test
@@ -1981,8 +1986,7 @@ essentiality (**`r snote("bystander")`**). Thus, synonymous variants were both l
 likely to have significant effects on growth and had smaller effects overall than
 nonsynonymous variants. The rate of depletion of gRNAs targeting synonymous variants in
 both essential and non-essential genes was not significantly different from that of
-non-targeting guides (Fisher's exact test, both *P*~adj~ ≥
-`r cp(sprintf("%.3f", min(vsrg_ess_q)))`).
+non-targeting guides (Fisher's exact test, *P*~adj~ > 0.05).
 
 ## Nonsynonymous effects reflect evolutionary conservation and structural constraints on proteins
 
