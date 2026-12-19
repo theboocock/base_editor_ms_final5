@@ -354,8 +354,9 @@ acc_q <- local({
 ##
 ## TEST: Fisher's exact on (present, absent) x (<= -2, > -2), run in 01b, BH over the
 ## four classes -- the same family acc_q declares for the gradient fit. THIS is what
-## Table 1 reports: its note says so in the reader's words ("the two groups are compared
-## by Fisher's exact test"), and .t1 is built from occb below. It is NOT the logistic
+## Table 1 reports, and .t1 is built from occb below. The test is named in the Results
+## sentence beside the table rather than in the table's note, which since the document
+## sync describes the comparison without naming it. It is NOT the logistic
 ## odds ratio in occurrence_or.csv, which fits presence on the continuous effect over
 ## every variant in the class; that is the gradient fit, and it reaches the prose only
 ## through acc_q, never through Table 1.
@@ -2304,13 +2305,12 @@ isolates and S512L in `r natv_n("PGM2", 512, "L", "n_het")`.
 We next asked whether variants with larger growth defects were less likely to occur in
 natural populations. Among nonsynonymous variants, `r obp("miss", "pct_cost")`% of
 those reducing growth by more than 2% per generation were observed in the isolate
-panel, compared with `r obp("miss", "pct_none")`% of the remaining variants in the
-class (odds ratio = `r obp("miss", "or", "%.2f")`, Fisher's exact test,
-*P*~adj~ `r pfmtc(ob("miss", "q"))`). The corresponding proportions for premature stops
-were `r obp("ptc", "pct_cost")`% and `r obp("ptc", "pct_none")`% (odds ratio =
-`r obp("ptc", "or", "%.2f")`, Fisher's exact test, *P*~adj~ `r pfmtc(ob("ptc", "q"))`).
-No significant difference was detected for synonymous or noncoding variants
-(*P*~adj~ `r p_null(c(ob("syn", "q"), ob("nc", "q")))`) (`r mtab("purifying")`). The
+panel, compared with `r obp("miss", "pct_none")`% of the remaining
+variants of this type (odds ratio = `r obp("miss", "or", "%.2f")`, Fisher's exact test,
+*P*~adj~ `r pfmtc(ob("miss", "q"))`) (`r mtab("purifying")`). The corresponding proportions
+for premature stops were `r obp("ptc", "pct_cost")`% and `r obp("ptc", "pct_none")`%
+(odds ratio = `r obp("ptc", "or", "%.2f")`, Fisher's exact test,
+*P*~adj~ `r pfmtc(ob("ptc", "q"))`). The
 lower occurrence of protein-altering variants with larger growth defects is consistent
 with purifying selection acting against variants with deleterious effects.
 
@@ -2931,8 +2931,8 @@ for (k in .order("mfig", main_figs))
   ## internal spelling reaches the page.
   cls <- list(c("ptc",  "premature stop"),
               c("miss", "nonsynonymous"),
-              c("syn",  "synonymous"),
-              c("nc",   "noncoding"))
+              c("nc",   "noncoding"),
+              c("syn",  "synonymous"))
   do.call(rbind, lapply(cls, function(k) {
     x <- occb[[k[1]]]
     data.frame(
@@ -2940,29 +2940,25 @@ for (k in .order("mfig", main_figs))
       Cost  = sprintf("%.2f (%s)", x$pct_cost, nf_(x$n_cost)),
       Rest  = sprintf("%.2f (%s)", x$pct_none, nf_(x$n_none)),
       OR    = sprintf("%.2f (%.2f to %.2f)", x$or, x$lo, x$hi),
-      P1    = pnumc(x$p),
       P2    = pnumc(x$q),
       check.names = FALSE)
   }))
 })
 if (!is.null(.t1)) {
-  names(.t1) <- c("Variant class", "Cost > 2 %/gen, observed % (*n*)",
-                  "Rest of class, observed % (*n*)",
-                  "Odds ratio (95% CI)", "*P*", "*P*~adj~")
+  names(.t1) <- c("Variant type", "Growth reduction > 2 %/gen, observed % (*n*)",
+                  "Remaining variants, observed % (*n*)",
+                  "Odds ratio (95% CI)", "*P*~adj~")
   cat("\n\n**", mtab_hdr("purifying"),
-      ". Natural occurrence of screened variants, by measured fitness effect.**\n\n",
-      sep = "")
-  print(knitr::kable(.t1, align = c("l", rep("r", 5)), format = "pipe", row.names = FALSE))
-  cat("\n\nOf the variants the screen measured, the fraction observed among the ",
+      ". Variant effects provide evidence for purifying selection in natural",
+      " populations.**\n\n", sep = "")
+  print(knitr::kable(.t1, align = c("l", rep("r", 4)), format = "pipe", row.names = FALSE))
+  cat("\n\nWithin each variant type, we compared the fraction observed in a panel of ",
       cp(nf_(as.numeric(nnat["n_isolates"]))),
-      " sequenced isolates.",
-      " The denominator is every variant with an effect estimate whose guide carried a",
-      " single cytosine in the editing window, significant or not, so each class is the",
-      " same mutational event measured the same way; it is not every substitution a",
-      " cytosine base editor could reach in the genome. Each class is split at a measured",
-      " cost of 2% per generation and the two groups are compared by Fisher's exact test,",
-      " so an odds ratio below 1 means costlier variants are seen less often.",
-      " *P*~adj~ is Benjamini-Hochberg across the four classes.\n\n", sep = "")
+      " natural isolates [@peter_2018] between variants that reduced growth by more than",
+      " 2% per generation and all remaining variants. Percentages indicate the fraction",
+      " observed in the panel. Counts in parentheses indicate the total number of variants",
+      " in each group. Analyses were restricted to guides predicted to introduce a single",
+      " substitution within the canonical editing window.\n\n", sep = "")
 }
 ```
 
