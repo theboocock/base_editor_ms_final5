@@ -136,16 +136,16 @@ s1 = [
   "the genome-wide GG203 library rather than the HDR guide set. User, 2026-11-11"],
  ["YLK3368", "YJbo496", "2525 (BY4741)", "2525 (BY4741)", "GG166 (BE3)",
   "none (no guide)",
-  "Reference for both growth comparisons: the UNG1 arm of ung1-delta vs UNG1, and the BE3 arm of BE3 vs Cas9",
+  "Reference for both growth comparisons: the UNG1 group of ung1-delta vs UNG1, and the BE3 group of BE3 vs Cas9",
   "Carries the editor but no guide, so growth reflects the editor alone. The 496 in the plate-image filenames"],
  ["YLK3367", "YJbo526", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 (BE3)",
-  "none (no guide)", "ung1-delta arm of ung1-delta vs UNG1",
+  "none (no guide)", "ung1-delta group of ung1-delta vs UNG1",
   "Also carries BE3: both sides of this comparison have the editor, so it isolates the effect of losing Ung1"],
  ["YLK3370", "YJbo554", "2525 (BY4741)", "2525 (BY4741)", "GG166 + GG204", "ADE1 stop",
-  "ADE1 editing reporter, UNG1 wild-type arm",
+  "ADE1 editing reporter, UNG1 wild-type group",
   "Wild-type counterpart of YLK3369 by symmetry; the source table gives no description for this strain"],
  ["YLK3369", "YJbo552", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 + GG204",
-  "ADE1 stop", "ADE1 editing reporter, ung1-delta arm",
+  "ADE1 stop", "ADE1 editing reporter, ung1-delta group",
   "Labelled UNG1_* in the plate images"],
 ]
 
@@ -464,7 +464,7 @@ s6 = [[r["run"], r["batch"], r["sample"], r["experiment"], r["label"], r["role"]
       for r in seqrows]
 sheet("S6 Sequenced samples", "Table S6. Sequenced samples and their archive accessions",
       "The seventeen amplicon FASTQ pairs deposited for this paper: the two base-editor "
-      "screen replicates, the Cas9 guide-depletion screen and the glucose arm, with the "
+      "screen replicates, the Cas9 guide-depletion screen and the glucose transfer, with the "
       "experiment and timepoint each belongs to, its role in the analysis, and its "
       "BioProject, BioSample and SRA run accessions.",
       ["Sequencing run", "Batch", "Sample", "Experiment", "Timepoint", "Role in this paper",
@@ -526,7 +526,7 @@ sheet("S8 Sanger genotyping", "Table S8. Sanger genotyping of individual colonie
       [24, 24, 10, 12, 16, 18, 10, 12, 13, 13, 15, 13, 11])
 
 # ---------------- S8 HDR reconstruction ----------------
-# Both arms are per-HOUR natural-log rates, so both convert to % per generation with the
+# Both templates are per-HOUR natural-log rates, so both convert to % per generation with the
 # same factor (_scaffolds/units.R: s_per_gen = estimate * 2.8). The HDR effect
 # is `delta`, each variant against a synonymous template cutting at the same site, which
 # is why it is a contrast and not a raw estimate.
@@ -556,7 +556,7 @@ sheet("S9 HDR reconstruction", "Table S9. Variants re-made by CRISPR-directed ho
       "The 109 depleted variants reconstructed from a repair template, which has no editing "
       "window and installs no bystander edits, so it tests the same variant by a route that "
       "shares none of base editing's failure modes. Each is contrasted against a synonymous "
-      "template cutting at the same site. Both arms are reported as % per generation.",
+      "template cutting at the same site. Both are reported as % per generation.",
       ["Variant", "gUID", "Gene", "Systematic", "Consequence", "Essentiality", "Effect-size bin",
        "Base-editing effect (%/gen)", "Base-editing FDR", "n BE guides",
        "HDR effect (%/gen)", "HDR SE (%/gen)", "HDR z", "HDR P", "HDR Padj",
@@ -566,7 +566,7 @@ sheet("S9 HDR reconstruction", "Table S9. Variants re-made by CRISPR-directed ho
        "Effect-size bins run marginal < weak < moderate < strong < top10, sampled across the "
        "screen's range so that agreement can be read against effect size rather than pooled.",
        "Per-generation conversion is estimate x 2.8 h (_scaffolds/units.R), applied "
-       "identically to both arms."],
+       "identically to both."],
       [20, 34, 12, 13, 16, 14, 14, 20, 16, 11, 18, 16, 9, 12, 12, 15, 20])
 
 # ---------------- S9 Predictor AUROC ----------------
@@ -681,8 +681,8 @@ sheet("S11 Noncoding vs nonsyn",
 # two galactose columns: a reader looking up a gene should not have to decide which of
 # two identically named columns to believe. Each table's legend says which fit it is.
 #
-# BOTH ARMS ARE GIVEN. The score is a balanced combination of a nonsynonymous and a
-# truncating arm, so a gene with a surprising score is read by looking at which arm
+# BOTH CLASSES ARE GIVEN. The score is a balanced combination of a nonsynonymous and a
+# truncating class, so a gene with a surprising score is read by looking at which class
 # carries it and on how many variants.
 GS = f"{ROOT}/results/06_gene_level/02_gene_score/class_balanced_gene_score.csv"
 s10 = []
@@ -695,21 +695,21 @@ for r in sorted(csv.DictReader(open(GS)), key=lambda r: float(r["gene_effect"]))
 sheet("S12 Gene scores", "Table S12. Class-balanced gene scores in galactose",
       "One row per gene: the nonsynonymous variants and the premature stops in that gene "
       "pooled within each class and then combined with equal weight, so the score is not "
-      "driven by how many variants of each kind the library happened to tile. Both arms "
+      "driven by how many variants of each kind the library happened to tile. Both classes "
       "are given beside the score. Fit on every scored variant in the galactose screen; "
       "the by-condition refit is emitted by 02b but no longer ships as a table.",
       ["Gene", "Systematic", "Essential", "Gene score", "SE", "z",
-       "P", "Padj", "Arms scored", "n nonsynonymous", "Nonsynonymous arm",
-       "n premature stop", "Premature stop arm"],
+       "P", "Padj", "Classes scored", "n nonsynonymous", "Nonsynonymous score",
+       "n premature stop", "Premature stop score"],
       s10,
       ["Source: 06_gene_level/09_class_balanced_gene_score/class_balanced_gene_score.csv.",
        "Scores are the fitted growth-rate difference, scaled as the figures scale it: "
        "the log rate per hour multiplied by 2.8 h and by 100. The score is an "
-       "equal-weighted composite of a gene's nonsynonymous and premature-stop arms, not "
+       "equal-weighted composite of a gene's nonsynonymous and premature-stop classes, not "
        "the growth rate of a strain, so it carries no unit.",
        "z and P test the gene score against zero, not against a typical gene. Padj is "
        "Benjamini-Hochberg across all genes scored.",
-       "An arm needs two variants to count; a gene with one arm scored carries that arm "
+       "A class needs two variants to count; a gene with one class scored carries that class "
        "alone."],
       [12, 12, 10, 14, 12, 8, 12, 12, 11, 14, 18, 15, 18])
 
@@ -743,16 +743,16 @@ sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in 
       "The table itself is table_S13_variant_condition.tsv.gz (one row per variant, "
       "tab-separated, gzipped), shipped alongside this workbook. This tab is its legend. "
       "Cells were grown in galactose for 48 h with the editor induced and then "
-      "transferred to glucose, so both arms measure the same installed variants and the "
+      "transferred to glucose, so both conditions measure the same installed variants and the "
       "difference is attributable to the carbon source rather than to editing.",
       ["Column", "Description"], [[c, d] for c, d in vc_dict],
       [f"{int(vcn['n_delta_sig']):,} variants differ significantly between conditions "
        f"(FDR < 0.05): {int(vcn['n_glu_specific']):,} with an effect in glucose and not "
        f"in galactose, {int(vcn['n_gal_specific']):,} the other way round.",
-       "Effects are % per generation, each arm converted on its own generation time: 2.8 h "
+       "Effects are % per generation, each condition converted on its own generation time: 2.8 h "
        "in galactose and 2.4 h in glucose, the latter measured by plate reader on the "
        "editor-carrying control strain in each carbon source. The between-condition test "
-       "is computed on the per-hour rates, where both arms share a unit, so the callset "
+       "is computed on the per-hour rates, where both conditions share a unit, so the callset "
        "does not depend on either constant.",
        "The 980 non-targeting controls carry no variant and are not in this file.",
        "Built by analysis/12_replication/01_carbon_source_comparison.R."],
@@ -760,7 +760,7 @@ sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in 
 
 # ---------------- S14 Pathways enriched for condition-dependent variants ----------------
 #
-# THREE ARMS SHIP, not just the two the Results quote. The pooled arm is the instrument an
+# THREE SETS SHIP, not just the two the Results quote. The pooled set is the instrument an
 # earlier draft used, and it FAILS on the Ras term (adjusted permutation P 0.159 against
 # 0.0023 when the directions are split) because the galactose-specific hits run at 2.5x
 # the glucose-specific rate and become most of the background a glucose term is tested
@@ -777,18 +777,18 @@ sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in 
 # CYR1/GPB2/IRA1/IRA2, GPB2/IRA1/IRA2 and GPB2/IRA1/IRA2/SEC7. Without the gene column a
 # reader counts twenty-one findings.
 PW = f"{ROOT}/results/12_replication/02_condition_pathway_enrichment/pathway_enrichment.csv"
-ARM = {"glucose-specific": "Glucose-specific", "galactose-specific": "Galactose-specific",
+SETLBL = {"glucose-specific": "Glucose-specific", "galactose-specific": "Galactose-specific",
        "any direction": "Either direction (pooled)"}
 pw_rows = []
 for r in csv.DictReader(open(PW)):
     fold = float(r["pct"]) / float(r["pct_background"]) if float(r["pct_background"]) else ""
-    pw_rows.append([ARM.get(r["set"], r["set"]), r["term"], r["GO"],
+    pw_rows.append([SETLBL.get(r["set"], r["set"]), r["term"], r["GO"],
                     int(r["n_genes"]), int(r["n_var"]), int(r["k"]),
                     f2(r["exp_k"]), f2(fold, 1) if fold != "" else "",
                     int(r["n_genes_hit"]), r["genes_hit"],
                     sig(r["p_perm_k"]), sig(r["fdr_perm_k"]),
                     sig(r["p_hyper"]), sig(r["fdr_hyper"]), int(r["B_total"])])
-pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values() else 9,
+pw_rows.sort(key=lambda x: (list(SETLBL.values()).index(x[0]) if x[0] in SETLBL.values() else 9,
                             # index 11 = "Permutation FDR (variants)". It was 12 until
                             # the gene-test columns came out on 2026-12-18; a positional
                             # sort key has to move with them or it silently sorts on the
@@ -798,14 +798,14 @@ pw_rows.sort(key=lambda x: (list(ARM.values()).index(x[0]) if x[0] in ARM.values
 sheet("S14 Condition pathways",
       "Table S14. Pathways enriched for condition-dependent variants",
       "Every Gene Ontology biological-process and molecular-function term carrying at least "
-      "three condition-dependent variants in the arm being tested, tested for an excess of "
+      "three condition-dependent variants in the set being tested, tested for an excess of "
       "condition-dependent protein-altering (missense and nonsense) variants; synonymous and noncoding variants are excluded from both the hits "
       "and the background. The null draws whole "
       "genes matched on how many scored variants the library tiles in them, so a pathway "
       "cannot qualify by being made of long genes. Terms nest, so a gene counts toward "
       "every ancestor of the term it is annotated to and rows are not independent findings; "
       "the genes carrying the variants are named in each row so the overlap is visible.",
-      ["Arm", "Pathway", "GO", "Genes in pathway", "Variants tested",
+      ["Variant set", "Pathway", "GO", "Genes in pathway", "Variants tested",
        "Condition-dependent variants", "Expected", "Fold enrichment",
        "Genes with a hit", "Genes carrying the variants",
        "Permutation P", "Permutation FDR",
@@ -819,7 +819,7 @@ sheet("S14 Condition pathways",
        "A permutation P cannot fall below 1/(draws + 1). Terms at the floor received a "
        "further 20,000 draws, pooled with the first 2,000, so the floor varies by row and "
        "the draw count is given.",
-       "The pooled arm is reported for comparison and is not the basis of any claim in the "
+       "The pooled set is reported for comparison and is not the basis of any claim in the "
        "text: pooling the directions raises the background rate and loses the "
        "glucose-specific signal."],
       [24, 46, 12, 11, 11, 13, 10, 11, 11, 34, 13, 13, 13, 13, 11])

@@ -1576,9 +1576,24 @@ cbrd_tab <- local({
   f <- "results/12_replication/01_carbon_source_comparison/gene_burden.csv"
   if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
 })
-## Pathway-level enrichment of condition-dependent variants (02c). Three arms are
+## THE TERM QUOTED IS GO:0046580, "negative regulation of Ras protein signal
+## transduction" -- the one the sentence NAMES. It was GO:0051058, "negative regulation
+## of small GTPase mediated signal transduction", a broader ancestor with the same three
+## hit genes. While the permutation was unseeded the two happened to round alike and the
+## mismatch was invisible; seeded, they separate (0.008 against 0.019, because the
+## ancestor carries 13 genes and 1,014 variants against 5 and 551) and a reader looking
+## up "negative regulators of Ras signalling" in table S14 would have found a different
+## number beside that name.
+##
+## The old reason for preferring the ancestor was that a 5-gene set gives a coarse
+## permutation null. That argument was about the GENE-COUNT statistic, which was dropped
+## on 2026-12-18. What remains counts VARIANTS -- 10 of 551 against a null drawing 5
+## coverage-matched genes with all of their variants -- and resolves to P = 4.6e-05 over
+## 22,000 draws. Expected goes 0.8 -> 0.4 with the term, so the sentence must carry both.
+##
+## Pathway-level enrichment of condition-dependent variants (02c). Three sets are
 ## emitted -- glucose-specific, galactose-specific and pooled -- and the two
-## DIRECTION-SPECIFIC ones are what the prose quotes. The pooled arm is kept because it
+## DIRECTION-SPECIFIC ones are what the prose quotes. The pooled set is kept because it
 ## is the instrument the earlier draft used and it fails on the Ras term (P_adj 0.16
 ## against 0.0023 split), which is the evidence that splitting was necessary rather than
 ## stylistic; it belongs in the supplementary table, not in a sentence.
@@ -2177,11 +2192,11 @@ the six genes required for efficient galactose utilization (binomial test, all
 *P*~adj~ ≤ `r gal_burden_worst()`) (`r sfig("gal_condition")`). A further
 `r cni("n_glu_specific")` variants had detectable effects only in glucose
 (`r mfig("condition", "A")`). Glucose-specific variants were strongly enriched in
-negative regulators of Ras signalling (`r cpw("glucose-specific","GO:0051058","k")` variants,
-`r cpw("glucose-specific","GO:0051058","exp_k","%.1f")` expected, permutation test,
-*P*~adj~ = `r cpw("glucose-specific","GO:0051058","fdr_perm_k")`)
+negative regulators of Ras signalling (`r cpw("glucose-specific","GO:0046580","k")` variants,
+`r cpw("glucose-specific","GO:0046580","exp_k","%.1f")` expected, permutation test,
+*P*~adj~ = `r cpw("glucose-specific","GO:0046580","fdr_perm_k")`)
 (`r stab("condition_pathways")`). These
-`r cp(nw(as.integer(cpw_raw("glucose-specific","GO:0051058","k"))))` variants occurred
+`r cp(nw(as.integer(cpw_raw("glucose-specific","GO:0046580","k"))))` variants occurred
 in three genes: the Ras GTPase-activating proteins *IRA1* and *IRA2* and the
 kelch-repeat protein *GPB2*. Ras/cAMP/PKA signalling coordinates growth and metabolism
 in response to glucose availability [@broach_2012]. Individual variants in these genes
@@ -3050,10 +3065,10 @@ measure the same installed variants. Shipped as a tab-separated file rather than
 worksheet because of its size.)---",
   condition_pathways = r"---(**`r stab_hdr("condition_pathways")`. Pathways enriched for
 condition-dependent variants.** Every Gene Ontology biological-process and
-molecular-function term carrying at least three condition-dependent variants in the arm
+molecular-function term carrying at least three condition-dependent variants in the set
 being tested, tested for an excess of condition-dependent protein-altering (missense and
 nonsense) variants; synonymous and
-noncoding variants are excluded from both the hits and the background. Three arms are
+noncoding variants are excluded from both the hits and the background. Three sets are
 reported: variants with effects specific to glucose, variants specific to galactose, and
 the two pooled. The null draws whole genes matched on how many scored variants the
 library tiles in them, so a pathway cannot qualify by being composed of long genes; the
