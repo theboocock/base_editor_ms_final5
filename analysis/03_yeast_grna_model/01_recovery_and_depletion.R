@@ -37,6 +37,7 @@ randomer_guides <- guide_universe %>%
   dplyr::filter(chr == "rndmer" | CONSEQUENCE == "randomer") %>%
   dplyr::distinct(guide) %>% dplyr::pull(guide)
 targeting_guides <- setdiff(manifest$targeting_guides, randomer_guides)
+ZCLIP <- -30   # x-axis cut in figure S3A; keep in step with XLO in figS_guide_model.R
 gd  <- dplyr::filter(guide_depletion, !guide %in% randomer_guides)  # targeting + rguide (for the OR)
 gdt <- dplyr::filter(gd, !is_rguide)                                # genome-targeting only
 
@@ -109,12 +110,20 @@ out_tbl <- tibble::tibble(
              "OR_targeting_vs_rguide","Fisher_P_targeting_vs_rguide",
              "n_rguide_quantified",
              "n_functional_retained","n_retained_empirical","n_retained_model",
-             "pct_recovered_BE3_screen"),
+             "pct_recovered_BE3_screen",
+             ## Guides past the x-axis cut in figure S3A. The figure computes the same
+             ## counts to draw the panel but writes nothing, and its caption has to state
+             ## them -- so they are emitted HERE, where the analysis belongs, rather than
+             ## typed into the caption. ZCLIP must match XLO in figures/supp/
+             ## figS_guide_model.R; if one moves, the caption stops describing the panel.
+             "n_zclip_targeting","n_zclip_control"),
   value  = c(n_quant, round(pct_quant, 2),
              n_depleted, round(pct_depleted, 2),
              round(ft_target$estimate, 3), ft_target$p.value,
              n_rguide_quant,
              n_functional, n_retained_empirical, n_retained_model,
-             round(pct_recovered, 2)))
+             round(pct_recovered, 2),
+             sum(!gd$is_rguide & gd$statistic < ZCLIP, na.rm = TRUE),
+             sum(gd$is_rguide  & gd$statistic < ZCLIP, na.rm = TRUE)))
 data.table::fwrite(out_tbl, file.path(OUT, "recovery_and_depletion.csv"))
 cat(sprintf("\nsaved: %s/recovery_and_depletion.csv\n", OUT))

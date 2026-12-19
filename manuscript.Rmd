@@ -3151,7 +3151,7 @@ knitr::include_graphics("figures_final/supplementary/figS_guide_model.png")
 @@FENCE@@
 
 **`r sfig_hdr("guide_model")`. Predictive model of guide targeting.**
-(**A**) Depletion z in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the z &lt; −3 call. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline shows what would happen if you randomly guessed. (**C**) The 15 features with the highest contribution to the model measured in gain (unsigned).)---",
+(**A**) Depletion *Z* in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the *Z* &lt; −3 call. The x-axis is truncated at *Z* &lt; −30; `r nf(recov[["n_zclip_targeting"]])` targeting guides and `r nf(recov[["n_zclip_control"]])` controls fall beyond it and are excluded from the plotted densities. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline is the AUPRC expected by chance, equal to the prevalence of the positive class. (**C**) The 15 features contributing most to the model, measured in gain (unsigned).)---",
   screen_design = r"---(@@FENCE@@{r figS_screen_design, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_screen_design.png")
 @@FENCE@@
@@ -3162,14 +3162,14 @@ knitr::include_graphics("figures_final/supplementary/figS_screen_design.png")
 knitr::include_graphics("figures_final/supplementary/figS_reproducibility.png")
 @@FENCE@@
 
-**`r sfig_hdr("reproducibility")`. Replicate concordance across guides.**
-(**A**) Effect estimates for the `r nf(repro_n_rep)` variants programmed by two or more independent guides converging on the same edit, across all replicate pairs. (**B**) The same concordance within each consequence class; premature stops, which carry the largest effects, are the most reproducible.)---",
+**`r sfig_hdr("reproducibility")`. Concordance of variant effect estimates across guides.**
+Pairwise comparisons of effect estimates for the `r nf(repro_n_rep)` variants programmed by two or more independent guides targeting the same edit, across all replicate pairs.)---",
   external = r"---(@@FENCE@@{r figS_external, echo=FALSE, out.width="80%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_external.png")
 @@FENCE@@
 
 **`r sfig_hdr("external")`. Agreement with a published screen.**
-Per-guide effects from this screen against previously measured log2 fold changes 39, on premature-stop guides in essential genes. Guides are binned into hexagons, with the number of guides in a bin indicated by color. The dashed line is the least-squares fit.)---",
+Per-guide effect estimates from this screen plotted against log~2~ fold changes measured in a published screen of guides introducing premature stop codons in essential genes [@schubert_2022]. Color indicates the number of guides per hexagonal bin. The dashed line indicates the least-squares fit.)---",
   volcano = r"---(@@FENCE@@{r figS_volcano, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_volcano.png")
 @@FENCE@@
