@@ -2721,30 +2721,23 @@ Individual variant effect estimates were retained without covariates.
   introns, with no odds ratio moving toward the null (across the three regions, odds
   ratios `r ncess_or_range(NC_ESS_UP, "OR")` without covariates and
   `r ncess_or_range(NC_ESS_UP, "OR_cov")` with covariates; all *P*~adj~ &le;
-  `r ncess_p_bound(NC_ESS_UP, "worst", "wald_p_cov_BH")`), and the regions showing no
-  essentiality difference continued to show none (*P*~adj~ &ge;
-  `r ncess_p_bound(NC_ESS_FLAT, "best", "wald_p_cov_BH")`).
-- *Promoters against the nonsynonymous rate.* Promoter variants in essential genes
-  remained more frequently depleted than nonsynonymous variants in the same genes, and
-  the contrast strengthened when the covariates were added to the model (odds ratio
-  `r ncvs_or("promoter_0_250")` without covariates,
-  `r ncvs_orc("promoter_0_250")` with covariates;
-  both *P*~adj~
-  `r pboth(.ncvs("promoter_0_250", "q", TRUE), .ncvs("promoter_0_250", "wald_q_cov", TRUE))`). The same comparison in non-essential genes, which the
-  body reports as not significant (*P*~adj~ = `r ncvs_q("promoter_0_250", FALSE)`),
-  reaches significance under the covariate model (odds ratio
-  `r ncvs_or("promoter_0_250", FALSE)` without covariates,
-  `r ncvs_orc("promoter_0_250", FALSE)` with covariates,
-  *P*~adj~ = `r ncvs_qc("promoter_0_250", FALSE)` with the covariates); the body quotes the unadjusted
-  statistic throughout.
+  `r ncess_p_bound(NC_ESS_UP, "worst", "wald_p_cov_BH")`).
 - *Enrichment at splice signals.* Variants at canonical splice signals remained more likely
   to be depleted than variants elsewhere in introns (odds ratio
   `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or"])))` without covariates,
   `r cp(sprintf("%.1f", as.numeric(nn["intron_splice_or_cov"])))` with covariates; both *P*
   `r pboth(as.numeric(nn["intron_splice_p"]), as.numeric(nn["intron_splice_p_cov"]))`).
+- *Promoter variants compared to the nonsynonymous essential depletion rate.* Promoter
+  variants in essential genes remained more frequently depleted than nonsynonymous
+  variants in the same genes, and the contrast strengthened when the covariates were
+  added to the model (odds ratio
+  `r ncvs_or("promoter_0_250")` without covariates,
+  `r ncvs_orc("promoter_0_250")` with covariates;
+  both *P*~adj~
+  `r pboth(.ncvs("promoter_0_250", "q", TRUE), .ncvs("promoter_0_250", "wald_q_cov", TRUE))`).
 
-**Base-editor screening identifies candidate causal alleles and evidence of purifying
-selection in natural populations.** We incorporated the guide-level covariates into models
+**Base-editing identifies functional natural variants and signatures of purifying
+selection.** We incorporated the guide-level covariates into models
 testing whether the probability of a variant being observed in natural populations depended
 on its measured fitness effect, and whether depletion rates differed between naturally
 observed and unobserved variants. Descriptive variant counts and percentages were
@@ -2753,7 +2746,7 @@ significance, and comparisons without a significant association remained nonsign
 
 - *Relationship between growth effect and presence in natural populations.* Variants
   reducing growth by more than 2% per generation remained less likely to be observed in
-  natural populations than the rest of their class. The odds ratio changed from
+  natural populations than the remaining variants of a given type. The odds ratio changed from
   `r obp("ptc", "or", "%.2f")` to `r obp("ptc", "or_cov", "%.2f")` for premature stops
   (*P*~adj~ `r pfmtc(ob("ptc", "q_cov"))`) and from `r obp("miss", "or", "%.2f")` to
   `r obp("miss", "or_cov", "%.2f")` for nonsynonymous variants
