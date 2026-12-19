@@ -3039,8 +3039,9 @@ measure the same installed variants. Shipped as a tab-separated file rather than
 worksheet because of its size.)---",
   condition_pathways = r"---(**`r stab_hdr("condition_pathways")`. Pathways enriched for
 condition-dependent variants.** Every Gene Ontology biological-process and
-molecular-function term represented in the screen, tested for an excess of
-condition-dependent protein-altering (missense and nonsense) variants; synonymous and
+molecular-function term carrying at least three condition-dependent variants in the arm
+being tested, tested for an excess of condition-dependent protein-altering (missense and
+nonsense) variants; synonymous and
 noncoding variants are excluded from both the hits and the background. Three arms are
 reported: variants with effects specific to glucose, variants specific to galactose, and
 the two pooled. The null draws whole genes matched on how many scored variants the
