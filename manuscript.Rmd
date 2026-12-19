@@ -2035,9 +2035,7 @@ these regions for non-essential genes (odds ratios `r ncess_or_rng(NC_ESS_UP)`,
 Fisher's exact test, all *P*~adj~ ≤ `r ncess_p_bound(NC_ESS_UP, "worst")`). Variants in
 distal upstream sequences, 3′ UTRs, and downstream sequences associated with essential
 genes were depleted at lower rates
-(`r ncpess_rng(c("upstream_distal", "three_prime_UTR", "downstream"))`), well below the
-`r ncvs_pct("promoter_0_250", "ref_pct")` rate for nonsynonymous variants in these genes
-and above the `r rguide_floor$rate` rate for non-targeting controls. Variants in noncoding RNA
+(`r ncpess_rng(c("upstream_distal", "three_prime_UTR", "downstream"))`). Variants in noncoding RNA
 genes showed `r ncp("noncoding_gene")` depletion and were excluded from the
 essentiality comparison because the annotations covered only
 protein-coding genes. Promoter
@@ -2567,8 +2565,8 @@ quartile to `r pctc(dcp["dep_q4_pct"])` in the highest (odds ratio per SD =
 haplotype predicted from conversion of all cytosines within the canonical window
 (protospacer positions 4&ndash;8, numbered from the PAM-distal end, with the PAM at
 positions 21&ndash;23). The number of cytosines therefore describes the number of
-substitutions comprising that variant. Depletion increased with this count in all four
-variant classes. Comparing guides with one versus three cytosines, depletion rose from
+substitutions comprising that variant. Depletion increased with this count for all functional
+classes. Comparing guides with one versus three cytosines, depletion rose from
 `r cp(iwc("ptc_pct_1"))`% to `r cp(iwc("ptc_pct_3"))`% for premature stops,
 `r cp(iwc("miss_pct_1"))`% to `r cp(iwc("miss_pct_3"))`% for nonsynonymous variants, and
 `r cp(iwc("nc_pct_1"))`% to `r cp(iwc("nc_pct_3"))`% for noncoding variants (odds ratio per
@@ -2579,10 +2577,10 @@ across the four classes, logistic regression, all *P*
 canonical-window cytosine count.
 
 **Off-window editing.** To account for positional variation in potential off-window
-editing, we examined the association between the presence of a cytosine at each off-window
-protospacer position and measured fitness effects among the
-`r cp(ppc("n_guides"))` variants installed by efficient guides specifying a single
-synonymous edit, with one cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
+editing, defined here as editing at protospacer positions outside the canonical 4–8
+window, we examined associations between the presence of a cytosine at each off-window
+position and measured growth effects among guides specifying a single synonymous edit,
+with one cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
 positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
 *P* < 0.05; the exception was position `r cp(ppc("pos_ns"))`, BH-adjusted
 *P* = `r cp(ppc("p_ns"))`), with the strongest associations at positions
@@ -2591,9 +2589,9 @@ positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
 (`r sfig("bystander", "B")`). We
 represented off-window cytosines using counts in three tiers: high {10, 16}, medium
 {3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
-for the three tiers improved model fit relative to pooling all off-window cytosines into a
-single count (missense &Delta;AIC `r cp(bmc("dAIC_3tier_vs_single"))`) or excluding
-cytosines in the low tier (&Delta;AIC `r cp(bmc("dAIC_3tier_vs_high_other"))`).
+for these groups improved model fit for missense variants relative to pooling all
+off-window cytosines into a single count (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_single"))`)
+or excluding cytosines in the third group (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_high_other"))`).
 
 **Off-target editing.** We assessed potential off-target editing by identifying genomic
 sites lying within three mismatches of the guide and carrying an NGG or NAG PAM. Across
@@ -2729,7 +2727,7 @@ Individual variant effect estimates were retained without covariates.
   `r ncess_p_bound(NC_ESS_FLAT, "best", "wald_p_cov_BH")`).
 - *Promoters against the nonsynonymous rate.* Promoter variants in essential genes
   remained more frequently depleted than nonsynonymous variants in the same genes, and
-  the contrast strengthened with the covariates entered (odds ratio
+  the contrast strengthened when the covariates were added to the model (odds ratio
   `r ncvs_or("promoter_0_250")` without covariates,
   `r ncvs_orc("promoter_0_250")` with covariates;
   both *P*~adj~
