@@ -254,7 +254,7 @@ Genes were classified as bidirectional if they contained at least three signific
 
 ## Natural-variant analyses
 
-Base-editor array variants were intersected with segregating variation from a panel of `r cp(nf_(as.numeric(nnat["n_isolates"])))` S. cerevisiae isolates [@loegler2024population]. Variants were classified as observed if the same alternate allele was present in the panel. All analyses were restricted to guides containing exactly one cytosine in the canonical editing window and therefore specifying a single substitution. Within each variant type, we compared the fraction observed in a panel of `r cp(nf_(as.numeric(nnat["n_isolates"])))` natural isolates [@loegler2024population] between variants that reduced growth by more than 2% per generation and all remaining variants. This threshold was chosen to identify variants with large growth costs.
+Base-editor array variants were intersected with segregating variation from a panel of `r cp(nf_(as.numeric(nnat["n_isolates"])))` S. cerevisiae isolates [@loegler2024population]. Variants were classified as observed if the same alternate allele was present in the panel. All analyses were restricted to guides containing exactly one cytosine in the canonical editing window and therefore specifying a single substitution. Within each consequence class, we compared the fraction observed in the panel between variants that reduced growth by more than 2% per generation and all remaining variants. This threshold was chosen to identify variants with large growth costs.
 
 ## Gene-level analysis
 
