@@ -2989,131 +2989,102 @@ a workbook to find out what one contains.
 ## section orders itself by assigned number, so adding a table means adding an entry
 ## here and citing it in the text, and nothing has to be renumbered by hand.
 supp_tabs_cap <- list(
-  strains = r"---(**`r stab_hdr("strains")`. Yeast strains used in this study.** Strain,
-background, genotype and the plate runs each appears in.)---",
-  plasmids = r"---(**`r stab_hdr("plasmids")`. Plasmids used in this study.** Plasmid
-identifier, description, backbone and assembly route, selection marker, promoter and
-insert.)---",
+  strains = r"---(**`r stab_hdr("strains")`. Yeast strains used in this study.**)---",
+  plasmids = r"---(**`r stab_hdr("plasmids")`. Plasmids used in this study.**)---",
   primers = r"---(**`r stab_hdr("primers")`. Oligonucleotides used in this
-study.** Name, sequence, length, melting temperature, GC content, amplicon and product
-size. Genotyping primers are those designed for the arrayed validation panel; all
-pairs were unique in the genome. The library-amplification and amplicon-sequencing
-oligonucleotides follow, and the last two rows are the 301-nt synthetic fragments used as
-CRISPR-HDR repair templates at *IPL1*: one installing W33\* and one its matched synonymous
-control on the same guide.)---",
+study.**)---",
   platform_opt = r"---(**`r stab_hdr("platform_opt")`. Base-editor platform
-optimisation.** Colony counts behind the two choices made while building the platform,
-both read out as the fraction of red colonies on the *ADE1* stop-codon reporter: the
-plasmid origin of replication, and the promoter driving the guide.)---",
-  array = r"---(**`r stab_hdr("array")`. The designed guide array.** One row per
-synthesised oligonucleotide for the `r nf(abs_nums["n_library_total"])`-guide library:
-spacer, PAM, genomic target, the programmed variant and its consequence, whether the
-guide passed the activity filter and returned an estimate, and the measured fitness
-effect. Every oligonucleotide shares the same constant flanks either side of the spacer,
-which are given once in the legend rather than repeated per row. Shipped as a
-tab-separated file rather than a worksheet because of its size.)---",
+optimization.** Editing efficiency was measured as the percentage of red colonies using a
+guide predicted to introduce a stop codon in *ADE1*. Counts of red and white colonies
+scored on galactose plates are provided.)---",
+  array = r"---(**`r stab_hdr("array")`. Column descriptions for the base-editor guide
+library.** The associated file contains one row per synthesized oligonucleotide in the
+library of `r nf(abs_nums["n_library_total"])` guides
+(`r nf(abs_nums["n_targeting_guides"])` targeting guides and
+`r nf(as.numeric(abs_nums["n_library_total"]) - as.numeric(abs_nums["n_targeting_guides"]))`
+non-targeting controls). Columns include the spacer sequence, PAM, genomic target,
+predicted variant and consequence, activity-filter status, availability of a variant
+effect estimate, measured variant effect, and variant-effect predictor scores. Guides
+predicted to introduce the same variant share a gEdit identifier, and
+`is_representative_variant` identifies the guide used in downstream analyses.)---",
   sequenced_samples = r"---(**`r stab_hdr("sequenced_samples")`. Sequenced samples and
-their archive accessions.** The seventeen amplicon FASTQ pairs deposited for this paper --
-the two base-editor screen replicates, the Cas9 guide-depletion screen and the glucose arm
--- with run, batch, sample, the experiment and timepoint each belongs to, its role in the
-analysis, the file names, and its BioProject, BioSample and SRA run accessions.)---",
-  validation_panel = r"---(**`r stab_hdr("validation_panel")`. Individually reconstructed
-variants, measured by two independent readouts.** The `r pl("n_strains", "%d")` variants
-rebuilt one at a time, with the pooled screen estimate alongside the plate-reader growth
-rate and colony formation on inducing relative to non-inducing plates. Growth rate is
-contrasted against a control that itself carries the base editor, so the editor's own
-cost is not charged to the variant.)---",
-  sanger = r"---(**`r stab_hdr("sanger")`. Sanger genotyping of individual colonies.** One
-row per sequenced colony: the call, the intended edits and how many were scored, and
-bystander edits counted separately within the editing window, elsewhere in the
-protospacer, and in the PAM. The four guides that yielded almost no colonies under
-induction were not genotyped, which is their result rather than missing
-data. The raw traces for all `r sg("n_colonies")` colonies are provided as
-`table_S8_sanger_traces.zip`, with a manifest linking every trace to its row here, so
-any call can be checked against the chromatogram it was made from.)---",
-  predictor_auroc = r"---(**`r stab_hdr("predictor_auroc")`. Discrimination of each
-variant-effect predictor, by gene essentiality.** Area under the ROC curve for separating
-depleted from non-depleted nonsynonymous variants, with DeLong 95% intervals, for each of
-the eight predictors in essential genes, non-essential genes and the two pooled. Reported
-as AUROC rather than as a depletion rate in the most-damaging bin because several of
-these predictors saturate.)---",
-  hdr_variants = r"---(**`r stab_hdr("hdr_variants")`. Variants re-made by
-CRISPR-directed homologous recombination.** The `r cc("n_joined", "%d")` depleted variants
-reconstructed from a repair template, which carries no editing window and installs no
-bystander edits. Each is contrasted against a synonymous template cutting at the same
-site. Both arms are reported as percent per generation, and variants are grouped into the
-effect-size bins they were sampled from so that agreement can be read against effect size
-rather than pooled.)---",
-  nc_vs_nonsyn = r"---(**`r stab_hdr("nc_vs_nonsyn")`. Each noncoding subclass against the
-nonsynonymous rate in genes of the same essentiality class.** The twelve comparisons
-behind the statement that promoter variants in essential genes are the only noncoding
-subclass depleted more often than nonsynonymous variants in the same genes. Each row
-gives the subclass and its nonsynonymous reference as counts and percentages, the odds
-ratio with its exact 95% interval, and Fisher's exact *P* with the Benjamini–Hochberg
-adjustment applied across all twelve.)---",
-  gene_scores = r"---(**`r stab_hdr("gene_scores")`. Class-balanced gene scores in
-galactose.** One row for each of the `r cp(nf_(bn("n_genes")))` genes scored: the
-nonsynonymous and premature-stop variants in that gene pooled within each class and then
-combined with equal weight, with both arms and their variant counts given beside the
-score, and the test of the score against zero. Fit on every scored variant in the
-galactose screen.)---",
-  condition_variants = r"---(**`r stab_hdr("condition_variants")`. Variant effects in
-galactose and in glucose.** Every variant measured in both conditions, with its effect
-and FDR in each, the difference between them and the test of that difference. Cells were
-grown in galactose with the editor induced and then transferred to glucose, so both arms
-measure the same installed variants. Shipped as a tab-separated file rather than a
-worksheet because of its size.)---",
-  condition_pathways = r"---(**`r stab_hdr("condition_pathways")`. Pathways enriched for
-condition-dependent variants.** Every Gene Ontology biological-process and
-molecular-function term carrying at least three condition-dependent variants in the set
-being tested, tested for an excess of condition-dependent protein-altering (missense and
-nonsense) variants; synonymous and
-noncoding variants are excluded from both the hits and the background. Three sets are
-reported: variants with effects specific to glucose, variants specific to galactose, and
-the two pooled. The null draws whole genes matched on how many scored variants the
-library tiles in them, so a pathway cannot qualify by being composed of long genes; the
-hypergeometric adjustment is given alongside and is anticonservative, because variants
-within a gene are not independent. The number of genes carrying the variants is reported
-as a count rather than as a second test: a term whose variants fall in one or two genes
-rests on those genes however small its *P*, and the genes are named in each row. Terms
-nest, so a gene contributes to
-every ancestor of the term it is annotated to and rows are not independent findings.)---",
-  opposing_go = r"---(**`r stab_hdr("opposing_go")`. Functional enrichment of the genes
-carrying variants with opposing effects.** Gene Ontology terms tested against the
-`r pcg("n_candidates")` genes that carry three or more significant protein-altering
-variants including at least one in each direction. Each row gives the genes in the term,
-how many of them are candidates, the count expected under coverage-matched permutation
-and that test's adjusted *P*, with the hypergeometric adjustment alongside. A gene
-enters the candidate set only if the screen tiled enough variants in it to call effects
-in both directions, so the permutation null is drawn from genes the screen could have
-called the same way.)---",
-  ipl1_hdr = r"---(**`r stab_hdr("ipl1_hdr")`. Sanger genotyping of the coupled-CRISPR
-*IPL1* colonies.** One row per sequenced colony from the individual reconstruction of
-W33\* by Cas9 and a repair template. Both templates are cut by the same guide, so the
-comparison between them isolates the stop codon: one installs W33\* and one recodes the
-adjacent codon synonymously. The four programmed positions are reported as the base
-actually called in the trace, against a reference that reads T, T, C, C. Every colony
-carried the template it was given and the two untransformed controls read wild type,
-with no other difference from the reference across the amplicon. This is a separate
-table from `r stab("sanger")` because these colonies were not base edited: there is no
-editing window and no bystander, so the columns that table reports do not exist for
-them. The traces are provided as `table_S16_sanger_traces.zip`, with a manifest, on the
-same terms as those for `r stab("sanger")`.)---",
+associated archive accessions.** Sample information and NCBI SRA accessions for the 17
+paired-end amplicon sequencing datasets generated for the two base-editor screen
+replicates, the Cas9 guide-depletion screen, and the glucose time course.)---",
+  validation_panel = r"---(**`r stab_hdr("validation_panel")`. Individual validation of
+variant effects.** Variant effects estimated from the pooled screen and two independent
+measurements for `r pl("n_strains", "%d")` individually reconstructed variants. Growth
+rates were measured using a plate reader relative to a control strain expressing the base
+editor. Colony formation was measured by comparing colony counts on inducing and
+non-inducing plates.)---",
+  sanger = r"---(**`r stab_hdr("sanger")`. Sanger sequencing of individually base edited
+colonies.** Genotype calls, predicted edits, and the number of predicted edits observed are
+provided for each sequenced colony. Bystander edits were counted separately within the
+editing window, elsewhere in the protospacer, and in the PAM. Four guides that yielded few
+or no colonies under inducing conditions were excluded from genotyping. Raw chromatograms
+for all `r sg("n_colonies")` sequenced colonies and a manifest linking each chromatogram to
+its corresponding table entry are available on Zenodo
+(`table_S8_sanger_traces.zip`).)---",
+  predictor_auroc = r"---(**`r stab_hdr("predictor_auroc")`. Performance of variant-effect predictors
+stratified by gene essentiality.** Area under the receiver operating characteristic curve
+(AUROC) and 95% confidence intervals estimated using DeLong's method for each of eight
+predictors in distinguishing depleted from non-depleted nonsynonymous variants. Results
+are reported separately for essential genes, non-essential genes, and all genes
+combined.)---",
+  hdr_variants = r"---(**`r stab_hdr("hdr_variants")`. Validation of variant effects by
+CRISPR-directed homologous recombination.** Variant effects were measured for
+`r cc("n_joined", "%d")` depleted variants individually specified by repair templates to
+avoid bystander edits associated with base editing. Each variant was compared with a
+synonymous control introduced using the same guide RNA. Variant effects from both screens
+are reported as percentages per generation, and variants are grouped by the effect-size
+bins used for sampling.)---",
+  nc_vs_nonsyn = r"---(**`r stab_hdr("nc_vs_nonsyn")`. Comparison of depletion rates between
+noncoding and nonsynonymous variants stratified by gene essentiality.** Depletion rates
+for each noncoding variant subclass were compared with those of nonsynonymous variants in
+essential and non-essential genes of the same essentiality class. Variant counts,
+depletion rates, odds ratios, exact 95% confidence intervals, and Fisher's exact *P*
+values are reported for each comparison. *P* values were adjusted using the
+Benjamini–Hochberg procedure across all 12 comparisons.)---",
+  gene_scores = r"---(**`r stab_hdr("gene_scores")`. Gene-level effects in galactose.**
+Gene-level effects were estimated for `r cp(nf_(bn("n_genes")))` genes by combining
+variant effects separately for nonsynonymous and premature stop codon variants and
+averaging the resulting class-specific estimates with equal weight.)---",
+  condition_variants = r"---(**`r stab_hdr("condition_variants")`. Variant effects in galactose
+and glucose.** Variant effects and false discovery rates (FDRs) are reported for all
+variants measured in both conditions. Yeast were transferred to glucose following
+base-editor induction in galactose, allowing the same edited population to be assessed in
+both conditions. The table is provided as a tab-separated file.)---",
+  condition_pathways = r"---(**`r stab_hdr("condition_pathways")`. Gene Ontology enrichment of
+variants with condition-dependent effects.** Enrichment of Gene Ontology biological
+process and molecular function terms for nonsynonymous and premature stop codon variants
+with glucose-specific effects, galactose-specific effects, or condition-dependent effects
+in either direction. Adjusted *P* values from permutation and hypergeometric tests are
+given for each term.)---",
+  opposing_go = r"---(**`r stab_hdr("opposing_go")`. Gene Ontology enrichment of genes
+containing variants with opposing effects.** Enrichment of Gene Ontology terms among the
+`r pcg("n_candidates")` genes with at least three significant protein-altering variants,
+including at least one depleted and one enriched variant. Columns include the number of
+genes annotated to each term, the observed and expected numbers of genes with opposing
+variant effects, and adjusted *P* values from permutation and hypergeometric tests.)---",
+  ipl1_hdr = r"---(**`r stab_hdr("ipl1_hdr")`. Sanger genotyping of individually
+reconstructed *IPL1* variants.** Each row corresponds to a colony sequenced following
+Cas9-mediated genome editing. The same guide was used with two repair templates, one
+introducing W33\* and the other introducing a synonymous substitution in the adjacent
+codon. The nucleotide called at each of the four programmed positions is reported
+alongside the reference sequence (TTCC). All edited colonies carried the intended
+sequence, and both untransformed controls retained the wild-type sequence. No additional
+sequence differences were detected across the amplicon. The traces are in
+`table_S16_sanger_traces.zip`.)---",
   natural_variants = r"---(**`r stab_hdr("natural_variants")`. Naturally occurring
-variants with significant fitness effects.** The
-`r cp(nf_(as.numeric(nnat["n_focal_sig"])))` variants that segregate among the
-`r cp(nf_(as.numeric(nnat["n_isolates"])))` sequenced isolates, were installed by a
-guide carrying exactly one cytosine in the canonical editing window, and reached
-FDR &lt; 0.05 in the screen. Each row gives the gene, the variant and its consequence,
-the residue change where one occurs and its ESM1b score, the measured effect with its
-standard error and FDR, and the allele frequency, allele count and the number of
-heterozygous and homozygous carriers in the sequenced panel. Ordered by effect, most
-depleting first. Restricting to a single edited cytosine is what allows each guide's
-effect to be attributed to one predicted C&rarr;T substitution, and one edited base
-changes at most one codon, so the residue columns pair exactly. No residue change is
-given for synonymous variants, where the two residues are equal by definition, and
-ESM1b is given for nonsynonymous variants only, since it scores an amino-acid
-substitution.)---"
+variants with significant effects.** The table includes
+`r cp(nf_(as.numeric(nnat["n_focal_sig"])))` variants observed among
+`r cp(nf_(as.numeric(nnat["n_isolates"])))` sequenced yeast isolates that had significant
+variant effects (FDR &lt; 0.05) and were targeted by guides containing a single cytosine
+within the canonical editing window (protospacer positions 4–8). For each variant, the
+table reports the associated gene, variant consequence, amino acid substitution and ESM1b
+score where applicable, estimated variant effect, standard error, FDR, allele frequency,
+allele count, and numbers of heterozygous and homozygous carriers. Variants are ordered by
+estimated variant effect, from most depleted to most enriched.)---"
 )
 ```
 
