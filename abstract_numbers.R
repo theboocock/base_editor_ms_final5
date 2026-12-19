@@ -47,14 +47,14 @@ cat(sprintf("[library]  targeting guides: %s   library total (incl. controls): %
 # drift this tree keeps getting bitten by, and it is why 06_gene_level/01 carries a
 # comment about staying consistent with the DFE paragraph. There is one path now.
 #
-# WHAT WENT, AND WHERE IT LIVES:
+# What went, and where it lives:
 #   per-class x essential rates   -> 05_variant_classes/01_class_severity_stats
 #   genome-wide FDR<0.05 totals   -> 04_fitness_genomewide/01_overall_sig_counts
 #   non-targeting control rate    -> 05_variant_classes/01 (as a row of the same table)
 # A console-only block also went with it: `dt`/`tab` loaded cbe_df, aggregated, and
 # print()ed, feeding nothing that is written.
 #
-# WHAT STAYS THIS SCRIPT'S OWN: the guide-level counts in section 4b. They are taken
+# What stays this script's own: the guide-level counts in section 4b. They are taken
 # over every scored guide with NO is_variant_rep dedup, because the abstract reports
 # guide counts and that dedup is a variant-level convention introduced in Results.
 # Nothing else in the tree computes them.
@@ -78,7 +78,7 @@ abstract_rates <- .cls[, .(class, essential,
 # Controls install no edit, so they have no editing covariates and no
 # covariate-adjusted counterpart. The class-vs-control comparison in the Rmd is
 # therefore reported on measured rates alone, by construction not by choice.
-# READ, DO NOT RECOMPUTE (2026-10-21). This derived the rate from rguide_df itself
+# Read, do not recompute (2026-10-21). This derived the rate from rguide_df itself
 # until now, and so did 08_noncoding/02_noncoding_rates_and_loci.R -- one number, two
 # code paths, feeding two different main figures (fig1C from here, fig2A from there).
 # It now comes from 05_variant_classes/01_class_severity_stats.R, which is the script
@@ -143,14 +143,14 @@ cat(sprintf("[noncoding]    n = %s   depleted = %s\n",
             format(n_noncoding,     big.mark = ","),
             format(n_noncoding_dep, big.mark = ",")))
 
-# THE CITATION-READY .txt THAT WAS HERE IS GONE (2026-10-21). 74 lines of sink() and
+# The citation-ready .txt that was here is gone (2026-10-21). 74 lines of sink() and
 # sprintf() producing results/abstract_numbers/abstract_numbers.txt, which no Rmd,
 # figure, analysis script or supplementary-table tab ever opened -- a prose restatement
 # of abstract_numbers.csv, sitting beside it. It computed nothing the CSV did not
 # already have, so removing it costs no numbers and no time; it fails the tree's own
 # inclusion test, which asks whether a reader of the PAPER depends on it.
 
-## FOUR METRICS, NOT SIXTEEN (2026-10-22). The other twelve were written on every run
+## Four metrics, not sixteen (2026-10-22). The other twelve were written on every run
 ## and read by nothing: _manifest/check_dead_rows.R found 12 of 16 keys unquoted. Most
 ## were the genome-wide FDR totals, which became redundant earlier the same day when
 ## this script stopped recomputing them and started reading

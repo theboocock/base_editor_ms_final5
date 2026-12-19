@@ -15,7 +15,7 @@ OUT <- ms_results("06_gene_level", "03_gene_reproducibility")
 
 d <- data.table::copy(cbe_df)
 
-## CLASS-BALANCED gene effect on one screen's (estimate, std.error) pair.
+## Class-balanced gene effect on one screen's (estimate, std.error) pair.
 ## Switched from compute_gene_level_joint 2026-08-28 so the reproducibility panel
 ## reports the same estimator as the section it illustrates. The scaffold takes
 ## whatever rows it is given, so a per-screen split needs only the column swap.

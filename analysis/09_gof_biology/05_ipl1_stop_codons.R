@@ -14,7 +14,7 @@
 ## variant_rep filter here silently returns the null one. Both guides are emitted so the
 ## prose can be checked against the weaker measurement as well as the stronger.
 ##
-## CAVEATS CARRIED IN THE TABLE, not hidden:
+## Caveats carried in the table, not hidden:
 ##   - the depleted Q146* guide fails both bystander tiers; W33* and Q148* pass both.
 ##   - Q148*, two codons later and in the same domain, is null on a guide that passes
 ##     both tiers. Its target cytosine sits at spacer position 8, the edge of the BE3

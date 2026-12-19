@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 ## ms_final5/check_selfcontained.R
 ##
-## THE TEST THAT THE SPLIT HOLDS. Walks analysis/, figures/, _scaffolds/ and the
+## The test that the split holds. Walks analysis/, figures/, _scaffolds/ and the
 ## Rmds, and fails on any quoted path that escapes this tree.
 ##
 ## A path is allowed if it is relative and lands inside ms_final5 (data/frozen,
@@ -31,7 +31,7 @@ files <- list.files(c("analysis", "figures", "_scaffolds"), recursive = TRUE,
 files <- c(files, list.files(".", pattern = "[.]Rmd$"))
 files <- files[!grepl("_archive", files)]
 
-## A PATH DOES NOT HAVE TO CONTAIN A SLASH TO BE A PATH.
+## A path does not have to contain a slash to be a path.
 ##
 ##     .attach_offtarget_flags <- function(d,
 ##       cache = file.path("data", "cache", "offtarget_load.qs")) {
@@ -92,7 +92,7 @@ PAT <- 'file\\.path\\(\\s*"[^"]+"(?:\\s*,\\s*"[^"]+")*\\s*\\)'
   out
 }
 
-## A PATH THAT DOES NOT ESCAPE CAN STILL BE MISSING, and this check could not see it.
+## A path that does not escape can still be missing, and this check could not see it.
 ## Three live scripts read "analysis/11_validation_panel/validation_panel.tsv" while the
 ## file had never been copied into the tree. Nothing escapes, so nothing was reported;
 ## the scripts simply failed when run. Committed INPUTS are checked for existence here.
@@ -103,7 +103,7 @@ PAT <- 'file\\.path\\(\\s*"[^"]+"(?:\\s*,\\s*"[^"]+")*\\s*\\)'
 ## no single file, so it is skipped rather than guessed at.
 INPUT_DIRS <- c("analysis/", "data/", "_scaffolds/", "figures/", "freeze/")
 
-## YAML DECLARES INPUTS TOO, and a scan over quoted R strings cannot see them.
+## YAML declares inputs too, and a scan over quoted R strings cannot see them.
 ## manuscript.Rmd carries `bibliography: references.bib`, that file was never copied
 ## into the tree, and nothing noticed until the first successful knit died in
 ## pandoc-citeproc with error 83 -- after every other check in here had passed. The
@@ -185,7 +185,7 @@ if (length(gone)) {
 }
 
 ## ---------------------------------------------------------------------------
-## B2. A READER WITH NO FILE. INPUT_DIRS deliberately excludes results/, because results
+## B2. A reader with no file. INPUT_DIRS deliberately excludes results/, because results
 ## are generated and a fresh clone has none -- so a path under results/ was never
 ## existence-checked. That is how manuscript.Rmd came to read
 ## results/09_gof_biology/03_stop_enriched_missense_depleted/enriching_in_essential_alleles.csv
@@ -208,7 +208,7 @@ if (dir.exists("results") && length(list.files("results", recursive = TRUE))) {
     }
   }
 }
-## AND THE SAME QUESTION FOR PATHS BUILT WITH file.path(). fig3B reads
+## And the same question for paths built with file.path(). fig3B reads
 ## ms_read(file.path(R, "ade1_red_white.csv")) -- no "results/..." literal anywhere, so
 ## the scan above cannot see it. Matching on the BASENAME instead catches those: if a
 ## reader names foo.csv and no foo.csv exists anywhere under results/, the reader is
@@ -245,11 +245,11 @@ if (length(orphan)) {
 }
 
 ## ---------------------------------------------------------------------------
-## C. PACKAGE DEPENDENCIES. Path checking cannot see these. The tree calls two
+## C. Package dependencies. Path checking cannot see these. The tree calls two
 ## sibling packages by namespace; if neither is installed every path in the tree
 ## still resolves and this check still passed, which is how a "self-contained"
 ## tree can fail on a clean machine at the first yeastannot:: call.
-## ONLY R CODE COUNTS. A first pass scanned whole files and reported three missing
+## Only R code counts. A first pass scanned whole files and reported three missing
 ## packages: CAN1, cp and hc. CAN1::HIS3MX is a yeast genotype in the Methods prose,
 ## and .cp::before / .hc::before are CSS pseudo-elements in the Rmd style block. So an
 ## Rmd contributes only the lines inside its ```{r} chunks, which is what "the tree

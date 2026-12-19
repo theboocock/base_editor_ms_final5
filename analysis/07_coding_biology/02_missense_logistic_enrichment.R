@@ -50,7 +50,7 @@ suppressPackageStartupMessages({ library(data.table); library(dplyr) })
 
 OUT <- ms_results("07_coding_biology", "02_missense_logistic_enrichment")
 
-## VARIANT-LEVEL predictors only (trimmed 2026-08-06).
+## Variant-level predictors only (trimmed 2026-08-06).
 ##
 ## Gene-level features were REMOVED: gene_esm1b_median, gene_esm1b_sd,
 ## gene_gal_2pct_log2_mean_fpkm, costanzo_gal_fitness, ppi_degree_total,
@@ -70,10 +70,10 @@ OUT <- ms_results("07_coding_biology", "02_missense_logistic_enrichment")
 ## does not already carry once ESM1b is in the model; see 02g for that comparison.
 ## Two GROUPS, kept distinct because they answer different questions.
 ##
-## SUBSTITUTION-LEVEL: takes the specific amino-acid change and returns a value for it.
+## Substitution-level: takes the specific amino-acid change and returns a value for it.
 ## Change the substituted residue and the score changes.
 ##
-## POSITION-LEVEL: describes the residue's context and assigns every variant at that
+## Position-level: describes the residue's context and assigns every variant at that
 ## position the same value. Restored 2026-08-09 (they were dropped on 2026-08-07 when
 ## the prose named substitution-level predictors only) because the main text now
 ## reports them as an explicitly weaker, explicitly labelled contrast, and the

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 ## freeze/12_guide_tally.R -- the per-guide library census behind figS_screen_design B/C.
 ##
-## WHAT THIS REPLACES. figS_screen_design reads guide_tally_summary.csv: 353,268 guides
+## What this replaces. figS_screen_design reads guide_tally_summary.csv: 353,268 guides
 ## x (n_barcodes, t0_umi, total_umi), 11 MB. **No script in any tree wrote it.** Searched
 ## ms_final, ms_final2, ms_final3, ms_final4 and the pipeline: the name occurs only in
 ## the two scripts that READ it. It was summarised once, by hand, and committed as a
@@ -9,7 +9,7 @@
 ## could rebuild. This is the second instance of that pattern, after
 ## 09_class_balanced_gene_score.
 ##
-## THE SOURCE IS ALREADY THE FILTERED TABLE, which is the part worth getting right.
+## The source is already the filtered table, which is the part worth getting right.
 ## ms_final4's comment warns that "summarising from the raw tally instead would have to
 ## re-derive the min30/min3 filter and would answer a different question".
 ## data/121725_BE/CBE_longdata.qs IS the post-filter per-guide data the Poisson fits ran
@@ -68,7 +68,7 @@ tally <- data.table(guide      = names(L),
                     t0_umi     = as.integer(m[2, ]),
                     total_umi  = as.integer(m[3, ]))
 
-## THE PUBLISHED CHECK. figS_screen_design prints the barcode median and IQR straight
+## The published check. figS_screen_design prints the barcode median and IQR straight
 ## into panel B, and ms_final4's comment names three independent sources that agree on
 ## 28 (this table, the nbarcodes column of CBE_variant_statistic.csv over 351,286
 ## guides, and the second screen). If this moves, the aggregation is wrong.

@@ -85,7 +85,7 @@ mj_cols <- col_of(sq[[MJ]]); sc_cols <- col_of(sq[[SC]])
 mj_seq  <- paste(chars(sq[[MJ]])[mj_cols], collapse = "")
 sc_seq  <- paste(chars(sq[[SC]])[sc_cols], collapse = "")
 
-## OFFSET CHECK. Compare residue identity at the numbered positions rather than matching a
+## Offset check. Compare residue identity at the numbered positions rather than matching a
 ## substring -- chain C has 25 unmodelled residues inside its range, so it is not contiguous.
 agree <- ct[resnum <= nchar(mj_seq), mean(aa == substring(mj_seq, resnum, resnum))]
 stopifnot(agree == 1)
@@ -177,12 +177,12 @@ cat(sprintf("\ndisplay alignment: %d taxa x %d contact columns\n",
 ## it holds ALL FIVE residues that touch the edited bases (K381, Y385, K414, G415, S416),
 ## and the other four patches contact other parts of helix 8.
 ##
-## ONE COLUMN PER S. CEREVISIAE RESIDUE. sc_cols[p] is the alignment column of yeast
+## One column per S. Cerevisiae residue. sc_cols[p] is the alignment column of yeast
 ## residue p, so the window is gap-free in the reference row by construction; insertions
 ## other species carry between those columns are skipped rather than drawn, which is what
 ## keeps the axis a straight 381..417. Same choice the RNA panel makes.
 ##
-## ADDED, NOT SUBSTITUTED. contact_alignment.csv is unchanged and keeps its schema and its
+## Added, not substituted. contact_alignment.csv is unchanged and keeps its schema and its
 ## one reader; this is a new table beside it.
 WIN <- 381:417
 stopifnot(max(WIN) <= length(sc_cols))

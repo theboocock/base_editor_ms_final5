@@ -17,7 +17,7 @@
 ## A significant delta means the effect genuinely differs by carbon source, whether or
 ## not either arm individually cleared FDR.
 ##
-## THE GALACTOSE SIDE IS THE DISCOVERY REFERENCE, not the 081626 GALonly arm. GALonly is
+## The galactose side is the discovery reference, not the 081626 GALonly arm. GALonly is
 ## spent on replicating the published callset (script 01), and the two uses are mutually
 ## exclusive. Using the discovery meta-estimate also removes the shared-sample problem
 ## that constrained every earlier version of this test: Amp39_S1 (CBE_48gal) is
@@ -27,7 +27,7 @@
 ## conservatively, and the calibration confirms it: SD(z) on the 980 non-targeting
 ## controls, which have no true condition-dependence.
 ##
-## TWO ASYMMETRIES REMAIN, both in the data rather than the test. The discovery reference
+## Two asymmetries remain, both in the data rather than the test. The discovery reference
 ## is a two-screen meta-analysis with a median standard error of 0.00204 against the
 ## glucose arm's 0.00426, so the variance of the difference is dominated by the glucose
 ## arm and this is close to a one-sample test of the glucose estimate against a
@@ -40,7 +40,7 @@
 ## pool dispersion and use the shared sample exactly rather than conservatively. That
 ## model would mean refitting both arms together from counts and does not exist here.
 ##
-## UNITS, RESOLVED 2026-10-14. The two arms are converted with their OWN generation
+## Units, resolved 2026-10-14. The two arms are converted with their OWN generation
 ## times, 2.8 h galactose and 2.4 h glucose, and pct_delta is the difference of the
 ## converted effects. _scaffolds/units.R records where 2.4 was measured. This supersedes
 ## the standing note in 081626 script 05 that the glucose %/gen figures were "~2x too
@@ -82,7 +82,7 @@ rg_df <- data.table::copy(rguide_df)
 
 ## The galactose reference: the discovery two-screen meta-estimate.
 ##
-## THE ANALYSIS SET IS THE VARIANT-REPRESENTATIVE CALLSET, filtered here rather than after
+## The analysis set is the variant-representative callset, filtered here rather than after
 ## the test. The screen tiles several guides across most editable positions, so a focal
 ## edit is often installed by more than one guide; is_variant_rep keeps one per variant by
 ## an effect-independent rule (fewest bases.edited, then highest forecast_be_score, then
@@ -108,12 +108,12 @@ d[, aa := vapply(PROTEINLOC, function(x) suppressWarnings(as.integer(g1(x))), in
 d[, change := fifelse(is.finite(aa) & !is.na(REFAA) & !is.na(VARAA),
                       paste0(as.character(REFAA), aa, as.character(VARAA)), "")]
 
-## A READABLE NAME, beside the raw one. `change` above pastes the CONCATENATED residues
+## A readable name, beside the raw one. `change` above pastes the CONCATENATED residues
 ## onto the FIRST codon position, so a two-codon edit in GAL7 reads "YS292YL" -- which
 ## looks like "Y292L" and is not: Y292 is unchanged and it is S293 that becomes L. The
 ## manuscript has been calling that variant Y292L.
 ##
-## PROTEINLOC IS A RANGE, not one entry per residue: REFAA "QFE" with PROTEINLOC
+## PROTEINLOC is a range, not one entry per residue: REFAA "QFE" with PROTEINLOC
 ## c(2799, 2801) means residues 2799, 2800, 2801. Zipping the two positionally -- which
 ## _scaffolds-side code also does -- pairs the second residue with the wrong codon, and
 ## for three-codon spans it silently drops the third. Positions are therefore expanded
@@ -148,7 +148,7 @@ a[, se_d  := sqrt(s_glu^2 + s_gal^2)]
 a[, z_d   := delta / se_d]
 a[, p_d   := 2 * pnorm(-abs(z_d))]
 a[, FDR_d := p.adjust(p_d, "BH")]
-## EACH ARM ON ITS OWN GENERATION CLOCK. e_gal and e_glu are both per-hour rates, but a
+## Each arm on its own generation clock. e_gal and e_glu are both per-hour rates, but a
 ## generation is 2.8 h in galactose and 2.4 h in glucose (_scaffolds/units.R records
 ## where the second number comes from), so converting both with one constant reports the
 ## glucose arm per galactose generation. pct_delta is accordingly the difference of the
@@ -157,7 +157,7 @@ a[, FDR_d := p.adjust(p_d, "BH")]
 ## Methods already state for the plate-reader assays, where each effect is expressed per
 ## generation of its own control.
 ##
-## THE TEST ABOVE IS UNTOUCHED. delta, se_d, z_d, p_d and FDR_d are all computed on the
+## The test above is untouched. delta, se_d, z_d, p_d and FDR_d are all computed on the
 ## per-HOUR scale, where the two arms share a unit, so the callset and every count in
 ## this script are identical to what they were before the glucose constant existed.
 a[, `:=`(pct_gal = pct_per_gen(e_gal), pct_glu = pct_per_gen_glu(e_glu))]
@@ -209,10 +209,10 @@ m[, class := fcase(
 m[, dir := fifelse(delta < 0, "more depleting on glucose", "more enriching on glucose")]
 summ <- m[, .N, by = .(class, dir)][order(class, -N)]
 
-## WHERE EACH VARIANT SITS IN THE GLUCOSE ARM, as a percentile, so the prose can say
+## Where each variant sits in the glucose arm, as a percentile, so the prose can say
 ## "larger than X% of ..." for any variant it names without the number being typed in.
 ##
-## TWO REFERENCES, because one of them flatters. `pctile_all` is against every scored
+## Two references, because one of them flatters. `pctile_all` is against every scored
 ## variant in the arm, most of which do nothing, so almost any real hit clears 99%.
 ## `pctile_stop` is against the premature stops the glucose arm actually CALLED, which
 ## is the set a reader means by "a large effect": it asks whether a variant costs more
@@ -237,21 +237,21 @@ fwrite(hits[, .(ALIAS, change, change_label, CONSEQUENCE, essential, meta_pct, m
                 class, dir, bases.edited, guide)],
        file.path(OUT, "condition_dependent_variants.csv"))
 
-## WHICH GENES CARRY MORE CONDITION-DEPENDENT VARIANTS THAN THEIR TILING PREDICTS.
+## Which genes carry more condition-dependent variants than their tiling predicts.
 ## The GO scans above ask which processes the hits belong to, and both are dominated by
 ## how heavily each gene is tiled: the library gives a long gene more guides and so more
 ## chances to be called, whatever its biology. This asks the question one gene at a time
 ## with that exposure in the denominator -- a binomial on the gene's hit count against
 ## the screen-wide rate, BH across genes.
 ##
-## EMITTED PER DIRECTION as well as pooled, because they are different nulls and a gene
+## Emitted per direction as well as pooled, because they are different nulls and a gene
 ## is tested against the wrong one by the pooled version when its hits all fall on one
 ## side. The pooled rate (418/308,214) is 2.5x the glucose-specific rate (165/308,214)
 ## because it carries the galactose-specific hits, which are dominated by the GAL
 ## pathway and by the essential-gene purge; IRA2 and GPB2 clear the glucose-specific
 ## test and fail the pooled one for exactly that reason.
 ##
-## PROTEIN-ALTERING VARIANTS ONLY (James, 2026-11-11), the same restriction as the pathway
+## Protein-altering variants only (James, 2026-11-11), the same restriction as the pathway
 ## enrichment in 02: a per-gene test is a claim about the gene product, and synonymous and
 ## noncoding variants do not change it. Applied to the denominator and the rate as well as
 ## the hits, so each gene is tested against the protein-altering background it is drawn
@@ -298,7 +298,7 @@ BURDEN_GENES <- gene_burden[set == "all" & FDR < 0.05, unique(ALIAS)]
 ## none. GPB1 against GPB2 is the sharpest of those, 99 variants and 0 against 100 and 3.
 ## Those zeroes are the result; they cannot be drawn if the set is chosen by who has hits.
 ##
-## TWO DEFINITIONS, UNIONED, because they answer to different masters and the figure
+## Two definitions, unioned, because they answer to different masters and the figure
 ## should not be forced to pick before the data file exists:
 ##   RAS_GO    GO:0007265 "Ras protein signal transduction", the 22 genes in the screen's
 ##             universe. This is the set 02c's enrichment actually scores, so a panel of
@@ -314,7 +314,7 @@ RAS_GO <- c("IRA1", "IRA2", "GPB1", "GPB2", "CYR1", "CDC25", "RAS1", "RAS2",
             "BMH1", "BMH2", "TFS1", "BUD5", "ERI1", "YLR179C")
 RAS_CANON <- c("PDE1", "PDE2", "SDC25", "GPA2", "GPR1")
 FIG_GENES <- unique(c(RAS_GO, RAS_CANON, GAL_REQ, BURDEN_GENES))
-## PER-ARM STANDARD ERRORS TRAVEL WITH THE ESTIMATES, added 2026-10-14 so the panels
+## Per-arm standard errors travel with the estimates, added 2026-10-14 so the panels
 ## that draw these genes can put an interval on each point. They are emitted on the
 ## SAME per-generation scale as the estimate beside them, which means each arm uses its
 ## own generation time: an SE converted with the wrong constant would draw an interval
@@ -354,13 +354,13 @@ bycls <- m[, {
 fwrite(bycls, file.path(OUT, "by_class.csv"))
 
 
-## THE WHOLE TESTED SET, for the figure that draws it. Every other emit above is a
+## The whole tested set, for the figure that draws it. Every other emit above is a
 ## subset chosen by significance or by gene name, and a panel built from those would
 ## show only the points that moved -- the claim the section actually makes is about the
 ## cloud they sit in. Gzipped because it is ~300k rows and results/ is not tracked.
 ## The 980 non-targeting controls are not here: they carry no variant and so drop at the
 ## annotation join, which is why their z values go out separately as the null overlay.
-## THE VARIANT IS NAMED HERE. The earlier version wrote ALIAS and the consequence but
+## The variant is named here. The earlier version wrote ALIAS and the consequence but
 ## not `change`, which made a row unidentifiable: a gene carries hundreds of variants and
 ## nothing said which one. That was tolerable while the only reader was a figure drawing
 ## an anonymous cloud, and is not once the file ships as a supplementary table a reader
@@ -372,7 +372,7 @@ fwrite(m[, .(ALIAS, change, change_label, CONSEQUENCE, cls, essential,
              pct_glu, FDR_glu = signif(FDR_glu, 3), pct_delta,
              z_d = round(z_d, 3), FDR_d = signif(FDR_d, 3), class, guide)],
        file.path(OUT, "all_variants_condition.csv.gz"))
-## THE SAME TABLE AS THE SHIPPED SUPPLEMENTARY FILE. 308k rows will not go in a
+## The same table as the shipped supplementary file. 308k rows will not go in a
 ## worksheet, so it travels beside supplementary_tables.xlsx as a tab-separated file and
 ## the workbook carries only its legend, exactly as the guide array does.
 fwrite(m[order(FDR_d, -abs(pct_delta)),
@@ -383,7 +383,7 @@ fwrite(m[order(FDR_d, -abs(pct_delta)),
            FDR_d = signif(FDR_d, 3), class, guide)],
        file.path(OUT, "table_S13_variant_condition.tsv.gz"), sep = "\t")
 
-## THE EFFECT-SIZE CONTROL. The per-class correlations above are not comparable to each
+## The effect-size control. The per-class correlations above are not comparable to each
 ## other as they stand, because agreement between conditions is bounded by how much
 ## signal a class has: stop_gained correlates at 0.64 and synonymous at 0.22 largely
 ## because stops move and synonymous variants mostly do not. Reading that as
@@ -422,7 +422,7 @@ byeff <- m[, {
 ## string and returns zero.
 m[, ess_lab := fifelse(essential %in% TRUE, "essential", "non-essential")]
 
-## ESSENTIALITY AS A PURITY READOUT. A gene's essentiality does not depend on the carbon
+## Essentiality as a purity readout. A gene's essentiality does not depend on the carbon
 ## source, so essential-gene variants are the set that SHOULD agree between conditions,
 ## and an excess of them among condition-specific calls is contamination rather than
 ## biology. Two quantities: how well each stratum agrees overall, and how far each hit
@@ -433,19 +433,19 @@ ess_corr <- m[, .(n = .N, r_pearson = round(cor(e_gal, e_glu), 3),
               by = ess_lab]
 ess_corr[, pct_of_tested := round(100 * n / sum(n), 1)]
 
-## THE SAME AGREEMENT, CLASS BY ESSENTIALITY, for the persistence supplementary figure.
+## The same agreement, class by essentiality, for the persistence supplementary figure.
 ## Essentiality is a property of the gene and not of the carbon source, so it is the
 ## stratification that should NOT change the answer; splitting every class by it asks
 ## whether a class's agreement is carried by one stratum.
 ##
-## THE PROMOTER IS ONE CLASS HERE, 0-250 bp, matching 02_noncoding_rates_and_loci.R.
+## The promoter is one class here, 0-250 bp, matching 02_noncoding_rates_and_loci.R.
 ## by_class.csv above keeps the 0-100 / 100-250 split it inherits from noncoding_subset
 ## and is left alone -- that split is the right unit for the condition-difference counts
 ## it carries. But the manuscript states promoter results on the pooled window, so a
 ## figure drawn from the split bands would put two numbers on the page where the text
 ## has one.
 ##
-## NONCODING RNA GENES ARE NOT SPLIT. `essential` is joined from protein-coding gene
+## Noncoding RNA genes are not split. `essential` is joined from protein-coding gene
 ## annotations and is FALSE for every RNA gene, so the "essential" cell would be empty
 ## and "non-essential" would be the whole class relabelled.
 m[, cls_pooled := fifelse(cls %chin% c("promoter_0_250", "promoter_0_100", "promoter_100_250"),
@@ -466,7 +466,7 @@ ess_hits <- dcast(m[FDR_d < .05, .N, by = .(class, ess_lab)], class ~ ess_lab,
                   value.var = "N", fill = 0L)
 ess_hits[, pct_essential := round(100 * essential / (essential + `non-essential`), 1)]
 
-## WHERE THE HITS COME FROM, split by essentiality. The magnitude table above shows the
+## Where the hits come from, split by essentiality. The magnitude table above shows the
 ## cross-condition correlation rising to 0.37 by the 2-5% bin and then COLLAPSING in the
 ## two largest bins, which also carry a wildly disproportionate share of the calls. Two
 ## different things live there and they have opposite meanings:
@@ -501,7 +501,7 @@ hits_diag <- m[FDR_d < .05, .(n_sig = .N,
 ## arm under a partially shrunk tau^2, and requires two variants in an arm before that
 ## arm counts. See the scaffold for why each piece is there.
 ##
-## BOTH CONDITIONS ARE SCORED ON THE SAME VARIANT SET -- the common-support rows in m --
+## Both conditions are scored on the same variant set -- the common-support rows in m --
 ## so the two scores differ only in the estimates that go into them, never in which
 ## variants or which arms are present. That is what makes the difference interpretable
 ## and lets var(delta) stay the sum of the two.
@@ -519,7 +519,7 @@ gl[, `:=`(gal = round(pct_per_gen(gal_e), 2), glu = round(pct_per_gen_glu(glu_e)
           delta = round(pct_per_gen_glu(glu_e) - pct_per_gen(gal_e), 2),
           z = round(dd / sd_, 1), p = 2 * pnorm(-abs(dd / sd_)))]
 gl[, FDR := p.adjust(p, "BH")]
-## PER-ARM SIGNIFICANCE, not just the difference. The emitted table carried gal, glu and
+## Per-arm significance, not just the difference. The emitted table carried gal, glu and
 ## the FDR on the difference, which answers "did it change" but not "was it a hit in
 ## either condition to begin with" -- and those are different questions: a gene can be
 ## strongly depleted in both arms and not change, or change while being null in both.
@@ -533,7 +533,7 @@ meta <- m[!is.na(GENEID), .(ALIAS = first(na.omit(ALIAS)), model_gene_id = first
                             n_var = .N), by = GENEID]
 gl <- merge(gl, meta, by = "GENEID", all.x = TRUE)
 setorder(gl, delta)
-## THE RAW SCORES TRAVEL ALONGSIDE THE CONVERTED ONES. The %/gen conversion is a
+## The raw scores travel alongside the converted ones. The %/gen conversion is a
 ## variant-level convention: a variant effect is a growth rate and reads naturally as a
 ## percentage per generation, whereas the gene score is a class-balanced combination of
 ## two pooled arms and is not a rate anyone measured. The figures keep drawing the
@@ -550,7 +550,7 @@ fwrite(gl[, .(ALIAS, GENEID, model_gene_id, n_var, n_classes, essential,
               delta_e = signif(dd, 5), delta, z, p, FDR)],
        file.path(OUT, "gene_level_condition.csv"))
 
-## THE GO ENRICHMENT THAT USED TO SIT HERE IS GONE (2026-10-21, James's call).
+## The GO enrichment that used to sit here is gone (2026-10-21, James's call).
 ## It wrote go_enrichment_condition.csv and go_enrichment_variant_level.csv, and
 ## NOTHING read either -- not the manuscript, not METHODS, not a figure, not the
 ## supplementary workbook. It was also the last live reader of org.Sc.sgd.db in the
@@ -583,7 +583,7 @@ add("r_arms",                 round(r_arms, 3))
 add("r_arms_p",               .ct_arms$p.value)
 add("n_gal_specific",         hits[class == "galactose-specific", .N])
 add("n_glu_specific",         hits[class == "glucose-specific", .N])
-## THE HEADLINE-TERM BLOCK THAT WAS HERE IS GONE (2026-10-21). It read go_out -- the
+## The headline-term block that was here is gone (2026-10-21). It read go_out -- the
 ## GO enrichment this script used to run, removed earlier the same day -- and wrote
 ## ras_* and galcat_* into numbers.csv. Nothing asked cnd() for either; the Ras term
 ## the manuscript quotes comes from 12_replication/02_condition_pathway_enrichment,

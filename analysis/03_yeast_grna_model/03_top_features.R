@@ -6,13 +6,13 @@
 ## contribution. The classifier predicts the NON-FUNCTIONAL class, so a positive
 ## correlation means higher values of the feature push a guide toward non-functional.
 ##
-## ONE OUTPUT, NOT FIVE. ms_final4 also wrote lr_top_features.csv, overlap_top15.csv,
+## One output, not five. ms_final4 also wrote lr_top_features.csv, overlap_top15.csv,
 ## xgb_shap_direction.csv and manuscript_features_audit.csv. Every one of them is read by
 ## nothing -- not figS_guide_model.R, not either Rmd -- so they are gone, and with them
 ## the elastic-net coefficient table they were built from. The elastic net is a reference
 ## fit, not the predictor that runs; it stopped being a figure panel on 2026-10-05.
 ##
-## THE SHAP SAMPLE IS DRAWN IN freeze/11, NOT HERE. ms_final4 did
+## The SHAP sample is drawn in freeze/11, NOT HERE. ms_final4 did
 ## sort(sample(nrow(features_all), 20000)) under set.seed(1) over all 351,185 rows.
 ## That cannot be reproduced from a subset -- the same call against a smaller frame
 ## draws a different set -- so the sampling moved into the freeze and the sampled rows

@@ -1,6 +1,6 @@
 ## Figure 6C: does the reconstructed W33stop strain grow faster than its control?
 ##
-## ONE ALLELE, NOT TWO. D327N was reconstructed in the same panel and is drawn on the
+## One allele, not two. D327N was reconstructed in the same panel and is drawn on the
 ## track above, but its facet is gone from here. It measured -4.2 %/gen against a screen
 ## call of +2.3 and resolved nothing: the arrayed assay cannot separate enriched calls of
 ## that size from zero (four of the five direction disagreements in the 20-strain set sit
@@ -15,13 +15,13 @@
 ## excludes it as a reference and 05_arrayed_validation_pooled drops it from the well
 ## table.
 ##
-## THE FACET SURVIVES ON ONE ALLELE because its strip is where the strain and its run are
+## The facet survives on one allele because its strip is where the strain and its run are
 ## named. With two alleles it also carried the pairing -- each measured against its own
 ## control, in a different experiment -- which was the stronger reason; what is left is
 ## weaker but real, since a reader otherwise has to go to the legend to learn which
 ## control these wells were expressed against.
 ##
-## THE SCREEN IS ITS OWN COLUMN, not a mark offset beside the wells. It is a separate
+## The screen is its own column, not a mark offset beside the wells. It is a separate
 ## measurement of the same allele with its own interval, so it earns a column; drawn as
 ## an offset it collided with the facet edge and read as an annotation on the wells.
 
@@ -32,7 +32,7 @@ figS_ipl1_growth <- function() {
                          "05_arrayed_validation_pooled.R"))
   MAP <- data.table(label = "IPL1", allele = "W33*",
                     wells = "IPL1 W33*", ctrl = "GG203-1 (control)")
-  ## TWO COLUMNS, NAMED FOR THE STRAIN (user, 2026-10-12), as fig2C_scr1_strains now is.
+  ## Two columns, named for the strain (user, 2026-10-12), as fig2C_scr1_strains now is.
   ## The variant was the facet strip while the ticks read "individual base editing",
   ## which is not a variable here: every well is an individually edited strain. And the
   ## pooled-screen column is gone -- the screen's estimate for W33stop is drawn on the
@@ -56,7 +56,7 @@ figS_ipl1_growth <- function() {
     geom_point(data = wl, aes(src, rate, colour = src),
                position = position_jitter(width = 0.10, height = 0, seed = 1),
                size = 2.1, alpha = 0.9, show.legend = FALSE) +
-    ## NO BRACKET AND NO P (user, 2026-10-12), as in the two UNG1 panels of figure 3. The
+    ## No bracket and no P (user, 2026-10-12), as in the two UNG1 panels of figure 3. The
     ## test is quoted once in the prose; the panel shows the wells, the control they are
     ## measured against and the screen estimate beside them, and leaves the comparison to
     ## be made by eye and by the text.

@@ -4,12 +4,12 @@
 ## Freezes the session-cache tier: the tables that analysis/00_setup/load_data.R builds
 ## and caches, which is what all but a handful of the manuscript's scripts actually read.
 ##
-## WHY THIS IS THE BIG ONE. Of the 143 scripts run_all.R runs, 114 read a path outside
+## Why this is the big one. Of the 143 scripts run_all.R runs, 114 read a path outside
 ## the manuscript tree and 71 of those read data/cache. But that tier is far narrower
 ## than its size suggests: 91 of the 97 cache readers across the whole tree read ONE
 ## file, data/cache/cbe_df.qs. Freeze that table and the split is most of the way done.
 ##
-## WHAT CHANGES, AND WHY PRUNING IS SAFE. cbe_df is 338,670 x 296 and 148 MB; 158 of
+## What changes, and why pruning is safe. cbe_df is 338,670 x 296 and 148 MB; 158 of
 ## those columns are referenced by nothing in the manuscript -- gene_aa_id_no_allele
 ## (83 MB in memory), repTempRef (59 MB), eUID (34 MB), mnv_id, proveanEffects, CDSID,
 ## and the whole pdb/pfam/interpro/domain/tfbs annotation block. They are pipeline
@@ -24,13 +24,13 @@
 ## column, because a column kept needlessly costs bytes and a column dropped wrongly
 ## breaks a script.
 ##
-## ONE FAMILY IS SELECTED BY REGEX AND THE PARSE SCAN CANNOT SEE IT. Six scripts do
+## One family is selected by regex and the parse scan cannot see it. Six scripts do
 ## grep("^bystander_.*_count_", names(d), value = TRUE) and rowSums over the result, so
 ## the 16 typed bystander counts never appear as literals anywhere. They are listed
 ## explicitly below. Any future column family selected the same way must be added by
 ## hand or it will vanish from this handoff without an error.
 ##
-## ALIGNMENT FEATURES ARE ATTACHED HERE, NOT ON DEMAND. ms_final4 leaves the four
+## Alignment features are attached here, not on demand. ms_final4 leaves the four
 ## ALIGNMENT_FEATURES off cbe_df and has _scaffolds/alignment_features.R join them at
 ## run time from data/cache/yeast_alignment_features_simpson.qs, falling back to
 ## devtools::load_all() when the package is not loaded. That fallback is a second route
@@ -46,7 +46,7 @@
 ##   rguide_df.qs                                               4 readers
 ##   guide_depletion.qs                                         1 reader
 ##
-## THE GENE-LEVEL TABLES ARE NOT HERE. This script also wrote cbe_gene_stat_joint.qs
+## The gene-level tables are not here. This script also wrote cbe_gene_stat_joint.qs
 ## ("11 readers") and cbe_gene_stat.qs ("1 reader"). Both counts came from a name scan
 ## and both were wrong: every one of those readers first sourced _scaffolds/gene_score.R,
 ## which assigned over load_frozen.R's delayedAssign promise and so replaced the binding
@@ -64,7 +64,7 @@
 ## for. Do not confuse it with randomer_guides.qs (freeze/06, a character vector), which
 ## figures/supp/figS_guide_model.R reads by path and which stays.
 ##
-## TREAT THE READER COUNTS ABOVE AS SUSPECT. They were produced by the same name scan
+## Treat the reader counts above as suspect. They were produced by the same name scan
 ## that got the two gene tables wrong. Verify before relying on one.
 
 suppressPackageStartupMessages({ library(data.table); library(qs2) })
@@ -74,7 +74,7 @@ HERE   <- dirname(dirname(normalizePath(sub("^--file=", "", grep("^--file=",
 source(file.path(dirname(sub("^--file=", "", grep("^--file=",
          commandArgs(FALSE), value = TRUE)[1])), "_pipeline_root.R"))
 PARENT <- PIPELINE_ROOT
-## THE MAIN TABLE COMES FROM THE MANIFEST BUILD (since 2026-11-11). cbe_df and
+## The main table comes from the manifest build (since 2026-11-11). cbe_df and
 ## cbe_full_export are built by base_editor_manifest's `make main` from the pinned
 ## yeastannot/yeastedit/screenfit commits -- verified identical() to the 2026-10-22 split
 ## rebuild -- not from 2025_jan's July 29 cache. The difference from the July tables is

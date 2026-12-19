@@ -32,7 +32,7 @@ OUT  <- ms_results("10_natural_variants", "01_purifying_selection")
 ## effect-independent flag (see R/mark_variant_representative.R).
 d <- as.data.table(cbe_df)[is_variant_rep == TRUE][!is.na(estimate) & !is.na(FDR)]
 
-## PREMATURE STOPS ARE IN, 2026-10-12. They were filtered out here with no comment at
+## Premature stops are in, 2026-10-12. They were filtered out here with no comment at
 ## all, which left this analysis covering three classes while the gradient analysis
 ## beside it covered four, for no stated reason.
 
@@ -40,7 +40,7 @@ d <- d[CONSEQUENCE %in% c("stop_gained", "nonsynonymous", "synonymous", "noncodi
 d[, dep_raw := FDR < 0.05 & estimate < 0]   # reported
 d[, present  := !is.na(MAF)]
 
-## REPORTED STRATUM = single-focal-edit variants (bases.edited == 1).
+## Reported stratum = single-focal-edit variants (bases.edited == 1).
 ##
 ## `present` is defined by the focal edit carrying a panel MAF, so on multi-base
 ## guides it is true whenever ONE of the edited bases matches a segregating SNP
@@ -126,7 +126,7 @@ res[, class := factor(class, levels = c("premature stop", "missense", "noncoding
 res[, essential_lab := factor(essential_lab, levels = c("All", "Essential",
                                                         "Non-essential"))]
 
-## BENJAMINI-HOCHBERG ACROSS THE FAMILY, which is the six class x essentiality cells
+## Benjamini-Hochberg across the family, which is the six class x essentiality cells
 ## WITHIN a stratum. Six tests are asked of the same question -- does the screen's
 ## depletion rate differ between the variants nature carries and the ones it does not --
 ## and four of them exist to be null, so the raw P on any one of them is not the thing to
@@ -134,7 +134,7 @@ res[, essential_lab := factor(essential_lab, levels = c("All", "Essential",
 ## all_guides is a documented sensitivity, so pooling them would let a stratum nobody
 ## quotes move the numbers that are quoted.
 ##
-## EIGHT STRATIFIED CELLS AND FOUR POOLED ONES, corrected as two families rather than
+## Eight stratified cells and four pooled ones, corrected as two families rather than
 ## one. The pooled cell for a class is a refit of the same rows the two stratified cells
 ## use, so putting all twelve in one family would correct each class's evidence against
 ## a restatement of itself and inflate every q for nothing. Within each family the tests
@@ -172,7 +172,7 @@ cat("by class:\n"); print(table(causal$CONSEQUENCE))
 ## (n_focal_sig = n_causal_focal depleted + n_enriched_focal enriched), so a reader
 ## sent to the file above would find neither the count nor the enriched variants.
 ##
-## ONE EDITED BASE MEANS ONE CHANGED CODON, which is what makes the residue columns
+## One edited base means one changed codon, which is what makes the residue columns
 ## safe here. Elsewhere in this tree REFAA/VARAA are concatenations across a multi-codon
 ## span and PROTEINLOC is a range, so pairing them positionally mislabels the variant;
 ## restricted to bases.edited == 1 each list holds a single element and the pairing is
@@ -181,11 +181,11 @@ cat("by class:\n"); print(table(causal$CONSEQUENCE))
 sig_focal <- sig_nat[bases.edited == 1]
 sig_focal[, aa_pos := vapply(PROTEINLOC,
                              function(x) suppressWarnings(as.integer(.g1(x))), integer(1))]
-## HOMOZYGOTE COUNT, from the population call set rather than from AC. AC counts alleles
+## Homozygote count, from the population call set rather than from AC. AC counts alleles
 ## and this panel is not all haploid, so a variant at AC 40 carried only as heterozygotes
 ## and one carried by 20 homozygous isolates are the same number there and different
 ## facts.
-## FROM THE FROZEN TABLE, not from 08_clean_edit_validation_targets.R. That script
+## From the frozen table, not from 08_clean_edit_validation_targets.R. That script
 ## shelled out to bcftools against the 26 GB population VCF to dump
 ## zygosity_all_population.tsv; freeze/05 now does that dump once, restricted to the
 ## variants the screen can reach, and its own header says "after this runs, nothing here
@@ -202,14 +202,14 @@ zk <- unique(data.table::copy(population_zygosity), by = "vcf_id")[
 sig_focal[, vcf_id := vapply(vcf_id, function(x) as.character(x)[1], character(1))]
 sig_focal <- merge(sig_focal, zk, by = "vcf_id", all.x = TRUE)
 
-## THE SUBCLASS THE MANUSCRIPT USES. cbe_df splits the promoter at 100 bp; the noncoding
+## The subclass the manuscript uses. cbe_df splits the promoter at 100 bp; the noncoding
 ## section states one promoter class, 0-250 bp (08_noncoding/02_noncoding_rates_and_loci.R
 ## pools them for the same reason), so a table printing promoter_0_100 beside the text's
 ## "within 250 bp" names a class the reader has not been given.
 sig_focal[, nc_class := fifelse(noncoding_subset %chin% c("promoter_0_250", "promoter_0_100", "promoter_100_250"),
                                 "promoter_0_250", as.character(noncoding_subset))]
 
-## NO RESIDUE CHANGE FOR A SYNONYMOUS VARIANT. REFAA and VARAA are equal there by
+## No residue change for a synonymous variant. REFAA and VARAA are equal there by
 ## definition, so printing "L to L" states the definition rather than the variant. The
 ## codon position is kept: it locates the edit in the protein, which is still a fact
 ## about the row.

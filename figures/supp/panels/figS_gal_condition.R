@@ -1,14 +1,14 @@
 ## Supplementary — the galactose-utilization genes, variant by variant, across the
 ## carbon-source switch. The positive control for the condition comparison.
 ##
-## WHAT IT IS FOR. The condition section's result is that variant effects depend on the
+## What it is for. The condition section's result is that variant effects depend on the
 ## carbon source, and the evidence for it is a pathway enrichment plus named alleles in
 ## genes the reader has no prior expectation about. This panel is the half the reader
 ## CAN check: six genes whose requirement galactose imposes and glucose removes, so the
 ## direction is known before the screen is consulted. If the comparison works at all,
 ## these variants must cost in galactose and not in glucose, and they do.
 ##
-## THE SAME GENES AS GAL_NONRED, which 07_humanization_design/04_gal_pathway.R and the
+## The same genes as GAL_NONRED, which 07_humanization_design/04_gal_pathway.R and the
 ## gene-score section also use. The split into required and paralogue-covered is prior
 ## pathway biology, not a result, and only the required six are drawn: the dispensable
 ## three are the gene-level section's contrast and carry no condition-dependent variants
@@ -20,14 +20,14 @@
 ## an arbitrary reference rather than equality. The horizontal zero line carries the
 ## reading instead: above it a variant costs nothing in glucose.
 ##
-## ONE RANGE ON BOTH AXES (user, 2026-10-15). Scaled to its own data the glucose axis
+## One range on both axes (user, 2026-10-15). Scaled to its own data the glucose axis
 ## spans 10.6 points against galactose's 27.0, so a variant that costs 20%/gen in
 ## galactose and 2% in glucose is drawn with a vertical offset that looks comparable to
 ## the horizontal one. Sharing the range, -25.9 to 6.3 over both, makes "costs less in
 ## glucose" a distance the eye can measure. It does leave the upper left of each facet
 ## empty, which is the shape of the result rather than wasted space.
 ##
-## EVERY VARIANT IS DRAWN, movers in colour and the rest in grey, so the panel cannot be
+## Every variant is drawn, movers in colour and the rest in grey, so the panel cannot be
 ## read as "the pathway moved" when what moved is a minority of its alleles. GAL7 carries
 ## one condition-dependent variant that depletes in BOTH conditions (about -16 %/gen in
 ## galactose and -4 in glucose); it is drawn rather than filtered, because the claim is
@@ -47,7 +47,7 @@ figS_gal_condition <- function() {
   v[, sig := FDR_d < 0.05]
   v[, ALIAS := factor(ALIAS, GAL_NONRED)]
 
-  ## TWO PER FACET, SINGLE-RESIDUE NAMES FIRST. A multi-codon label ("W186*+C187Y") is
+  ## Two per facet, single-residue names first. A multi-codon label ("W186*+C187Y") is
   ## two to three times as wide as a single one and these facets are about 1.4 in; at
   ## three labels the multi-codon ones overran their neighbours. The sort puts single
   ## changes ahead of concatenated ones and then takes the largest, so a facet only shows

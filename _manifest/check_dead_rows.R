@@ -4,7 +4,7 @@
 ##
 ##     Rscript _manifest/check_dead_rows.R [results-dir]
 ##
-## WHY FILE-LEVEL CHECKS CANNOT FIND THIS. check_deadweight asks whether a FILE has a
+## Why file-level checks cannot find this. check_deadweight asks whether a FILE has a
 ## reader. 09_auroc_vs_logistic_sensitivity/summary.csv had one, so every file in its
 ## chain looked alive -- and yet half of it was dead. The script emitted three domains,
 ## missense, noncoding and all; the supplementary note calls avl() exactly twice and
@@ -12,13 +12,13 @@
 ## 290-line upstream script fitting phyloP, phastCons and Evo 2 AUROCs across six
 ## noncoding classes, and then read by nobody. Dropping it retired that whole script.
 ##
-## WHAT THIS LOOKS FOR. Result tables carry a stratifying column -- domain, stratum,
+## What this looks for. Result tables carry a stratifying column -- domain, stratum,
 ## set, class, model, scope, comparison -- whose values ARE the units a reader quotes:
 ## avl("missense", ...), cpw("glucose-specific", ...), .m("all guides"). So each
 ## distinct value is looked for as a literal across every reader. A value that appears
 ## in no reader is a row computed for nobody.
 ##
-## IT REPORTS, IT DOES NOT DELETE. A reader can select a row through a variable rather
+## It reports, it does not delete. A reader can select a row through a variable rather
 ## than a literal -- `for (s in sets) ...` -- and that is invisible here, so every hit
 ## needs a look before anything goes. Treat the output as a list of questions.
 ## Single-row tables and columns with more than 24 distinct values are skipped: the
@@ -58,7 +58,7 @@ for (f in files) {
                                 stringsAsFactors = FALSE), error = function(e) NULL)
   if (is.null(d) || !nrow(d) || nrow(d) < 2L) next
   owner <- basename(dirname(f))
-  ## KEY/VALUE LOOKUPS ONLY. A two- or three-column metric/value table is a lookup:
+  ## Key/value lookups only. A two- or three-column metric/value table is a lookup:
   ## a reader asks for one key by name, so a key nothing names is dead. A wide data
   ## table is the opposite -- a figure plots every row without naming any -- and
   ## treating its label column the same way flags every strain in the validation panel
@@ -68,7 +68,7 @@ for (f in files) {
   for (col in intersect(names(d), STRAT)) {
     v <- unique(as.character(d[[col]]))
     v <- v[!is.na(v) & nzchar(v) & nchar(v) < 48]
-    ## THE 24-VALUE CAP IS FOR STRATA, NOT KEYS. A many-valued stratum column is an
+    ## The 24-value cap is for strata, not keys. A many-valued stratum column is an
     ## identifier, but the metric column of a key/value lookup is exactly the case this
     ## check exists for, and it is usually LONG -- 08_noncoding/01's numbers.csv has
     ## ~70 keys. The cap skipped every numbers.csv over 24 rows, which is why this
@@ -80,7 +80,7 @@ for (f in files) {
       seen <- x %in% DYNAMIC
       for (r in names(src)) {
         if (grepl(paste0("/", owner, "[.](R|py)$"), r)) next      # the producer
-        ## WHOLE TOKEN, NOT SUBSTRING. fixed = TRUE counted a key as read whenever a
+        ## Whole token, not substring. fixed = TRUE counted a key as read whenever a
         ## LONGER key containing it was quoted -- ade1_wt_gal_red live because the
         ## prose names ade1_wt_gal_red_pct. Every count/percentage pair in the tree
         ## hid behind that, so this check was systematically optimistic.

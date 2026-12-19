@@ -30,12 +30,12 @@
 ##                 and counts, and any WITHIN-screen ratio or fold change, where the
 ##                 factor cancels
 ##
-## THE GLUCOSE ARM HAS ITS OWN CONSTANT. HOURS_PER_GENERATION above is galactose and
+## The glucose arm has its own constant. HOURS_PER_GENERATION above is galactose and
 ## only galactose. GLUafterGAL is a glucose arm, so converting it with 2.8 expresses a
 ## glucose effect per galactose generation, which is not a selection coefficient in that
 ## condition. HOURS_PER_GENERATION_GLU = 2.4 is used for that arm instead.
 ##
-## WHERE 2.4 COMES FROM. plate_reader_analyses cbe_control_gal, which carries Cas9
+## Where 2.4 comes from. plate_reader_analyses cbe_control_gal, which carries Cas9
 ## (no deaminase), CBE and ABE six wells each in glucose AND in galactose on one plate,
 ## scored with that project's notch_rate.R (the plate's transient OD notch crosses every
 ## fixed fit window, so mu_geom / mu_max / mu_range disagree and the per-well post-notch
@@ -51,7 +51,7 @@
 ## This also checks the galactose constant from outside its own reasoning: the
 ## editor-bearing strains come out at 2.73 h in galactose against the 2.8 assumed above.
 ##
-## IT REPLACES AN ERROR, not a gap. analysis/06_fluconazole_081626/05_gluaftergal_
+## It replaces an error, not a gap. analysis/06_fluconazole_081626/05_gluaftergal_
 ## characterisation.R carried a standing note that the glucose %/gen figures were
 ## "likely ~2x too large", reasoning from published rich-medium doubling (~79 min
 ## glucose against ~156 min galactose). In this medium with these strains the carbon
@@ -61,7 +61,7 @@
 ## composition, so the match to the screen's YNB + CSM -ura -leu rests on the galactose
 ## agreement above rather than on the export.
 ##
-## WHAT IT TOUCHES. Reported glucose magnitudes only. The condition-difference test in
+## What it touches. Reported glucose magnitudes only. The condition-difference test in
 ## 12_replication/02b is computed on the per-HOUR rates, where both arms share a unit,
 ## so z, P, FDR, the callset and every count are identical either way.
 ##

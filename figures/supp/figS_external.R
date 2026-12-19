@@ -20,7 +20,7 @@
 ##   Schubert's other two control sets (Ctr1, Ctr2) are non-targeting spacers absent
 ##   from this library, so they cannot be joined and are not shown.
 ##
-## NO IDENTITY LINE, even though this is a two-screen scatter. The axes carry different
+## No identity line, even though this is a two-screen scatter. The axes carry different
 ## quantities -- %/generation here, log2 fold change over 24 h there -- and nothing in
 ## this repository fixes the published screen's generation time, so a 45-degree line
 ## would assert a unit equivalence that is not established. The dashed line is the
@@ -147,7 +147,7 @@ for (nm in names(panels)) {
 }
 
 ## ── combined, side by side ──────────────────────────────────────────────────
-## SINGLE PANEL, 2026-10-05. The Ctr3 silent-control scatter was panel B; on shared axes
+## Single panel, 2026-10-05. The Ctr3 silent-control scatter was panel B; on shared axes
 ## its 370 points stack against zero and four-fifths of the panel is empty, which reads
 ## as a rendering fault rather than as evidence. Its code is kept above so it can be
 ## restored. The specificity point it carried is a sentence, not a panel.

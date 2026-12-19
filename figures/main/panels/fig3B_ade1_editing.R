@@ -6,7 +6,7 @@
 ## it attributable to editing: with the editor off, the red fraction collapses below 1%
 ## in both genotypes and the difference disappears.
 ##
-## BOTH CONDITIONS ARE DRAWN, and this is the point of the panel. Induced alone would be
+## Both conditions are drawn, and this is the point of the panel. Induced alone would be
 ## a 7-fold difference that could equally be a property of the strains; the uninduced pair
 ## sitting flat at zero is what rules that out.
 ##
@@ -14,13 +14,13 @@
 ## uses for a depleted variant, and the same one panel D used for BE3 -- three meanings
 ## on one hue in one figure. The genotypes are on the axis and there are four bars.
 ##
-## ERROR BARS ARE EXACT BINOMIAL (Clopper-Pearson), computed in the emitting script and
+## Error bars are exact binomial (Clopper-Pearson), computed in the emitting script and
 ## read here. Not a standard error: glucose is 5/1250 and 3/1378, and a symmetric
 ## interval on those runs below zero, which would draw a whisker into negative colonies.
 ## At these counts the galactose intervals are narrow (77.9-83.5 against 9.5-13.3), which
 ## is itself the result -- the two genotypes are nowhere near each other.
 ##
-## THE TEST IS FISHER'S EXACT on the 2x2 of red against white, one per carbon source,
+## The test is Fisher's exact on the 2x2 of red against white, one per carbon source,
 ## run in the emitting script. Both brackets sit at the same height although the glucose
 ## bars are near zero: the same comparison was made in both conditions and the panel
 ## should say so in the same place, which is what makes P = 0.49 underneath a floating
@@ -53,7 +53,7 @@ fig3B_ade1_editing <- function() {
               genotype  = factor(GT[genotype], levels = unname(GT)),
               pct = red_pct, lo = red_lo_pct, hi = red_hi_pct, red, total)]
 
-  ## PERCENT ONLY, COUNTS IN THE CAPTION. The label used to carry "(663/748)" under each
+  ## Percent only, counts in the caption. The label used to carry "(663/748)" under each
   ## percentage, and at 8 pt "(2/1,070)" is about 40 pt wide against a 23 pt column, so
   ## the two editor-off labels overprinted each other and no amount of spacing fixed it:
   ## the string is wider than the space a bar gets. The counts are not lost information
@@ -68,7 +68,7 @@ fig3B_ade1_editing <- function() {
   ## have intervals that tight.
   d[, lab := sprintf("n = %s", format(total, big.mark = ","))]
 
-  ## NO VERTICAL STAGGER. Lifting one label to clear the other was worse than the
+  ## No vertical stagger. Lifting one label to clear the other was worse than the
   ## collision it fixed: on an axis where height IS the quantity, drawing 0.26% above
   ## 0.19% reads as the larger value. The labels are separated horizontally instead, by
   ## the x expansion, which encodes nothing.
@@ -82,7 +82,7 @@ fig3B_ade1_editing <- function() {
   br   <- data.table(induction = factor(unname(CARB), levels = unname(CARB)),
                      stat = vapply(PV[unname(CARB)], psup, character(1)))
 
-  ## GENOTYPE MATRIX, matching panel B. Same reasoning and same reading order: the rows
+  ## Genotype matrix, matching panel B. Same reasoning and same reading order: the rows
   ## that vary first, the constants underneath. Here BOTH factors that change are on the
   ## panel -- UNG1 across the pair and galactose across the facets -- so the matrix also
   ## replaces the facet strips, which were carrying "galactose (editor on)" and
@@ -91,14 +91,14 @@ fig3B_ade1_editing <- function() {
   ## gRNA IS + HERE AND - IN PANEL B, and that contrast is the point of having the row on
   ## both. This assay programs a stop in ADE1 and scores red colonies, so it needs a
   ## guide; B measures what the deaminase costs with no target at all.
-  ## CARBON SOURCE IS NOT A MATRIX ROW. It is a condition the whole half of the panel was
+  ## Carbon source is not a matrix row. It is a condition the whole half of the panel was
   ## grown in, not a component a strain carries, and "+ + - -" says that far less plainly
   ## than the words do. It goes back to a strip over each half; the matrix keeps the three
   ## things that are genotype.
-  ## NAME THE GUIDE'S TARGET. "gRNA +" here against "gRNA -" in panel B is the contrast
+  ## Name the guide's target. "gRNA +" here against "gRNA -" in panel B is the contrast
   ## that makes the pair readable, but only if a reader can see this guide has a job:
   ## it programs a stop in ADE1 and the readout is the red colony that follows.
-  ## THE GENE IS ADE1, settled by the user (2026-10-19). Prose and plot labels were
+  ## The gene is ADE1, settled by the user (2026-10-19). Prose and plot labels were
   ## fixed then; the paths and keys were left saying ade2 on the argument that they are
   ## join keys rather than reader-facing text. THAT ARGUMENT WAS WRONG and they were
   ## renamed 2026-11-10: this file, the output ade1_red_white.csv, the metric keys
@@ -113,7 +113,7 @@ fig3B_ade1_editing <- function() {
   ##
   ## One line now that the colony counts have come off the bars: the left pad this needs
   ## was what squeezed them, and they are gone.
-  ## ROW ORDER MATCHES PANEL B: BE3, then UNG1, then the guide. Ordering each panel by
+  ## Row order matches panel B: BE3, then UNG1, then the guide. Ordering each panel by
   ## "whichever rows vary go first" put BE3 on top in B and UNG1 on top here, so the two
   ## matrices sat side by side with their rows transposed and a reader had to re-read the
   ## names in each. One order across both is worth more than per-panel optimisation.
@@ -138,11 +138,11 @@ fig3B_ade1_editing <- function() {
     geom_col(width = .62, fill = "grey65", colour = "grey25", linewidth = .25) +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = .16, linewidth = .3,
                   colour = "grey25") +
-    ## EDITOR-OFF LABELS STAGGERED. Both glucose bars sit at ~0.2%, so their labels are
+    ## Editor-off labels staggered. Both glucose bars sit at ~0.2%, so their labels are
     ## drawn at the same height a bar's width apart and ran together into
     ## "(2/1,070(3/1,154)". Lifting the second clears it without shrinking the text below
     ## the floor or dropping a count.
-    ## NO SIGNIFICANCE BRACKET (user, 2026-10-12). The test is in the prose, where it is
+    ## No significance bracket (user, 2026-10-12). The test is in the prose, where it is
     ## quoted once with its statistic; the panel shows the two fractions and their
     ## intervals, which do not overlap, and does not also assert the comparison.
     ## strips BELOW the panel: the carbon source labels a pair of genotype columns, so it
@@ -153,12 +153,12 @@ fig3B_ade1_editing <- function() {
     geom_text(data = GLAB, inherit.aes = FALSE, aes(y = yy, label = row),
               x = 0.40, hjust = 1, vjust = 0.5,
               size = 2.47, colour = "grey35") +
-    ## NO SCALE EXPANSION: coord_cartesian's ylim below already carries the headroom, and
+    ## No scale expansion: coord_cartesian's ylim below already carries the headroom, and
     ## the two compound. With both, a 32% expansion landed on top of an already-padded
     ## limit and the axis ran past 180 for an 89% bar.
     scale_y_continuous(expand = expansion(mult = c(0, 0))) +
     ## left pad for the row names, as in panel B
-    ## ROW NAMES LIVE OUTSIDE THE PANEL, so they cost no column width. Inside, a one-line
+    ## Row names live outside the panel, so they cost no column width. Inside, a one-line
     ## "ADE1 stop gRNA" needed 2 category widths of left pad and the two editor-off
     ## percentages were squeezed until they touched -- the label is an annotation about
     ## the panel, not a position in it, so it belongs in the margin.

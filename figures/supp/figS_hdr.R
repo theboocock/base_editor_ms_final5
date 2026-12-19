@@ -8,7 +8,7 @@
 ## substitution with no editing window and no bystanders, so agreement here says the
 ## phenotype belongs to the variant the screen named rather than to something the editor
 ## did alongside it.
-## THREE PANELS, IN THE ORDER THE PARAGRAPH READS THEM. Until 2026-10-08 this was two:
+## Three panels, in the order the paragraph reads them. Until 2026-10-08 this was two:
 ## the scatter was A and a single rate panel was B carrying three nested criteria at once
 ## (pale backdrop bar, coloured bar with CIs, open point) plus the tranche ramp. The text
 ## quotes the outer and inner criteria and never the middle one, and it discusses both
@@ -25,14 +25,14 @@
 ##      the base-editing tranche and shaped by whether the HDR arm confirmed the call.
 ##      Reused panel: figures/panels/figS_hdr_rates.R.
 ##
-## WHICH CRITERION IS "CONFIRMED". Nominal one-sided P < 0.05 in the direction discovery
+## Which criterion is "CONFIRMED". Nominal one-sided P < 0.05 in the direction discovery
 ## predicted, following figures/panels/figS_hdr_rates.R: direction and hypothesis were fixed
 ## at discovery and the multiplicity burden was paid there, so BH-correcting again
 ## double-corrects. q < 0.05 is kept on the panel as the conservative variant because no
 ## claim in the text depends on the choice -- the two differ by 7 percentage points
 ## overall and not at all in the top decile.
 ##
-## WHY NOT THE HOUSE base_size = 9 `th`: A is a main-figure panel on theme_fig(10), and a
+## Why not the house base_size = 9 `th`: A is a main-figure panel on theme_fig(10), and a
 ## 9 pt panel beside a 10 pt one reads as a rendering accident. See 13_arrayed_validation.R.
 ##
 ## Reads: results/12_replication/03_coupled_crispr/{cch_vs_be_per_variant.csv (via the
@@ -83,7 +83,7 @@ tr[, `:=`(lo = 100 * binom.test(k_q, n)$conf.int[1],
 ## A's interval, on the direction-agreement rate
 tr[, `:=`(lo_sgn = 100 * binom.test(k_sgn, n)$conf.int[1],
           hi_sgn = 100 * binom.test(k_sgn, n)$conf.int[2]), by = seq_len(nrow(tr))]
-## ONE LINE AND ROTATED. Two-line labels fitted when this panel was half a 7.6 in
+## One line and rotated. Two-line labels fitted when this panel was half a 7.6 in
 ## figure; at a third of 9 in the five tranche names and their n's overprinted each
 ## other ("top 10%strong", "(n = 120n = 20"). Each panel still carries its own n, so
 ## neither is readable only beside the other.
@@ -102,7 +102,7 @@ ovr <- sprintf("overall %.1f%% confirmed (%d/%d), %.1f%% at q < 0.05, %.1f%% agr
 ## its key as a filled rectangle, so a grey-on-grey key looks exactly like the bar. A
 ## second fill scale is not available (the fill is spent on the tranche ramp), and a
 ## floating text note sat on top of the bars it was describing.
-## A COMMON Y SCALE across A and B, so the drop from "agreed in direction" to
+## A common Y scale across A and B, so the drop from "agreed in direction" to
 ## "independently significant" is read by comparing bar heights between panels rather
 ## than by re-reading two axes. Both are percentages of the same denominator.
 .rate_scale <- list(
@@ -133,7 +133,7 @@ p_A <- ggplot(tr, aes(xlab)) +
   theme(legend.position = "none")
 
 ## ── Panel B: independently significant ─────────────────────────────────────
-## TWO NESTED CRITERIA. The text quotes q < 0.05 (58/109); the nominal one-sided rate
+## Two nested criteria. The text quotes q < 0.05 (58/109); the nominal one-sided rate
 ## (66/109) sits behind it because the two differ by 7 points overall and not at all in
 ## the top tranche, which is the evidence that the choice carries no claim. The binomial
 ## interval stays on the nominal rate, which is where it was computed.

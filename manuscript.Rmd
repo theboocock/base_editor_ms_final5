@@ -5,7 +5,7 @@ output:
   html_document:
     toc: true
     toc_depth: 3
-    # FLOATING LEFT SIDEBAR. toc_float pins the contents to the left margin instead of
+    # Floating left sidebar. toc_float pins the contents to the left margin instead of
     # dropping it at the top of the document, so section navigation survives scrolling.
     # The figure, table and supplementary-figure entries are NOT from here: tocify only
     # indexes headings, and the captions are bold paragraphs. They are appended to #TOC
@@ -15,7 +15,7 @@ output:
       smooth_scroll: true
     theme: spacelab
     self_contained: true
-  # SECOND FORMAT, FOR SHARING. The HTML renders the Methods equations with MathJax,
+  # Second format, for sharing. The HTML renders the Methods equations with MathJax,
   # which pastes into Google Docs as nothing: MathJax builds each expression out of
   # spans and web fonts and Docs strips them. Pandoc writes the same LaTeX into a .docx
   # as a native Word equation, which Docs imports as an equation. The HTML stays the
@@ -335,7 +335,7 @@ acc <- setNames(acc_csv$value, acc_csv$metric)
 ## whether the screen depletes it, which is a different question on a different table,
 ## and pooling the two would let each move the other's numbers.
 GRAD_CLS <- c("ptc", "miss", "syn", "nc")
-## THE REPORTED ARM READS `*_or_p`, NOT `*_grad_p`. 01b emits miss/syn/nc_grad_p but has
+## The reported arm reads `*_or_p`, NOT `*_grad_p`. 01b emits miss/syn/nc_grad_p but has
 ## never emitted ptc_grad_p (it has ptc_all_grad_p and ptc_grad_p_cov), so this family
 ## silently carried an NA for stops and acc_q$raw[["ptc"]] was unusable. `*_or_p` is the
 ## same fit for all four classes -- presence on the measured effect in %/gen -- and is
@@ -361,7 +361,7 @@ acc_q <- local({
 ## every variant in the class; that is the gradient fit, and it reaches the prose only
 ## through acc_q, never through Table 1.
 ##
-## THE FIELD NAMES ARE THE READER'S, not the file's: ob()/obp() are called as pct_cost
+## The field names are the reader's, not the file's: ob()/obp() are called as pct_cost
 ## and pct_none throughout the prose, so the rename happens here once.
 occb <- local({
   f <- paste0("results/10_natural_variants/02_natural_occurrence_by_effect/",
@@ -416,7 +416,7 @@ pva <- local({
 # (source: 09_gof_biology/04_gof_sadhu_essential.R)
 
 ## Mating-pathway basal-signalling audit (09_gof_biology/02_mating_pathway_comprehensive.R).
-## THE PARTITION IS LANG ET AL.'S, NOT OURS. That paper's introduction names the twelve
+## The partition is Lang et al.'s, not ours. That paper's introduction names the twelve
 ## pathway genes and states that basal expression depends on the G protein, the MAP kinase
 ## cascade and Ste12 but NOT on the receptor or Far1. The script takes both verbatim, so
 ## the prediction and its internal negative control are fixed before the callset is read.
@@ -554,7 +554,7 @@ ncess_or_rng <- function(cls) {
   v <- .ncess_v(cls, "OR")
   if (anyNA(v)) hc("NA") else cp(sprintf("%.1f to %.1f", min(v), max(v)))
 }
-## BOUNDS ARE ROUNDED OUTWARD, not to nearest, for the reason gal_req_bound() gives:
+## Bounds are rounded outward, not to nearest, for the reason gal_req_bound() gives:
 ## pfmt() prints %.3f above 0.001, so a "<=" bound at 0.0014 renders as "0.001", which
 ## the data does not meet, and a ">=" bound would fail the same way in the other
 ## direction. Rounding away from the claim costs one digit and cannot overstate.
@@ -581,7 +581,7 @@ ncess_or_range <- function(cls, col) {
 ## section -- so a class that moves across FDR 0.05 moves here too.
 NC_ESS_UP   <- ncess_tab$nc_pooled[ncess_tab$nc_pooled != "all" & ncess_tab$p_BH < 0.05]
 NC_ESS_FLAT <- ncess_tab$nc_pooled[ncess_tab$nc_pooled != "all" & ncess_tab$p_BH >= 0.05]
-## THE UNPOOLED SUBCLASS TABLE IS GONE, 2026-10-12. depletion_by_subclass.csv split the
+## The unpooled subclass table is gone, 2026-10-12. depletion_by_subclass.csv split the
 ## promoter into 0-100 and 100-250 bands, which is not the class the paper reports: the
 ## text, every figure and ncpool/ncpe above all use one promoter class at 0-250 bp. Its
 ## readers here -- ncsub, ncsub_pct(), .NC_HI/.NC_LO/.ncsp/.ncg and nc_pct() -- had no
@@ -733,7 +733,7 @@ hc  <- function(x) sprintf("<span class='hc'>%s</span>", x)
 
 ## Plate-reader growth of the validated enriched strains, from the POOLED table
 ## (05_arrayed_validation_pooled.R). THE POOLED TABLE IS THE ONLY PLATE TABLE THE
-## MANUSCRIPT QUOTES. This read used to be 04_arrayed_validation.R's screen_vs_plate.csv,
+## Manuscript quotes. This read used to be 04_arrayed_validation.R's screen_vs_plate.csv,
 ## which is the aug24 run ALONE: one of the two runs behind the 20-guide panel, keyed per
 ## CLONE rather than per edit, and adjusted over aug24's own 16 contrasts rather than the
 ## panel. It also lagged its source, so it was still serving per-clone BH values from
@@ -743,7 +743,7 @@ hc  <- function(x) sprintf("<span class='hc'>%s</span>", x)
 ##   p_raw / p_adj    the run's own Welch test, and its BH value across the panel
 ##   auc              the alternative readout, if it is ever switched
 .plsv <- .rd("results/12_replication/05_arrayed_validation_pooled/plate_vs_screen_pooled.csv")
-## RAW P BY DEFAULT, not the panel's BH value. BEM2 is one guide in a 20-guide arrayed
+## Raw P by default, not the panel's BH value. BEM2 is one guide in a 20-guide arrayed
 ## panel, so an adjusted P exists for it (p_adj) and is what the prose quotes; PPM1
 ## G77K is its own experiment, 10 wells against 10 controls, with no family to correct
 ## across. Quoting P_adj for one and P for the other in the same sentence read as an
@@ -762,7 +762,7 @@ plgen <- function(g, col = "rate", fmt = "%+.1f") {
   v <- .plsv[[col]][.plsv$label == g]
   if (!length(v)) hc(g) else cp(sprintf(fmt, mean(v, na.rm = TRUE) * log(2)))
 }
-## PPM1 G77K AND BEM2 Q1790stop ARE NO LONGER QUOTED. The sentence that carried them --
+## PPM1 G77K and BEM2 Q1790stop are no longer quoted. The sentence that carried them --
 ## "Individual base-editing assays reproduced growth benefits associated with guides
 ## targeting two of these genes" -- went in the Methods reorganisation, and the section
 ## now runs from the gene count straight to UNG1. The .ppmv read and its ppm()/ppmi()/
@@ -840,7 +840,7 @@ auc2 <- function(label, ess = "essential") cp(sprintf("%.2f", auroc(label, ess))
 ## framework for both the claim and the metric.
 auroc_worst_p <- function(ess)
   max(.auroc_tbl$p_mwu_BH[.auroc_tbl$stratum == ess], na.rm = TRUE)
-## NONCODING PREDICTOR ACCESSORS REMOVED 2026-10-13. .nc_auc_tbl / nc_auc() / nc_auc2()
+## Noncoding predictor accessors removed 2026-10-13. .nc_auc_tbl / nc_auc() / nc_auc2()
 ## / nc_aucp() / nc_aucp_bound() / NC_FLANK_SET read the per-class phyloP and Evo 2
 ## AUROCs for the conservation paragraph of the noncoding section. That paragraph was
 ## cut (user), its supplementary figure retired with it, and supplementary note 3's two
@@ -910,7 +910,7 @@ ind_esm <- local({
 
 JNT_KEEP <- c("foldx_ddg", "rsa", "aa_simpson_overall", "evo2_delta_score")
 JNT_DROP <- c("sift_score", "provean_score_min", "phylop_score")
-## ROUNDED OUTWARD, for the reason ncess_p_bound() gives: both of these are quoted as
+## Rounded outward, for the reason ncess_p_bound() gives: both of these are quoted as
 ## "all P_adj <= x" through pbare(), which is pfmt(), which is %.3f above 0.001. RSA is
 ## the worst of the four at 0.002454, and rounding that to NEAREST printed "0.002" -- a
 ## bound the data does not meet. Ceiling costs one digit and cannot overstate the claim.
@@ -948,7 +948,7 @@ mle_pick <- function(predictor, stratum = "essential", col = "or_per_sd") {
 ## The eight predictors the nonsynonymous section names (five substitution-level, three
 ## position-level) and the worst P among them within a stratum.
 ##
-## THIS VECTOR WAS WRONG UNTIL 2026-10-08: it carried af2_plddt, which the section never
+## This vector was wrong until 2026-10-08: it carried af2_plddt, which the section never
 ## introduces, and omitted aa_simpson_overall, which the section names as one of the two
 ## strongest discriminators. Nothing rendered wrong because the three readers below are
 ## defined and never called -- the section's "all P" claim reads auroc_worst_p(), over
@@ -1018,7 +1018,7 @@ pboth <- function(p1, p2) {
 }
 
 # ---- Auto-numbered cross-references --------------------------------------
-# NUMBERS COME FROM ORDER OF FIRST MENTION IN THE TEXT, assigned lazily. knitr
+# Numbers come from order of first mention in the text, assigned lazily. knitr
 # evaluates inline code in document order, so the first time a key is asked for
 # IS its first mention, and the counter hands out the next number. Nothing is
 # ordered by hand any more: add a figure, cite it, and it numbers itself.
@@ -1027,7 +1027,7 @@ pboth <- function(p1, p2) {
 # an error (a typo would otherwise silently mint a new figure); their order is
 # ignored.
 #
-# THE CAPTION BLOCKS STILL HAVE TO BE IN THE SAME ORDER. Numbering by first
+# The caption blocks still have to be in the same order. Numbering by first
 # mention while presenting captions in some other order gives a document whose
 # Figure S7 appears after its Figure S8. .ref_check() below is called at the end
 # of the document and stops the render if the caption order and the assigned
@@ -1041,12 +1041,12 @@ supp_figs <- c(
   "gal_condition"
 )
 main_figs <- c("screen", "scr1", "ung1", "condition", "mating")
-## MAIN-TEXT TABLES. Numbered by first mention like everything else, but unlike the
+## Main-text tables. Numbered by first mention like everything else, but unlike the
 ## supplementary tables these are rendered IN the document, so they have a caption block
 ## and .ref_check() verifies their order as it does for figures. A main table that only
 ## existed as a tab of the workbook would be a main table the reader cannot see.
 main_tabs <- c("purifying")
-## SUPPLEMENTARY TABLES ship as tabs of supplementary_tables.xlsx, built by
+## Supplementary tables ship as tabs of supplementary_tables.xlsx, built by
 ## build_supplementary_tables.py. They are numbered by the same first-mention
 ## rule as the figures, but they have no caption block in this document, so stab() emits
 ## plain text rather than a link: there is no anchor in this file to point at.
@@ -1084,7 +1084,7 @@ supp_tabs <- c("strains", "plasmids", "primers",
 }
 
 ## Science convention: lowercase in running text, capitalised in the heading.
-## EVERY REFERENCE IS A LINK. The *_hdr() forms emit an anchor beside the caption and
+## Every reference is a link. The *_hdr() forms emit an anchor beside the caption and
 ## the plain forms emit a markdown link to it, so a reader clicking "Fig. S3" in the
 ## text lands on its caption. Anchors are keyed on the stable key, never on the number,
 ## so renumbering cannot break a link.
@@ -1093,13 +1093,13 @@ supp_tabs <- c("strains", "plasmids", "primers",
 
 snote     <- function(key) .link("note", key,
   sprintf("supplementary note %d", .ref_num("note", key, supp_notes)))
-## NO INLINE ANCHOR HERE. These are ## headings, and pandoc copies a heading's inline
+## No inline anchor here. These are ## headings, and pandoc copies a heading's inline
 ## HTML into the table of contents, giving two elements with the same id -- the browser
 ## then jumps to the TOC entry instead of the note. The heading carries {#note-key}
 ## instead (see the headings below), which pandoc resolves correctly in both places.
 snote_hdr <- function(key) { .ref_seen("note", key)
   sprintf("Supplementary Note %d", .ref_num("note", key, supp_notes)) }
-## SCIENCE CITATION STYLE, from Boocock et al. Science 371, 415-419 (2021).
+## Science citation style, from Boocock et al. Science 371, 415-419 (2021).
 ##   - supplementary figures are LOWERCASE in running text ("fig. S3"), main figures are
 ##     capitalised ("Fig. 2"); both are capitalised in their own caption, which is what
 ##     the *_hdr() forms are for.
@@ -1107,7 +1107,7 @@ snote_hdr <- function(key) { .ref_seen("note", key)
 ##     serialised when there are several ("Fig. 2, F and G"; "Fig. 4, B and D to F").
 ##   - several figures in one citation group: "figs. S1 and S2", "figs. S14 to S18"
 ##     (contiguous runs use "to", never an en dash), "figs. S1, S3, and S7".
-## BUILT FROM THE KEYS, NEVER TYPED. Numbers are assigned lazily in order of first
+## Built from the keys, never typed. Numbers are assigned lazily in order of first
 ## mention, so a hand-typed "figs. S1 and S2" is correct only until something above it
 ## is cited; sfigs() re-sorts into number order and picks the connective itself.
 .serial <- function(x) {
@@ -1120,7 +1120,7 @@ snote_hdr <- function(key) { .ref_seen("note", key)
 .panels <- function(n, p) {
   if (!length(p)) return(n)
   if (length(p) == 1L) return(paste0(n, p))
-  ## THREE OR MORE CONSECUTIVE PANELS COLLAPSE TO A RANGE, "A to C", as sfigs() already
+  ## Three or more consecutive panels collapse to a range, "A to C", as sfigs() already
   ## does for runs of figure numbers. Science sets a run that way, and spelling out
   ## "A, B and C" for a block cited as a unit invites a reader to look for three
   ## separate claims. Two panels, or any non-consecutive set, still serialise.
@@ -1553,7 +1553,7 @@ xscr <- read_csv("results/02_screen_design/03_gedit_reproducibility/cross_screen
                  show_col_types = FALSE)
 xs <- function(sc, col) xscr[[col]][xscr$scope == sc]
 
-## MOVED TO THE MAIN SETUP CHUNK. .repnum(), cnd and the cn*/cni accessors now live
+## Moved to the main setup chunk. .repnum(), cnd and the cn*/cni accessors now live
 ## there because the ABSTRACT quotes cni("n_delta_sig"): a reader defined in a Results
 ## chunk is not yet bound when the Abstract knits, and the render dies on it.
 ## Per-gene condition statistics: the galactose and glucose gene scores with their own
@@ -1589,7 +1589,7 @@ cbrd_tab <- local({
   f <- "results/12_replication/01_carbon_source_comparison/gene_burden.csv"
   if (file.exists(f)) read_csv(f, show_col_types = FALSE) else NULL
 })
-## THE TERM QUOTED IS GO:0046580, "negative regulation of Ras protein signal
+## The term quoted is GO:0046580, "negative regulation of Ras protein signal
 ## transduction" -- the one the sentence NAMES. It was GO:0051058, "negative regulation
 ## of small GTPase mediated signal transduction", a broader ancestor with the same three
 ## hit genes. While the permutation was unseeded the two happened to round alike and the
@@ -1606,12 +1606,12 @@ cbrd_tab <- local({
 ##
 ## Pathway-level enrichment of condition-dependent variants (02c). Three sets are
 ## emitted -- glucose-specific, galactose-specific and pooled -- and the two
-## DIRECTION-SPECIFIC ones are what the prose quotes. The pooled set is kept because it
+## Direction-specific ones are what the prose quotes. The pooled set is kept because it
 ## is the instrument the earlier draft used and it fails on the Ras term (P_adj 0.16
 ## against 0.0023 split), which is the evidence that splitting was necessary rather than
 ## stylistic; it belongs in the supplementary table, not in a sentence.
 ##
-## P IS ALWAYS THE PERMUTATION, never the hypergeometric that sits beside it in the same
+## P is always the permutation, never the hypergeometric that sits beside it in the same
 ## file. The hypergeometric draws variants as if independent, and they are not: four
 ## genes supply the ten Ras variants, so it reads 1.4e-05 where the coverage-matched null
 ## reads 0.0023. Quoting the smaller number would overstate by two orders of magnitude.
@@ -1655,7 +1655,7 @@ gal_burden_worst <- function() {
 ## requirement changes. GAL3 is significant here and not there, which is not a
 ## contradiction.
 ##
-## THIS USED TO READ 06_gal_pathway_recovery/gal_genes.csv, 2026-10-21. That script
+## This used to read 06_gal_pathway_recovery/gal_genes.csv, 2026-10-21. That script
 ## filtered this same table to nine GAL aliases and passed `padj` and `effect` through
 ## untouched -- verified identical on all nine genes, GAL3 at 0.04279638409 either way,
 ## and the six-gene bound at 0.001155143973 either way. Both helpers below already
@@ -1681,7 +1681,7 @@ gd <- function(a, col = "pct_per_gen", fmt = "%.2f") {
 ## *P*~adj~ <=" bound in the gene-level section tracks the gene scores instead of being
 ## retyped. z is negative, so the weakest gene is max() on both columns.
 ##
-## THE P BOUND IS ROUNDED UP, not to nearest. pfmt() prints %.3f above 0.001, and PGM2's
+## The P bound is rounded up, not to nearest. pfmt() prints %.3f above 0.001, and PGM2's
 ## 0.00116 renders as "0.001" under nearest-rounding -- a bound the data does not meet.
 ## Rounding up to the printed precision states a bound that is true at the precision it
 ## is written in; it costs one digit of sharpness and cannot overstate.
@@ -2236,7 +2236,7 @@ nonsynonymous variants in these genes significantly reduced growth
 increasing basal signalling of the pheromone-response pathway.
 
 ```{r ipl1-hdr-note, include=FALSE}
-## THE HDR RECOVERY OF W33*, added 2026-11-24. "Cas9 with a homology-directed repair
+## The HDR recovery of W33*, added 2026-11-24. "Cas9 with a homology-directed repair
 ## template" rather than "CRISPR validation": naming the template is what makes the second
 ## method independent of the first, since HDR installs the substitution from a donor and so
 ## carries none of base editing's 5-nt window, bystander or partial-editing caveats. The
@@ -2921,7 +2921,7 @@ for (k in .order("mfig", main_figs))
 ## from opposite directions and reading them across one row invites them to be read as
 ## one measurement repeated.
 ##
-## THE TABLE REPORTS THE TEST THE SENTENCE QUOTES (user, 2026-10-19): the 2 %/gen split,
+## The table reports the test the sentence quotes (user, 2026-10-19): the 2 %/gen split,
 ## not the continuous gradient. It used to give the gradient odds ratio, so the Results
 ## paragraph quoted two percentages from a Fisher test and then cited a table of a
 ## different statistic. The gradient is still fitted and still shipped, in table S15
@@ -3097,7 +3097,7 @@ for (k in .order("stab", supp_tabs))
 # Supplementary Figures
 
 ```{r supp-captions-defs, include=FALSE}
-## CAPTIONS AS DATA, so the section orders itself. Each entry is a figure's chunk plus
+## Captions as data, so the section orders itself. Each entry is a figure's chunk plus
 ## its caption, written exactly as it would have been inline, except that its code fences
 ## are held as a placeholder -- a literal fence here would close THIS chunk. .unfence()
 ## restores them just before the fragment is knitted.

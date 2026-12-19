@@ -1,9 +1,9 @@
 ## Supplementary gene-level panel A — the gene score, computed twice.
 ##
-## THE CLAIM IT SUPPORTS: "Gene scores in galactose were highly reproducible between the
+## The claim it supports: "Gene scores in galactose were highly reproducible between the
 ## two replicate cultures (r = 0.91)".
 ##
-## ONLY THE GENE-SCORE r IS ANNOTATED. The sentence also gives the variant-level r = 0.69
+## Only the gene-score r IS ANNOTATED. The sentence also gives the variant-level r = 0.69
 ## for contrast, and an earlier version printed both here. It read as though the panel
 ## were showing two correlations when it draws one: the 0.69 is computed on 308,437
 ## variants that are nowhere on these axes, so a number sitting on a scatter of 5,919
@@ -15,13 +15,13 @@
 ## share no data and the correlation is not inflated by a common term. Genes scored in
 ## only one arm have no second value and are absent; 5,919 of 5,919 genes carry both.
 ##
-## WHY THE PATHWAY GENES ARE MARKED. The section's two named results, the galactose
+## Why the pathway genes are marked. The section's two named results, the galactose
 ## requirement and the nutrient dropout, should land at the depleted extreme in BOTH
 ## screens if they are real, and that is a stronger statement than the overall r: a
 ## correlation of 0.91 is compatible with the specific genes being noise. Marking them
 ## shows they are reproducibly extreme, and it is the same membership panel B draws.
 ##
-## NO PER-GENE LABELS except UNG1. Seventeen marked genes on a 3.5-inch panel is a label
+## No per-gene labels except UNG1. Seventeen marked genes on a 3.5-inch panel is a label
 ## thicket, and the genes are named individually elsewhere -- the uracil and leucine ones
 ## on panel B's y axis, the galactose ones on Figure 4D's. UNG1 is labelled because it is
 ## the one mark on the enriched side and the section that follows is about it.
@@ -94,7 +94,7 @@ figS_gene_level_repro <- function() {
     ## 21 is the hollow circle, 16 the filled one; `colour` carries both, so a dispensable
     ## gene is a ring in its pathway's hue rather than a different hue.
     ##
-    ## THE SHAPE GETS ITS OWN KEY, in panel B's words. Hollow-means-dispensable was stated
+    ## The shape gets its own key, in panel B's words. Hollow-means-dispensable was stated
     ## only in the caption, which made the one encoding carrying the figure's PREDICTION
     ## the one a reader had to leave the panel to decode. The keys are drawn in grey so
     ## the shape legend does not also appear to name a pathway.

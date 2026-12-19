@@ -8,7 +8,7 @@
 ##   C  scR1: variants on the domain model      figures/panels/fig2D_scr1_map.R
 ##   D  the two rebuilt scR1 variants           figures/panels/fig2C_scr1_strains.R
 ##
-## THE CONSERVATION BLOCK MOVED TO THE SUPPLEMENT, 2026-10-12 (user). The RNA alignment,
+## The conservation block moved to the supplement, 2026-10-12 (user). The RNA alignment,
 ## the Srp54p alignment and the 2V3C interface were panels E, F and G here and are now
 ## figures/figureS_scr1_conservation.R, in that order as its A, B and C. They are one
 ## argument -- the edited bases are conserved and the protein that binds them is too --
@@ -49,29 +49,29 @@ for (f in c("fig2A_depletion_rates", "fig2B_class_effects", "fig2D_scr1_map",
 panels <- list(
   A = fig2A_depletion_rates(),
   B = fig2B_class_effects(),
-  ## C IS THE STRAINS, D IS THE MAP -- the reverse of the file names. A panel's tag is
+  ## C is the strains, D is the map -- the reverse of the file names. A panel's tag is
   ## its position in this list, not its file, and the files keep their original names
   ## rather than being renamed across the tree.
   C = fig2C_scr1_strains(),
   D = fig2D_scr1_map()
 )
 
-## FOUR PANELS IN TWO ROWS, and no empty cells.
+## Four panels in two rows, and no empty cells.
 ##   A  rate        7/12  |  B  effect       5/12
 ##   C  strains     5/12  |  D  scR1 map     7/12
 ##
-## THE ORDER IS THE ARGUMENT: how often noncoding variants deplete (A) and how large the
+## The order is the argument: how often noncoding variants deplete (A) and how large the
 ## effects are (B); then one locus -- we rebuilt both variants and they reproduce (C),
 ## and both sit in the same element (D). The conservation of that element is the
 ## supplementary figure.
 ##
-## VALIDATE, THEN LOCALISE, 2026-10-11. This row used to run map-then-validate, on the
+## Validate, then localise, 2026-10-11. This row used to run map-then-validate, on the
 ## argument that validation earns the right to spend four panels on one locus. The prose
 ## now reads the other way: the two variants reproduce individually, and only then does
 ## it say both fall in domain IV, which is what makes the conservation panels land. The
 ## panels follow the text, so the row flipped with it.
 ##
-## ROW 2 SPLITS 5/7, NOT 7/5. The map needs the wider slot wherever it sits -- eleven
+## Row 2 splits 5/7, not 7/5. The map needs the wider slot wherever it sits -- eleven
 ## subdomain boxes with labels across 522 bp -- so flipping the panels meant flipping the
 ## widths too, and row 2's column break no longer lines up with row 1's. That is already
 ## true of rows 3 and 4, which split 6/6.
@@ -84,7 +84,7 @@ panels <- list(
 ## axis, so the alignment bought nothing and cost C about 0.9 in of plotting width. See
 ## the note on compose() in _setup.R.
 ##
-## NINE INCHES, NOT ELEVEN. Panel text is set in absolute points, so the figure's width
+## Nine inches, not eleven. Panel text is set in absolute points, so the figure's width
 ## decides how legible it is after the journal scales it: at 11 in reduced to a 180 mm
 ## double column the smallest tick labels land near 1 pt. 9 in is a 1.27x reduction rather
 ## than 1.55x. If 180 mm is the final size the type sizes need raising regardless.
@@ -92,7 +92,7 @@ layout <- "AAAAAAABBBBB
 CCCCCDDDDDDD"
 
 widths <- rep(1/12, 12)
-## FRACTIONS OF THE WIDTH, not of the figure: compose() sets height = width * sum(heights),
+## Fractions of the width, not of the figure: compose() sets height = width * sum(heights),
 ## so these are row inches / 9. Rows 2.2 and 2.15 in -> a 9 x 4.35 in figure. The row
 ## inches are unchanged from the seven-panel version, so A to D are drawn at exactly the
 ## size they were before the conservation block moved out.

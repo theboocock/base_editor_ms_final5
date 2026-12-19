@@ -31,7 +31,7 @@ source("_scaffolds/units.R")   # pct_per_gen()
 RES  <- ms_results("08_noncoding", "02_noncoding_rates_and_loci")
 
 ess_cols <- c(Essential = "#FC8D62", `Non-essential` = "#66C2A5")
-## THE PROMOTER IS ONE CLASS, 0-250 bp, 2026-10-09. The text states promoter rates as
+## The promoter is one class, 0-250 bp, 2026-10-09. The text states promoter rates as
 ## "within 250 bp of a transcription start site" against "more than 250 bp", so two bars
 ## at 6.8% and 4.6% put a figure on the page where the sentence's 5.8% appears nowhere.
 ## The variants are the same either way; only the cut moves. The 0-100 / 100-250 gradient
@@ -60,12 +60,12 @@ d[, sub := factor(noncoding_subset, levels = sub_levels)]
 ## control: non-targeting rguide depletion rate (the raw false-positive floor), the one
 ## row of the old per-essentiality panels that survives into the pooled table below.
 ##
-## THE PER-ESSENTIALITY PANELS ARE GONE WITH THE FIGURE. They fed nothing else: the
+## The per-essentiality panels are gone with the figure. They fed nothing else: the
 ## observed-rate table (unadj), the covariate-adjusted refit (dadj/adj) and the shared
 ## x layout (lay) existed only to draw panels A and B of the standalone render. The
 ## adjusted rates the supplement reports come from 03_subclass_rate_adjustment.R, which
 ## fits the same model and writes subclass_adjusted_rates.csv.
-## THE CONTROL ROW IS READ, NOT RECOMPUTED (2026-10-21). This derived it from
+## The control row is read, not recomputed (2026-10-21). This derived it from
 ## rguide_df, and so did abstract_numbers.R, which is how the same 24-of-980 reached
 ## fig2A from here and fig1C from there by two separate code paths. It now comes from
 ## 05_variant_classes/01_class_severity_stats.R, the script that computes depletion
@@ -112,7 +112,7 @@ fwrite(pooled, file.path(RES, "noncoding_subclass_rates_pooled.csv"))
 ## the reader cannot see the thing that actually differs between classes: what fraction
 ## of the class is anywhere near zero. The depleted flag is kept so the panel can show
 ## both the whole distribution and the part that passed the callset.
-## BOTH DIRECTIONS. The callset is two-sided and the enriched half was being dropped on
+## Both directions. The callset is two-sided and the enriched half was being dropped on
 ## the floor here: a variant that significantly INCREASES growth is as much a call as one
 ## that decreases it, and in the regulatory windows there are hundreds of them. Carried as
 ## its own flag so the panel can colour the two directions apart.
@@ -123,7 +123,7 @@ eff <- d[, .(label = ifelse(as.character(sub) == "noncoding_gene",
 ctrl_eff <- rg[, .(label = "non-targeting", pct = -pct_per_gen(estimate),
                    depleted = FDR < 0.05 & estimate < 0,
                    enriched = FDR < 0.05 & estimate > 0)]
-## ESSENTIAL PREMATURE STOPS as one more class. They were the yardstick this figure drew
+## Essential premature stops as one more class. They were the yardstick this figure drew
 ## as a band behind the noncoding columns; a column is read directly instead of across.
 ## Computed HERE, from the same cbe_df and the same rule, so it is like-for-like: every
 ## variant, not only the depleted ones, which is what the noncoding columns show. Drawing

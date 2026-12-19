@@ -66,12 +66,12 @@ p_B <- ggplot(q, aes(q, pct)) +
 ## to BE3 in yeast, only its positional shape. This panel is the one the note actually
 ## cites and it is measured here, not predicted.
 ##
-## OFF-WINDOW POSITIONS ONLY. The scan runs on single-edit guides, so positions 4-8 are
+## Off-window positions only. The scan runs on single-edit guides, so positions 4-8 are
 ## conditioned on (they hold the focal edit) and their bars are not comparable with the
 ## off-window ones — plotting them invites reading an in-window cytosine as protective.
 ## The shaded band marks the excluded window.
 ##
-## TIER NAMES ARE THE DISPLAY ONES. The model columns are high/other/outer; prose and
+## Tier names are the display ones. The model columns are high/other/outer; prose and
 ## figures say high/medium/low, so the fcase below renames for the legend only.
 TIER_COL <- c(high = "#8DA0CB", medium = "#66C2A5", low = "grey65")
 TIER_LVL <- c("high", "medium", "low")
@@ -93,7 +93,7 @@ p_C <- ggplot(pp, aes(position, spearman)) + win +
   th + theme(plot.subtitle = element_text(size = 8.5, colour = "grey30"),
              legend.position = "top", legend.key.size = unit(0.35, "cm"))
 
-## PANEL A DROPPED (user, 2026-12-16): the per-class efficiency violins. Its code is kept
+## Panel a dropped (user, 2026-12-16): the per-class efficiency violins. Its code is kept
 ## above, like the earlier dropped panel. It was the only panel of this figure whose claim
 ## -- that predicted efficiency is not balanced across classes -- appeared nowhere in the
 ## manuscript except its own caption, so a reader met a result with no argument attached

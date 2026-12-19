@@ -5,7 +5,7 @@
 ## drift, and the residue logic is the part that was already subtly wrong once (see the
 ## PROTEINLOC note in the function).
 ##
-## DOMAIN BOUNDS ARE READ, NOT TYPED. They come from 04_protein_domains.R, which parses
+## Domain bounds are read, not typed. They come from 04_protein_domains.R, which parses
 ## the PROSITE-ProRule assignments out of data/interpro/yeast_uniprot_domains.tsv. This
 ## replaced three hand-typed constants, and the replacement immediately paid for itself:
 ## STE11's kinase domain, which had been left undrawn because I would not type a bound
@@ -13,15 +13,15 @@
 ## missense (202, 393) fall outside it and its three beneficial variants (549, 577,
 ## 680) inside, which is the positional claim the prose makes.
 ##
-## DISORDER REGIONS ARE NOT DRAWN AS DOMAINS. The same table carries MobiDB-lite
+## Disorder regions are not drawn as domains. The same table carries MobiDB-lite
 ## "Disordered" calls; they are predictions, not PROSITE assignments, so the panel
 ## draws only kind == "domain". IPL1's 1-52 disordered region happens to contain W33,
 ## which is worth knowing and is not the same claim as a domain boundary.
 ##
-## WHICH VARIANTS ARE NAMED: the significant ones, and only those. Every scored variant
+## Which variants are named: the significant ones, and only those. Every scored variant
 ## is drawn; a label is spent on the calls at FDR < 0.05.
 ##
-## THE RECONSTRUCTED ALLELES ARE NO LONGER MARKED, 2026-10-07. The panel used to read the
+## The reconstructed alleles are no longer marked, 2026-10-07. The panel used to read the
 ## two order tables (19_ste_validation_panel for STE7/STE11, 11_validation_panel/01 for
 ## IPL1) and give those alleles a second, heavier mark, so that "a strain was built for
 ## this" was visible in the figure. It came off at the user's request, and the reasoning
@@ -84,7 +84,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
            as.integer(protein_length_codons[1])]
   if (!length(LEN) || is.na(LEN)) stop("[track] no protein length for ", gene)
 
-  ## EVERY GUIDE, NOT ONE PER VARIANT. This panel used to filter is_variant_rep, on the
+  ## Every guide, not one per variant. This panel used to filter is_variant_rep, on the
   ## reasoning that a variant measured by several guides would stack marks and read as
   ## several alleles. That filter hid a real result. IPL1 Q146stop is installed by two
   ## guides carrying the identical edit (chrXVI:157158:G:A, bases.edited == 1 for both);
@@ -97,7 +97,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   ##
   ## Guides at the SAME residue are nudged apart so both are visible; the nudge is
   ## cosmetic and sub-residue, and `n_guides` records how many share a position.
-  ## SYNONYMOUS VARIANTS ARE NOT DRAWN. They used to be, as a third shape. They came off
+  ## Synonymous variants are not drawn. They used to be, as a third shape. They came off
   ## because the tracks sit under panel A and A counts protein-coding calls only: STE5
   ## reads 2 enriched / 1 depleted on the diagram while its track was showing two further
   ## depleting marks, both silent (codons 293 and 828). The two panels were counting
@@ -112,7 +112,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   v <- add_variant_label(v)
   v[, vlab := sub(paste0("^", gene, " "), "", aa)]
 
-  ## RESIDUE FROM THE LABEL, not PROTEINLOC[1]. A two-codon edit carries
+  ## Residue from the label, not PROTEINLOC[1]. A two-codon edit carries
   ## PROTEINLOC = c(326, 327) while the residue that changed is 327, so the first
   ## element would print the name over the wrong mark. The PROTEINLOC line is now only
   ## a guard: every class still drawn names a residue in its label, so it should never
@@ -129,7 +129,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   ## name, and numbering them ("Q146stop 1", "Q146stop 2") labels the guides when the
   ## thing being named is the variant. Both marks are still drawn -- the disagreement
   ## between co-located guides is the point -- but the name is written once.
-  ## LABEL EVERY SIGNIFICANT CALL, and nothing else.
+  ## Label every significant call, and nothing else.
   ##
   ## The rule used to be "the alleles a guide was ordered for, plus every significant
   ## premature stop", and those ordered alleles also got a second, heavier mark. Both
@@ -143,7 +143,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   ## a mark the reader can see is called. It also retires the STE5 special case: STE5 has
   ## no ordered guide and no stop, so under the old rule its three significant missense
   ## went unnamed on a 918-residue axis and needed a fallback to rescue them.
-  ## WHAT GETS A NAME, set per track, because the three panels of figure 5 and the IPL1
+  ## What gets a name, set per track, because the three panels of figure 5 and the IPL1
   ## panel are making different claims.
   ##
   ##   "all"       every significant call. IPL1 only: that panel exists to show W33stop
@@ -180,7 +180,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   span <- range(c(v$pct, 0)); pad <- diff(span) * 0.12
   y0 <- span[2] + pad; y1 <- y0 + diff(span) * 0.12; ymax <- y1 + diff(span) * 0.30
 
-  ## BOTH FEATURE KINDS, drawn differently. The table carries PROSITE domains and
+  ## Both feature kinds, drawn differently. The table carries PROSITE domains and
   ## MobiDB-lite disorder predictions; earlier only domains were drawn, which quietly
   ## dropped the most relevant annotation on this figure -- IPL1's disordered region is
   ## residues 1-52 and W33stop sits inside it. A predicted disordered stretch is a
@@ -190,7 +190,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   dm <- ft[kind == "domain"]
   rg <- ft[kind == "region"]
 
-  ## THE GENE MODEL IS NOT DRAWN IN DATA SPACE. It used to be a rectangle placed at a
+  ## The gene model is not drawn in data space. It used to be a rectangle placed at a
   ## y computed from the effect range, which put a schematic inside the plotting area
   ## and ran the %/gen axis straight through it. It is now its own strip above the
   ## panel, sharing only the residue axis.
@@ -216,7 +216,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
                              arrowhead_height = grid::unit(5, "mm"),
                              arrowhead_width  = grid::unit(2.2, "mm"),
                              arrow_body_height = grid::unit(5, "mm"))
-  ## DISORDERED REGIONS ARE NO LONGER DRAWN, 2026-10-08. IPL1 was the only track with
+  ## Disordered regions are no longer drawn, 2026-10-08. IPL1 was the only track with
   ## one, and as a dashed open rectangle sitting inside the chain it read as a rendering
   ## fault rather than an annotation. It is also the only MobiDB-lite PREDICTION on a band
   ## otherwise built from PROSITE assignments, and no sentence in the Results uses it. `rg`
@@ -229,7 +229,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
                                   arrowhead_height = grid::unit(5, "mm"),
                                   arrowhead_width  = grid::unit(2.2, "mm"),
                                   arrow_body_height = grid::unit(5, "mm")) +
-      ## PLAIN WHITE TEXT ON A DARKER BAND. This label went through a halo -- ggrepel
+      ## Plain white text on a darker band. This label went through a halo -- ggrepel
       ## with bg.color, added so the subgene's own border would not strike through a
       ## label wider than its box -- and the halo was the problem: at this size the
       ## outline around each glyph closed up the counters and the word turned to mush on
@@ -258,7 +258,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
     p <- p +
       geom_vline(xintercept = unname(cfg$marks), linetype = 3, colour = "grey40",
                  linewidth = 0.3) +
-      ## ANCHORED RIGHT OF THE RIGHTMOST MARK, not centred on them. Centred, the note
+      ## Anchored right of the rightmost mark, not centred on them. Centred, the note
       ## grows outward in both directions and on IPL1 it ran left into W33stop's label,
       ## whose mark sits at residue 33 against marks at 69 and 86. Starting it just past
       ## the last dotted line keeps it in the empty stretch between the marks and the
@@ -273,7 +273,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   p <- p +
     geom_segment(aes(xend = res_draw, yend = 0, colour = dir), linewidth = 0.4) +
     geom_point(aes(colour = dir, shape = cls), size = 2.0) +
-    ## TWO LEGENDS, EACH KEYED IN A GLYPH THE OTHER DOES NOT USE, and in figure 4's
+    ## Two legends, each keyed in a glyph the other does not use, and in figure 4's
     ## order: direction first, class second. With no override the colour keys fell back
     ## to the default circle, which is the nonsynonymous glyph, so a direction key and a
     ## class key were the same mark. Squares are free here -- this track carries only
@@ -321,7 +321,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
           ## scales with the text: the y-axis title grows with text_scale and the gutter
           ## has to grow with it, or the title's closing bracket runs into the tag
           plot.margin = margin(t = 1, r = 4, b = 4, l = 22 * text_scale)) +
-    ## DIRECTION KEYS ARE SQUARES, shape 15, which is neither class glyph. At 16 they
+    ## Direction keys are squares, shape 15, which is neither class glyph. At 16 they
     ## were circles -- the nonsynonymous mark -- so a direction key and a class key were
     ## the same thing on the page, one a call and one a class. 17 = stop and 16 =
     ## nonsynonymous is used in five panels and is not what changes.
@@ -331,7 +331,7 @@ fig5_protein_track <- function(d, gene, key = FALSE, domains = TRUE,
   ## Strip over plot, aligned on the residue axis. patchwork negotiates the two
   ## gtables' widths, so the schematic lines up with the lollipops even though only
   ## the lower panel carries a y axis.
-  ## ONE TAG FOR THE WHOLE TRACK. tag_level = "keep" alone was not enough: a nested
+  ## One tag for the whole track. tag_level = "keep" alone was not enough: a nested
   ## plot_annotation() starts a new annotation context and patchwork then tags the
   ## strip and the plot separately, which turned six panels into A, B/C, D/E, F, G/H,
   ## I. So the gene name goes on the STRIP as an ordinary ggtitle and the nested

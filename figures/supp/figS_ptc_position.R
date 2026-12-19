@@ -9,12 +9,12 @@
 ## residues and 38-52% beyond it, while non-essential stops barely move (7-12%
 ## throughout).
 ##
-## THE RELATIVE-POSITION PANEL IS GONE (user, 2026-10-19). It binned the same stops by
+## The relative-position panel is gone (user, 2026-10-19). It binned the same stops by
 ## percent of the CDS, the view that existed before this figure was built, and it made
 ## the same point a second time. The decile table it read is still written by
 ## 01_ptc_position_dependence.R and still drawn by that script's own figures sibling.
 ##
-## EVERY SCORED STOP. The contrast in the text used to be restricted to genes carrying
+## Every scored stop. The contrast in the text used to be restricted to genes carrying
 ## stops on both sides of the 20-residue line, which the conditional logistic needed and
 ## the Fisher test did not; that restriction and the clogit both went on 2026-10-08. The
 ## first three bins now pool to exactly the 25.3% in the prose and the last four to 50.3%,
@@ -52,7 +52,7 @@ db[, essential_lab := factor(essential_lab, names(ESS_COL))]
 ## REVERSED, so the axis reads N-terminus to C-terminus and the thing the figure is
 ## about sits at the right-hand end, as it would on an axis of position in the CDS.
 ##
-## X AS A BIN INDEX, not the factor itself. The 20-residue line has to sit BETWEEN the
+## X as a bin index, not the factor itself. The 20-residue line has to sit BETWEEN the
 ## 21-40 and 11-20 bins -- it is a bin edge, not a cut through one, so a reader can add
 ## the bins on either side and get the two rates in the text. A numeric annotation on a
 ## discrete scale is an error in ggplot2 4, so the axis is continuous with bins as labels.

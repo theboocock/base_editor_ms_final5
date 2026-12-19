@@ -5,7 +5,7 @@
 ## criteria that do not define it, so the prose moves to the balanced score and this
 ## script produces every number that prose needs, from one place.
 ##
-## THE CALLSET IS TESTED AGAINST ZERO, NOT AGAINST THE PERMUTATION NULL.
+## The callset is tested against zero, not against the permutation null.
 ## (12_class_balanced_permutation.R tested this; its padj_perm was never printed and
 ## consequence class, which PRESERVES the class-wide mean (-0.57 %/gen). A gene's
 ## expected score under that null is therefore the class-balanced grand mean, so the

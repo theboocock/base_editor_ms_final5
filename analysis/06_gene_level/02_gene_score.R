@@ -1,6 +1,6 @@
 ## Class-balanced, outlier-robust gene score.
 ##
-## WHY NOT THE JOINT FIT (cbe_gene_stat_joint). It fits ONE shared per-gene term
+## Why not the joint fit (cbe_gene_stat_joint). It fits ONE shared per-gene term
 ## across nonsynonymous + stop_gained with a class intercept and no gene x class
 ## interaction, so a gene's score is a variant-count-weighted average of its classes.
 ## Two failure modes follow:
@@ -12,7 +12,7 @@
 ##   about +/-0.5. A precision-weighted mean reads +0.91 %/gen at P = 0.003 off the
 ##   single extreme value, even though the other two contradict it.
 ##
-## THIS ESTIMATOR fixes both, in that order:
+## This estimator fixes both, in that order:
 ##   1. WITHIN each class, DerSimonian-Laird RANDOM effects. tau^2 (between-variant
 ##      variance) is estimated and added to every variant's variance, so a class whose
 ##      variants disagree by more than their standard errors allow returns a wide
@@ -32,7 +32,7 @@
 ## i.e. the marginal mean over the classes OBSERVED. That keeps one definition for
 ## all genes; `n_classes` flags which genes had both.
 ##
-## WHAT IT CANNOT DO. Averaging classes cannot express "truncation is beneficial but
+## What it cannot do. Averaging classes cannot express "truncation is beneficial but
 ## substitution is not" -- for SSK2 the two arms oppose and cancel to z ~ 1. That
 ## claim is irreducibly two numbers, so the per-class arms and the interaction test
 ## are emitted alongside for any analysis that needs them.
@@ -95,7 +95,7 @@ arms <- d[, { r <- .dl(estimate, std.error)
 TAU2_PSEUDO_DF <- 3L
 g_tau2 <- arms[n >= 3L, .(tau2_global = stats::median(tau2_gene, na.rm = TRUE)),
                by = CONSEQUENCE]
-## MINIMUM ARM SIZE. Equal class weights hand each arm half the gene score, so a
+## Minimum arm size. Equal class weights hand each arm half the gene score, so a
 ## one-variant arm would decide half the answer off a single observation. URA1 is the
 ## case: 25 nonsynonymous variants at -1.6 %/gen and ONE stop at +0.3 %/gen, which
 ## dragged the balanced score to -0.7 %/gen and out of significance. An arm needs at
@@ -125,7 +125,7 @@ w <- dcast(arms, GENEID ~ CONSEQUENCE,
 ## ms_final3 before it. Removed 2026-12-07 rather than repaired, because uncentred is
 ## the right answer, and a block that looks applied and is not is worse than either.
 ##
-## WHY UNCENTRED IS CORRECT, and why the argument the old comment made does not hold:
+## Why uncentred is correct, and why the argument the old comment made does not hold:
 ## the size factors are the summed UMIs of the non-targeting controls, which carry BE3
 ## and the plasmid but install no edit, so the editor's own cost is ALREADY divided out
 ## at the variant level. What is left -- the -0.32 %/gen mean nonsynonymous variant --

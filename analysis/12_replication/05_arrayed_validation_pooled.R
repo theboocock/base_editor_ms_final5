@@ -4,7 +4,7 @@
 ## (be_validation_sep19) covers the five panel guides that run missed: APC11_2, IPL1_2,
 ## SCR_1, SCR_2 and YRB1_2. Together they cover the whole 20-guide panel.
 ##
-## POOLING IS ONLY VALID BECAUSE THE CONTROLS MATCH. aug24 reports each strain against its
+## Pooling is only valid because the controls match. aug24 reports each strain against its
 ## own plate control; sep19 reports each strain against 3323, which is the same control
 ## strain and, critically, also carries the base editor. A comparison against a plain
 ## editor-free parent would carry the editor's own growth cost (about 10% in be_validation
@@ -38,7 +38,7 @@ RUN <- function(r, f) file.path(PD, "results", r, f)
 ## rather than averaged first, BH adjustment, no plate adjustment, and the comparator
 ## GG203-1 carries the base editor plus a blank plasmid, as 3323 does for sep19.
 a <- fread(RUN("be_validation_aug24", "stats_contrasts.csv"))
-## GROWTH RATE ONLY. ms_final4 also pulled auc_vs_control_pct through to an `auc`
+## Growth rate only. ms_final4 also pulled auc_vs_control_pct through to an `auc`
 ## column. plate_reader_analyses no longer emits that metric, and nothing read the
 ## column: the manuscript reaches plate_vs_screen_pooled.csv through .plsv with
 ## col = "rate" or "p_raw" only.
@@ -124,7 +124,7 @@ tab <- rbindlist(list(stat(m[run == "aug24"], "aug24 only"),
 ## and the two SCR guides had no well-level data any figure could draw, while their
 ## summary contrasts sat in the table above looking complete.
 ##
-## EACH RUN AGAINST ITS OWN CONTROL, which is what makes pooling them legitimate:
+## Each run against its own control, which is what makes pooling them legitimate:
 ## aug24 reports against GG203-1 and sep19 against 3323, both editor-plus-blank-plasmid
 ## strains, so a well's value means the same thing in either run. The control's OWN
 ## wells are kept and labelled, because a panel that shows a variant's wells without

@@ -35,7 +35,7 @@ top      <- enr[1]
 top_stop <- enr[CONSEQUENCE == "stop_gained"][1]
 w <- 1 / u$std.error^2
 nums <- data.table(
-  ## THREE ROWS, BECAUSE THE SECTION QUOTES THREE. This block used to emit sixteen:
+  ## Three rows, because the section quotes three. This block used to emit sixteen:
   ## the strongest enriched variant in full (residue, consequence, effect, FDR, edit
   ## burden), the strongest premature stop, their ratio, and the per-class weighted
   ## means -- the evidence for "a missense exceeds every stop several-fold". The

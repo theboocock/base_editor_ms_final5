@@ -4,7 +4,7 @@
 ## the Srp54p residues that hold those columns, drawn the same way so the pair reads as
 ## one interface rather than as two alignments.
 ##
-## WHY THIS IS NOT JUST "SRP54 IS CONSERVED TOO". The panel is restricted to the 31
+## Why this is not just "SRP54 IS CONSERVED TOO". The panel is restricted to the 31
 ## residues within 4 A of helix 8 in 2V3C, and the five that contact the two edited bases
 ## are shaded. Those five are not a selected set: they fall out of the coordinates.
 ## Without that restriction an SRP54 logo would say nothing the reader does not assume.
@@ -13,13 +13,13 @@
 ## cite as @hainzl_2007. The legend must name it: the contact set is an inference from
 ## someone else's coordinates, not something this screen measured.
 ##
-## THE COORDINATE CHAIN, all asserted in the analysis script rather than eyeballed:
+## The coordinate chain, all asserted in the analysis script rather than eyeballed:
 ##   2V3C chain C resnum -> SRPDB Meth.jann._U67467 position (identity, offset 0)
 ##   -> srp54_ali.fasta column -> Sacc.cere._P20424 position
 ## Axis labels are the YEAST residue, because the yeast protein is what the screen
 ## measured and what panels B, C and D are numbered in.
 ##
-## SCALED BY OCCUPANCY, exactly as in D: stack height is information content times the
+## Scaled by occupancy, exactly as in D: stack height is information content times the
 ## fraction of the 378 SRP54s carrying any residue in the column. With 20 letters the
 ## ceiling is log2(20) = 4.32 bits, so the two panels' y axes are NOT comparable and the
 ## axis title says which alphabet each is on.
@@ -35,7 +35,7 @@
 
 ## Taylor's chemistry scheme, collapsed to the six classes a reader can hold at once, so
 ## the protein logo is legible at panel size where twenty hues are not.
-## DARKENED FOR PRINT, same six classes and the same hue for each. The light set
+## Darkened for print, same six classes and the same hue for each. The light set
 ## (hydrophobic #F5A623, aromatic #C77DBB) was chosen as fill for a logo's blocks and does
 ## not survive being used as small text on white.
 AA_COL <- c(
@@ -87,7 +87,7 @@ figS_srp54_logo <- function() {
              fill = SCR1_VAR_COL[["SCR_1"]], alpha = 0.20) +
     ## anchored to the RIGHT edge of the last shaded column and drawn leftwards: centring
     ## on mean(ed$x) puts it between the two blocks and overflows the panel.
-    ## IN THE HEADROOM, NOT ON THE STACKS. At y = Inf this label sat on top of the R/R
+    ## In the headroom, not on the stacks. At y = Inf this label sat on top of the R/R
     ## pair at 4.2 bits; the axis now runs to 5.2 and the label sits at 4.95, above every
     ## stack rather than over one.
     annotate("text", x = max(ed$x) + 0.5, y = 4.95, vjust = 0.5, hjust = 1, size = 1.9,

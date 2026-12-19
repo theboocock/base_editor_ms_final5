@@ -103,7 +103,7 @@ fig1C_class_rates <- function() {
     labs(         x = "% depleted", y = NULL) +
     theme_fig(10) +
     theme(strip.background = element_blank(),
-          ## LEFT-ALIGNED, NOT CENTRED (user, 2026-10-12). space = "free_x" sizes each
+          ## Left-aligned, not centred (user, 2026-10-12). space = "free_x" sizes each
           ## panel by its data range, so the essential panel is about four times the
           ## width of the non-essential one, and a centred title therefore sits in a
           ## visibly different place over each. Non-essential's value labels also

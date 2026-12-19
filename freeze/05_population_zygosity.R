@@ -3,7 +3,7 @@
 ##
 ## Freezes per-variant zygosity from the ~3,000-isolate population VCF.
 ##
-## WHY THIS EXISTS. ms_final5's README says the 26 GB 1011-genomes VCF was dropped
+## Why this exists. ms_final5's README says the 26 GB 1011-genomes VCF was dropped
 ## because "all three readers were dead to the manuscript". Two of them are:
 ## 10_natural_variants/24_bsp1_phylogeny.R and 26_bsp1_cis_haplotype.R, both from the
 ## BSP1 line that was pulled from Fig 4A. The third is not. 08_clean_edit_validation_

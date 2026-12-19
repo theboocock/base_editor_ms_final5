@@ -123,7 +123,7 @@ ess_test <- rbindlist(lapply(CLASSES, function(cl) {
 }))
 rate_rows <- merge(rate_rows, ess_test, by = "class", all.x = TRUE)
 
-## THE NON-TARGETING CONTROL ROW LIVES HERE, 2026-10-21, because this is the script
+## The non-targeting control row lives here, 2026-10-21, because this is the script
 ## that computes depletion rates. It was computed TWICE before: abstract_numbers.R
 ## derived it for per_class_rates.csv (as a rounded STRING, "2.4%", no interval) and
 ## 08_noncoding/02_noncoding_rates_and_loci.R derived it again for its pooled table
@@ -167,7 +167,7 @@ cat("\n=== synonymous vs nonsynonymous (reported = p_raw; p_cov = sensitivity) =
 cat("\n=== class × essentiality depletion rates (Fig 1C) ===\n"); print(rate_rows)
 
 sm <- data.table(
-  ## ONE MODEL PER CLAIM. summary.csv used to emit 17 rows: the raw suite (interaction,
+  ## One model per claim. summary.csv used to emit 17 rows: the raw suite (interaction,
   ## severity and essentiality LRTs plus the essential Wald OR) and the covariate repeat
   ## of each. The document quoted three of them, all in one sensitivity bullet -- and it
   ## quoted the RAW chi-square and df beside the ADJUSTED P, under the sentence "the

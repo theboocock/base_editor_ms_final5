@@ -52,7 +52,7 @@ suppressPackageStartupMessages({ library(data.table) })
 OUT <- ms_results("09_gof_biology", "02_mating_pathway_comprehensive")
 
 ## ---- pathway declaration ---------------------------------------------------
-## THE SET IS THE PATHWAY, AND THE SIGN RULE IS APPLIED TO ALL OF IT.
+## The set is the pathway, and the sign rule is applied to all of it.
 ##
 ## An earlier version of this script took the twelve genes the reference paragraph happens
 ## to name and tested only those, reasoning that a list fixed before the callset was read
@@ -71,7 +71,7 @@ OUT <- ms_results("09_gof_biology", "02_mating_pathway_comprehensive")
 ## arrest arm. `in_lang_paragraph` records which genes the old set contained, so that
 ## restriction is still computable as a robustness check below.
 ##
-## WHAT GUARDS AGAINST CHOOSING THE ANSWER is not the membership list. It is two things.
+## What guards against choosing the answer is not the membership list. It is two things.
 ## First, the primary test is a WITHIN-PATHWAY contrast -- positives against brakes against
 ## basal-independent, all inside the same boundary -- so moving the boundary moves all
 ## three arms together. The pathway-vs-background odds ratio is the test that IS sensitive
@@ -88,7 +88,7 @@ OUT <- ms_results("09_gof_biology", "02_mating_pathway_comprehensive")
 ##                    DEPLETE
 ##   basal FALSE      no role in basal signalling; predicted NONE, in either direction
 ##
-## FUS3 IS THE ONE ARGUABLE SIGN, AND IT IS ASSIGNED HERE RATHER THAN EXPLAINED LATER. It
+## FUS3 is the one arguable sign, and it is assigned here rather than explained later. It
 ## is a terminal MAPK carrying output (positive) and it also restrains Kss1 (negative). The
 ## rule assigns on the primary role, so it is "positive" and is predicted enriched. It comes
 ## back as the most depleted gene in the set. That miss is left standing and the sign is NOT

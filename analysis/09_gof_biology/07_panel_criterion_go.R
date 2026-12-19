@@ -35,7 +35,7 @@
 ## reach significance under the permutation null at this set size, so including them only
 ## inflates the BH denominator with tests that cannot reject.
 ##
-## ANNOTATIONS ARE PROPAGATED (GOALL), 2026-10-19, matching 02c. At leaf level a gene
+## Annotations are propagated (GOALL), 2026-10-19, matching 02c. At leaf level a gene
 ## carries a median of 3 BP terms against 26 propagated, 82% of leaf terms hold under 10
 ## genes, and the evidence for one pathway splits across many sets too small to test: the
 ## 21 terms 02c calls for glucose rest on 31 genes that scatter over 141 leaf terms, the
@@ -65,7 +65,7 @@ source("load_frozen.R")
 suppressPackageStartupMessages({ library(data.table) })
 setDTthreads(1); set.seed(1)
 
-## THE GO MAPPING COMES FROM yeastannot, PINNED. ms_final4 sourced R/stats_enrichment.R,
+## The GO mapping comes from yeastannot, PINNED. ms_final4 sourced R/stats_enrichment.R,
 ## which wrapped clusterProfiler against a live org.Sc.sgd.db -- and that database ships
 ## a new ORF->GO mapping with every Bioconductor release, twice a year, so the same
 ## script on the same input gave different enrichment on a different machine.

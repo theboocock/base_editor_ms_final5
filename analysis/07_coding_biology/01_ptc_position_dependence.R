@@ -56,7 +56,7 @@ OUT <- ms_results("07_coding_biology", "01_ptc_position_dependence")
 ## (residues truncated), not a relative fraction: the escape is a truncation-size
 ## effect, so a fixed residue count is the mechanistic axis (default last 20 aa).
 ##
-## EVERY SCORED STOP, 2026-10-08. This used to restrict to genes carrying stops BOTH
+## Every scored stop, 2026-10-08. This used to restrict to genes carrying stops BOTH
 ## inside and outside the window, and to run a gene-stratified conditional logistic on
 ## that subset. The restriction was there for the clogit -- a gene with stops on only
 ## one side contributes nothing to a conditional likelihood -- but the Fisher test, which
@@ -77,7 +77,7 @@ cterminal_escape <- function(d, aa = WG_TERMINAL_AA) {
   ft <- fisher.test(matrix(c(d[terminal == 1 & dep == 1, .N], d[terminal == 1 & dep == 0, .N],
                              d[terminal == 0 & dep == 1, .N], d[terminal == 0 & dep == 0, .N]),
                            nrow = 2))
-  ## SAME CONTRAST AS A LOGISTIC, so the sensitivity note has a model covariates can
+  ## Same contrast as a logistic, so the sensitivity note has a model covariates can
   ## enter. On a 2x2 with no other terms this agrees with the Fisher odds ratio to
   ## rounding; it exists for the `_cov` companion below, not for a second answer.
   fit <- stats::glm(dep ~ terminal, family = stats::binomial(), data = d)
@@ -100,7 +100,7 @@ cterminal_escape <- function(d, aa = WG_TERMINAL_AA) {
 }
 
 ## ── depletion rate by ABSOLUTE distance from the C-terminus ────────────────
-## THE CLAIM IN THE TEXT IS AN ABSOLUTE ONE ("the final 20 residues") and until
+## The claim in the text is an absolute one ("the final 20 residues") and until
 ## 2026-10-08 nothing drew it. The only position figure binned by PERCENT of the CDS,
 ## where the last decile of a 500-residue protein is its last 50 residues, so a
 ## 20-residue effect is averaged into near-invisibility: that panel's own subtitle

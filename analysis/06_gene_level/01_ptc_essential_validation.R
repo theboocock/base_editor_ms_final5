@@ -35,7 +35,7 @@ COV     <- .ec$cov
 COV_RHS <- .ec$rhs
 
 ## --- 1. Essential PTC sig counts -------------------------------------------
-## SINGLE SOURCE: per-class significant-depletion counts come from the one
+## Single source: per-class significant-depletion counts come from the one
 ## canonical per-class table written by abstract_numbers.R (run before this
 ## script). Deriving the PTC counts from that table -- rather than recomputing
 ## them here -- keeps these validation ORs consistent with the DFE hierarchy

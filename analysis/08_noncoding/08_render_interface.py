@@ -69,7 +69,7 @@ OUT_ZOOM     = f"{RES}/interface_zoom.png"
 # (K371, V375, R401, G402, S403 -> yeast K381, Y385, K414, G415, S416)
 EDITED   = "204+205"
 CONTACTS = "371+375+401+402+403"
-# THE TWO THE CLAIM RESTS ON. All five are within 4 A of the edited bases and all five are
+# The two the claim rests on. All five are within 4 A of the edited bases and all five are
 # drawn -- that is a fact about the coordinates and dropping three would hide it. But only
 # G415 and S416 are conserved (98% and 82% of 379 SRP54s); the other three sit at the
 # interface median, so the panel would be overstating if it marked all five alike.
@@ -113,14 +113,14 @@ cmd.set_color("c_rna",   [0x2F/255, 0x4B/255, 0x5C/255])
 cmd.set_color("c_srp54", [0xC0/255, 0x85/255, 0x52/255])
 cmd.set_color("c_srp19", [0xA9/255, 0xB4/255, 0xBC/255])
 cmd.set_color("c_edit",  [0xB2/255, 0x18/255, 0x2B/255])
-# THE CONTACT RESIDUES NEED THEIR OWN COLOUR. Drawn in Srp54p's tan they were sticks on a
+# The contact residues need their own colour. Drawn in Srp54p's tan they were sticks on a
 # tan cartoon and could not be seen at all. Gold is far enough from the tan to separate at
 # panel size, and it is checked against every hue this figure already spends: SCR1_VAR_COL
 # (#B2182B, #542788), STRUCT_COL and CLASS_COL. Only the carbons take it -- N and O stay
 # element-coloured, so the side chains still read as chemistry rather than as blocks.
 cmd.set_color("c_grip",  [0xE8/255, 0xB4/255, 0x1F/255])
 
-# AUTO_ZOOM OFF, FIRST THING. cmd.create() re-frames the view on whatever it just made,
+# AUTO_ZOOM off, first thing. cmd.create() re-frames the view on whatever it just made,
 # so building the marker object for the label pass silently threw away the chosen zoom and
 # rendered a extreme close-up. It also fires for the three chain objects below. Nothing in
 # this script wants an automatic view; every framing decision here is explicit.
@@ -132,7 +132,7 @@ cmd.remove("solvent or not polymer")
 
 # ONE copy of the complex. 2V3C's asymmetric unit holds two: A/C/M and B/D/N. Drawing
 # both would double every feature in the panel for no gain.
-# THE RNA IS SPLIT IN TWO so the filled rings can be restricted to the edited bases.
+# The RNA is split in two so the filled rings can be restricted to the edited bases.
 # cartoon_ring_mode is an object-level setting, so "rings here but not there" needs two
 # objects. With rings on the whole chain the RNA is a solid blue mass that fills half the
 # panel and the two bases the figure is about are lost in it; with rings only on 341/342
@@ -167,11 +167,11 @@ cmd.select("grip",   f"srp54 and resi {CONTACTS}")
 # drawn the same way in both renders and the red is what finds them.
 cmd.show("sticks", "edited")
 cmd.color("c_edit", "edited")
-# SPHERE SIZE IS PER RENDER, set below. A locator that survives the overview, where the
+# Sphere size is per render, set below. A locator that survives the overview, where the
 # two bases are a few pixels across, is grossly oversized in the close-up, where the base
 # rings are resolved and the spheres only have to mark which two they are.
 
-# THE FIVE RESIDUES AS SPHERES, and the choice was made by looking: six treatments were
+# The five residues as spheres, and the choice was made by looking: six treatments were
 # rendered side by side (sticks, translucent surface, spheres, contact dashes, PyMOL
 # labels, and a spotlight fade) and kept in _options/ next to the renders. Sticks are too
 # thin to find behind the cartoon; the surface reads as a pale smudge; the dashes are
@@ -181,7 +181,7 @@ cmd.color("c_edit", "edited")
 #
 # ALL GOLD, not coloured by element. util.cnc() put a blue nitrogen on the most prominent
 # sphere, which reads as a third highlight colour and carries no information here.
-# ALL FIVE AS STICKS, whole residue including backbone -- G415 is a glycine and has no
+# All five as sticks, whole residue including backbone -- G415 is a glycine and has no
 # side chain at all, so a sidechain-only selection draws nothing for it. Which is also the
 # biology: G415 and S416 are conserved BECAUSE they are small enough to pack flush against
 # the RNA, and anything bulkier would not fit. There is a limit to how much of a glycine
@@ -190,7 +190,7 @@ cmd.show("sticks", "grip")
 cmd.util.cnc("grip")
 cmd.color("c_grip", "grip and elem C")
 cmd.set("stick_radius", 0.36)
-# G415 AND S416 ARE HIGHLIGHTED BY LETTING THE OTHER THREE RECEDE, not by being drawn in
+# G415 and S416 are highlighted by letting the other three recede, not by being drawn in
 # a different representation. They were spheres for a round: a sphere hides the residue
 # inside it, which defeats the point of showing the residues at all, and every contact
 # dash then ended somewhere under a ball instead of on the atom it was measured to.
@@ -203,7 +203,7 @@ cmd.select("conserved", f"srp54 and resi {CONSERVED}")
 cmd.set_color("c_grip_dim", [0xC6/255, 0xA9/255, 0x76/255])
 cmd.color("c_grip_dim", "grip and elem C")
 cmd.color("c_grip", "conserved and elem C")
-# THE CONTACTS, AS DASHES -- POLAR PAIRS ONLY. cmd.distance with mode=0 draws EVERY
+# The contacts, as dashes -- polar pairs only. cmd.distance with mode=0 draws EVERY
 # heavy-atom pair under the cutoff, and between two edited bases and five residues that is
 # 31 of them, mostly carbon-to-carbon van der Waals pairs crossing the same small volume:
 # a thicket, not a diagram. Counted before changing it, per residue: K381 6, Y385 7, K414
@@ -213,7 +213,7 @@ cmd.color("c_grip", "conserved and elem C")
 # which are what "contact" means in the claim anyway -- and every one of the five residues
 # still keeps at least one, so none of them is silently dropped from the picture.
 #
-# NOTE THIS DOES NOT CHANGE WHICH RESIDUES ARE DRAWN. The five are still every residue
+# Note this does not change which residues are drawn. The five are still every residue
 # with any heavy atom within 4 A of the edited bases, which is what 07_srp54_interface.R
 # computes and what E's alignment is built on. Only the dashes are filtered.
 #
@@ -228,11 +228,11 @@ cmd.hide("labels", "contacts")
 # on tan is a hue difference, and hue is the first thing to go at printed size.
 cmd.set("cartoon_transparency", 0.45, "srp54")
 
-# SET THE VIEWPORT TO THE OUTPUT ASPECT BEFORE ZOOMING. cmd.zoom fits the selection to
+# Set the viewport to the output aspect before zooming. cmd.zoom fits the selection to
 # the CURRENT viewport, which headless defaults to 640x480; the png() call then re-renders
 # at a different aspect, so the fit was computed for the wrong frame and the molecule came
 # out about two thirds of the width whatever the output size was.
-# OUTLINED CARTOONS (ray_trace_mode 1), not smooth shading. At panel size the shaded
+# Outlined cartoons (ray_trace_mode 1), not smooth shading. At panel size the shaded
 # version's chains bleed into one another; a thin dark outline keeps them separable after
 # the journal's reduction, which is the same reason the rest of the figure uses flat fills
 # with strokes.
@@ -247,7 +247,7 @@ cmd.set("specular", 0.12)
 cmd.set("orthoscopic", 1)
 cmd.set("cartoon_fancy_helices", 1)
 
-# TWO ORIENTATIONS, BECAUSE THE TWO RENDERS ANSWER DIFFERENT QUESTIONS.
+# Two orientations, because the two renders answer different questions.
 #
 # The overview answers "where on the particle", so it is oriented on the PARTICLE: six
 # candidate rotations off `orient` were rendered and compared, and +45 degrees about x is
@@ -287,12 +287,12 @@ else:
     import os
     os.makedirs(RES, exist_ok=True)
 
-    # SET THE VIEWPORT TO THE OUTPUT ASPECT BEFORE ZOOMING. cmd.zoom fits the selection to
+    # Set the viewport to the output aspect before zooming. cmd.zoom fits the selection to
     # the CURRENT viewport, which headless defaults to 640x480; png() then re-renders at a
     # different aspect, so the fit was computed for the wrong frame and the molecule came
     # out about two thirds of the width whatever the output size was.
     #
-    # BUFFER IS NEGATIVE, AND CALIBRATED. cmd.zoom leaves about 28% of the frame empty at
+    # Buffer is negative, and calibrated. cmd.zoom leaves about 28% of the frame empty at
     # buffer 0 whatever the viewport is; -12 A brings the particle to 94% of the frame
     # width with complete=1 still guaranteeing nothing is clipped. Measured by rendering
     # buffers -30/-20/-12/-6/0 and reading the alpha bounding box of each.
@@ -312,7 +312,7 @@ else:
     cmd.set("stick_radius", 0.36, "edited")
     view_site()
     cmd.zoom("edited or grip", ZOOM_PAD)
-    # LABEL POSITIONS, MEASURED FROM A MARKER PASS rather than computed.
+    # Label positions, measured from a marker pass rather than computed.
     #
     # The first version projected each residue through get_view() by hand -- rotation,
     # camera offset, field of view, aspect. It put the anchors visibly off the residues,
@@ -325,11 +325,11 @@ else:
     # take each colour's centroid. Exact by construction, and it cannot drift from the
     # picture because it IS the picture. Costs one 450 px render.
     import csv
-    ## THE MARKER PASS RENDERS AT THE CLOSE-UP'S OWN SIZE. It was 450x340 -- the same
+    ## The marker pass renders at the close-up's own size. It was 450x340 -- the same
     ## aspect, which ought to be enough -- but the anchors it produced were systematically
     ## off the residues in the 2250x1700 render. Matching the size removes the question.
     MARK_W, MARK_H = W, H
-    # SATURATED COLOURS THAT EXIST NOWHERE IN THE SCENE. An earlier set was generated as
+    # Saturated colours that exist nowhere in the scene. An earlier set was generated as
     # a ramp and swept straight through the browns -- the marker for G415 came out at
     # (165,110,90), which is Srp54p's tan, so a visibility check matched cartoon pixels
     # instead of the marker and reported it 250x more visible than it is.

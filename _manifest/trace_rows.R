@@ -37,7 +37,7 @@ src <- setNames(lapply(readers, function(r)
 stem <- sub("^results/", "", f)
 cat("== BINDINGS of ", stem, " ==\n", sep = "")
 nb <- 0L; binders <- character(0)
-## A BINDER NAMES THE TABLE EITHER WAY. The path literal
+## A binder names the table either way. The path literal
 ## "results/12_replication/06_ung1_editor_cost/numbers.csv" is one form; the figures
 ## use the other, ms_results("12_replication", "06_ung1_editor_cost"). Matching only
 ## the literal dropped fig3A and fig3B from the reader set and reported four of their
@@ -55,7 +55,7 @@ for (r in names(src)) {
 }
 if (!nb) cat("   (nothing names this path -- the reader may build it from parts)\n")
 
-## ONLY FILES THAT BIND THIS TABLE COUNT AS READERS. A first version searched every
+## Only files that bind this table count as readers. A first version searched every
 ## file in the tree for each key, and reported `n_enriched` as read by seven scripts --
 ## every one of which had its own local variable of that name and never opened this
 ## table. A generic key is a word, not an address. So the search is restricted to the
@@ -64,7 +64,7 @@ if (!nb) cat("   (nothing names this path -- the reader may build it from parts)
 ## hand.
 src <- src[names(src) %in% binders]
 
-## WHOLE KEYS, NOT SUBSTRINGS. fixed = TRUE reported ade1_wt_gal_red as read, because
+## Whole keys, not substrings. fixed = TRUE reported ade1_wt_gal_red as read, because
 ## the prose quotes ade1_wt_gal_red_pct and the shorter key is a prefix of the longer
 ## one. Every such pair -- *_pct beside its count, *_p beside *_pct -- reads as live
 ## when it is dead. The key has to be matched as a whole token, which is the same

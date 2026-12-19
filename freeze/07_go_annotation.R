@@ -2,21 +2,21 @@
 ## freeze/07_go_annotation.R -- pin the GO annotation so results do not move with the
 ## installed Bioconductor release.
 ##
-## WHY THIS IS NOT LIKE THE OTHER FREEZES. Everywhere else the risk is a path reaching
+## Why this is not like the other freezes. Everywhere else the risk is a path reaching
 ## outside the tree. Here the code is self-contained and the DATA still moves:
 ## org.Sc.sgd.db ships a new ORF->GO mapping with every Bioconductor release (twice a
 ## year), so the same script on the same input gives different enrichment results on a
 ## different machine. For a public, reproducible pipeline that is the difference between
 ## "runs" and "reproduces".
 ##
-## THE DUMP ITSELF NOW LIVES IN yeastannot. This script used to build the mapping here,
+## The dump itself now lives in yeastannot. This script used to build the mapping here,
 ## and ms_final5 carried a reader for it in R/go_annotation.R. Both were a manuscript
 ## tree solving a problem that belongs to the annotation database: every consumer of
 ## org.Sc.sgd.db has it, not just this paper. yeastannot::snapshot_go_annotation() is
 ## that code, moved. R/go_annotation.R is deleted, and the two consumers call
 ## yeastannot::build_gene2go(..., annotation = <this file>).
 ##
-## VERIFIED BEFORE THE SWITCH: the package reproduces this snapshot exactly -- 94,359
+## Verified before the switch: the package reproduces this snapshot exactly -- 94,359
 ## direct rows, 752,584 propagated, 8,162 terms -- and build_gene2go() returns identical
 ## results from either, across all eight ontology x propagate combinations.
 ##
@@ -28,8 +28,8 @@
 ##   GOALL / ONTOLOGYALL  propagated up the GO DAG
 ## and GO term names come from GO.db, which versions with it.
 ##
-## DEDUPLICATION IS THE CONSUMER'S JOB, NOT THIS FILE'S. select() returns one row per
-## GO EVIDENCE CODE, so a gene annotated to a term by three methods yields three rows,
+## Deduplication is the consumer's job, not this file's. select() returns one row per
+## GO evidence code, so a gene annotated to a term by three methods yields three rows,
 ## and they are all kept: collapsing them changed the BP mapping from 1,654 entries to
 ## 1,222 on a 400-gene sample and would move every enrichment count. 07_panel_criterion_go
 ## takes unique() per gene; 02_condition_pathway_enrichment dedupes on (ORF, GO) and

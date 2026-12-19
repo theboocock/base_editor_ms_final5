@@ -13,13 +13,13 @@
 ##                            03_stop_enriched_missense_depleted, both quoted in
 ##                            manuscript.Rmd, and nothing else.
 ##
-## WHY THE OFF-TARGET TABLE IS CHECKED HARD. yeastedit::attach_offtarget_flags() used to
+## Why the off-target table is checked hard. yeastedit::attach_offtarget_flags() used to
 ## warn and set ot_loose = 0 when its cache was absent; attach_editing_covariates() then
 ## dropped the column as zero-variance and every adjusted fit ran green with one
 ## covariate fewer (01_class_severity_stats wrote p_cov = 1.83e-50 instead of 1.64e-50;
 ## caught only by byte-comparing against ms_final4).
 ##
-## THE GENE TABLE IS NOT THE REPORTED GENE SCORE. That is 06_gene_level/02_gene_score.R's
+## The gene table is not the reported gene score. That is 06_gene_level/02_gene_score.R's
 ## class-balanced table, which does not use this one.
 ##
 ## $MS_FINAL5_BUILD overrides the build location, as in freeze/01.

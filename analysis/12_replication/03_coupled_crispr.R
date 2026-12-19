@@ -14,7 +14,7 @@
 ## script only imports its summary tables so ms_final4 does not read another repo at
 ## knit time. Set COUPLED_DIR to re-import from a different checkout.
 ##
-## READ THE INTERNAL-RELIABILITY NUMBER BEFORE THE AGREEMENT NUMBER. A cross-method
+## Read the internal-reliability number before the agreement number. A cross-method
 ## correlation cannot exceed what each method achieves against itself. The HDR arm's own
 ## two time windows agree at r = 0.527, so the BE-vs-HDR r of 0.492 is essentially at
 ## the HDR arm's own repeatability: the two methods agree about as well as the HDR data
@@ -34,7 +34,7 @@ if (!dir.exists(SRC))
   stop("coupled CRISPR results not found at ", SRC,
        "\nset COUPLED_DIR to the project checkout")
 
-## ONE FILE IS IMPORTED. The upstream project also ships agreement.csv,
+## One file is imported. The upstream project also ships agreement.csv,
 ## cch_internal_windows.csv, discrepancy_vs_covariates.csv, replication_by_tranche.csv,
 ## agreement_by_window.csv and arbiter_predictor_correlations.csv. None of them reaches
 ## the manuscript or a figure, and the first three were only being restated as rows of
@@ -49,7 +49,7 @@ if (!dir.exists(SRC))
 files <- c("cch_vs_be_per_variant.csv")
 for (f in files) file.copy(file.path(SRC, f), file.path(OUT, f), overwrite = TRUE)
 
-## THE UPSTREAM PNGs ARE NOT IMPORTED. ms_final4 copied two of that project's own
+## The upstream PNGs are not imported. ms_final4 copied two of that project's own
 ## renders in beside the tables. Nothing reads them: this tree draws its own panels from
 ## cch_vs_be_per_variant.csv (figS_hdr_rates.R, figS_volcano_scatter.R), which is the
 ## only way the figure and the table can be guaranteed to agree.
@@ -80,12 +80,12 @@ pv <- fread(file.path(OUT, "cch_vs_be_per_variant.csv"))
 ## correlation twice with its BE value fixed, which is a double weight on one point and
 ## makes "109 variants" a count of oligos rather than of variants.
 ##
-## KEPT ON THE STRONGEST RESULT (user, 2026-10-13): smallest q, then smallest se.delta,
+## Kept on the strongest result (user, 2026-10-13): smallest q, then smallest se.delta,
 ## then eoligo so the choice is deterministic rather than row-order dependent. The two
 ## COP1 rows are 0.0068 and 0.0178 on q and all but tied on precision, 0.0124 against
 ## 0.0123.
 ##
-## NOTE FOR ANYONE REVISITING THIS. Selecting the more significant of two measurements of
+## Note for anyone revisiting this. Selecting the more significant of two measurements of
 ## one variant is, in general, selection on the outcome, and it biases the agreement
 ## statistics computed below upward. It is tolerable here only because it applies to a
 ## single variant out of 108: the whole decision moves Pearson r in the third decimal.
@@ -114,7 +114,7 @@ if (nrow(.moved)) print(.moved[, .(gene, aa, pct_gen = round(100 * be_per_gen, 2
 fwrite(pv, file.path(OUT, "cch_vs_be_per_variant.csv"))
 
 .f <- function(x) factor(x, levels = TR_LV)
-## EACH TRANCHE'S EFFECT RANGE IS EMITTED, because the prose names the bins ("the
+## Each TRANCHE'S effect range is emitted, because the prose names the bins ("the
 ## marginal-effect bin", "the three strongest-effect bins") and a reader cannot tell
 ## what those are from a bin's name. The cut is on the screen's own effect, so the
 ## bounds belong in the same table as the replication rates and cannot drift from them.
@@ -134,7 +134,7 @@ fwrite(pv[, .(n = .N,
 .pv <- .pv[is.finite(delta) & is.finite(be_est)]
 .ct <- suppressWarnings(cor.test(.pv$delta, .pv$be_est))
 
-## EVERY VARIANT HERE IS BE-SIGNIFICANT BY CONSTRUCTION -- the set is the depleted
+## Every variant here is be-significant by construction -- the set is the depleted
 ## callset -- so "replicated and also BE-significant" must equal n_replicated. That was
 ## emitted as a row to be eyeballed; leaving the upstream value in place had made it 58
 ## against a recomputed total of 57, which is impossible. An identity worth checking is
@@ -142,7 +142,7 @@ fwrite(pv[, .(n = .N,
 stopifnot(sum(.pv$cch_rep & .pv$be_hit) == sum(.pv$cch_rep))
 
 nums <- data.table(
-  ## FIVE ROWS, BECAUSE THE SECTION QUOTES FIVE. This emitted fifteen. The top-tranche
+  ## Five rows, because the section quotes five. This emitted fifteen. The top-tranche
   ## trio is quoted from replication_criteria_by_tranche.csv instead, via cctv(); cch_internal_r
   ## and cch_internal_pct_sign restate cch_internal_windows.csv; the two discrepancy
   ## correlations restate discrepancy_vs_covariates.csv; r_n repeats n_joined; and

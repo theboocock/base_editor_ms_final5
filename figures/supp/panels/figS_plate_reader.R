@@ -6,7 +6,7 @@
 ## to regenerate it. Drawing it live also puts it on theme_fig(), so its type matches F
 ## instead of being a shrunken raster at a different base size.
 ##
-## WHICH READOUT, AND WHY NOT THE AUC ONE. The plate-reader table carries two:
+## Which readout, and why not the AUC one. The plate-reader table carries two:
 ##   growth_vs_control_pct  "growth rate vs control (%/gen)"  r = 0.82, 80% sign
 ##   auc_vs_control_pct     "AUC vs control (%)"                         r = 0.92, 87% sign
 ## This panel uses the RATE. AUC is integrated area under the growth curve, not a rate,
@@ -15,9 +15,9 @@
 ## %/generation, y = x is interpretable, and the panel is directly comparable to F, which
 ## is already %/generation on both axes. The cost is the weaker number: r falls
 ## 0.92 -> 0.82 and sign agreement 86.7% -> 80%. THE MANUSCRIPT QUOTES THE AUC FIGURES
-## AND NEEDS UPDATING TO MATCH.
+## And needs updating to match.
 ##
-## TWO LEVELS LIVE IN THAT FOLDER AND THEY DO NOT GIVE THE SAME NUMBER. screen_vs_plate.csv
+## Two levels live in that folder and they do not give the same number. screen_vs_plate.csv
 ## is one row per CLONE (19 usable); the manuscript's r = 0.92 and 86.7% are per STRAIN
 ## (15), computed upstream in the plate-reader project from well-level data. Collapsing
 ## the clone table by strain here reproduces n = 15 but r = 0.87, not 0.92, because the
@@ -117,7 +117,7 @@ figS_plate_reader <- function(d) {
              parse = TRUE,
              label = { .ct <- cor.test(pv$screen_pct, pv$rate)
                        rp_label(.ct$estimate, .ct$p.value) }) +
-    ## HEADROOM FOR THE IN-PANEL LEGEND. The y range is now set by the sep30 intervals
+    ## Headroom for the in-panel legend. The y range is now set by the sep30 intervals
     ## rather than aug24's -17-to-+52 on PPM1, which is the tighter and more honest axis
     ## but leaves the top of the panel as the only empty region -- so ggrepel fills it,
     ## and it is exactly where the legend and the r annotation sit. The extra top

@@ -183,20 +183,20 @@ for (lab in targets) {
   A$y_ref <- -0.12 * A$ymax
   A$y_obs <- -0.30 * A$ymax
 
-  ## CACHE THE ASSEMBLED TABLES -- FOR THE TARGETS A FIGURE ACTUALLY REDRAWS.
+  ## Cache the assembled tables -- for the targets a figure actually redraws.
   ## Reading and aligning .ab1 traces is the expensive part of this script and needs
   ## sangerseqR, Biostrings, pwalign and a BSgenome; a figure that wants one of these
   ## colonies should not pay that or re-implement it. The tables carry everything a
   ## panel needs: the trace, the reference and basecall rows, the mismatch and
   ## mixed-peak flags, and the per-colony signal height.
   ##
-  ## IT USED TO CACHE ALL SIXTEEN, 2026-10-21. Only IPL1 is ever read -- by
+  ## It used to cache all sixteen, 2026-10-21. Only IPL1 is ever read -- by
   ## figures/supp/panels/figS_ipl1_traces.R -- and the other fifteen were 1 MB of
   ## results/ that nothing opened. Nothing is lost by not writing them: the 152 .ab1
   ## files are vendored under data/external/sanger/ab1, so a panel for another target
   ## is this one line plus a re-run.
   ##
-  ## WHAT THE SUPPLEMENT DEPOSITS IS NOT WRITTEN HERE. manuscript.Rmd promises the raw
+  ## What the supplement deposits is not written here. manuscript.Rmd promises the raw
   ## traces for all colonies, and those are the .ab1 files, selected and given a
   ## manifest by 12_trace_archive.R as table_S8_sanger_traces.zip. The per-target PNGs
   ## and the multi-page PDF written below are renderings for the figures and are not

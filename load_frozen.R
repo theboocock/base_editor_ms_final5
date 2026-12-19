@@ -7,14 +7,14 @@
 ##
 ## and then uses cbe_df, guide_universe, manifest and the rest exactly as before.
 ##
-## WHAT IT REPLACES. load_data.R called devtools::load_all() over 85 package files, ran
+## What it replaces. load_data.R called devtools::load_all() over 85 package files, ran
 ## the annotation pipeline when its cache was stale, and restored a single 809 MB
 ## session_data.qs holding twelve objects. Only seven of those twelve are used by the
 ## manuscript at all. Here the tables are pre-built by freeze/ and there is no pipeline
 ## to fall back to: if a table is missing this errors and tells you which freeze script
 ## makes it, rather than silently rebuilding something slightly different.
 ##
-## LOADING IS LAZY, AND THAT IS THE POINT. The frozen set is 162 MB across eight files,
+## Loading is lazy, and that is the point. The frozen set is 162 MB across eight files,
 ## but almost no script needs more than one of them -- 91 of the 97 cache readers in
 ## ms_final4 read cbe_df and nothing else. Each name below is a PROMISE: the file is read
 ## the first time the symbol is touched, so a script that only looks at cbe_df never
@@ -86,7 +86,7 @@ local({
   ## Already present -- forced or still a promise -- is left alone, so sourcing this
   ## twice in one session is free and never discards a table already read.
   ##
-  ## EACH PROMISE GETS ITS OWN eval.env. A delayedAssign written in the obvious way
+  ## Each promise gets its own eval.env. A delayedAssign written in the obvious way
   ## closes over the loop VARIABLE, not its current value, so every promise would see
   ## whatever `nm` held when the loop ended and all nine names would resolve to the last
   ## table. Binding the name into a fresh environment per iteration is what makes them

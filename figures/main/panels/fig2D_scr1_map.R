@@ -21,7 +21,7 @@ fig2D_scr1_map <- function() {
   ## point: one base pair in a 522 nt locus costs more than everything else in it put
   ## together. A linear axis states that instead of flattening it.
   ##
-  ## THE PRICE IS PAID KNOWINGLY: the 24 near-zero variants compress to a band about a
+  ## The price is paid knowingly: the 24 near-zero variants compress to a band about a
   ## tenth of an inch deep and can no longer be told apart. They are context here -- the
   ## panel's claim is about the outlier, and their individual depths are in
   ## scr1_variants_annotated.csv. A carries the pseudo-log axis because ITS claim is about
@@ -58,7 +58,7 @@ fig2D_scr1_map <- function() {
     ## ── the schematic, in the reserved band ──
     annotate("segment", x = 1, xend = SCR1_LEN, y = (y0 + y1) / 2, yend = (y0 + y1) / 2,
              linewidth = 0.4, colour = "grey70") +
-    ## ONE HIGHLIGHT, AND IT IS DOMAIN IV. The panel used to carry two encodings at once:
+    ## One highlight, and it is domain IV. The panel used to carry two encodings at once:
     ## the eleven subdomain boxes AND a band beneath them, both shaded light grey for the
     ## Alu-domain and dark grey for the S-domain. Because the S-domain spans II-III-IV-II
     ## as one continuous dark run with the red wash on IV nested inside it, a reader saw
@@ -86,18 +86,18 @@ fig2D_scr1_map <- function() {
     ## ── the data ──
     geom_segment(aes(xend = first_tpos, yend = 0, colour = mark), linewidth = 0.45) +
     geom_point(aes(colour = mark), size = 1.4) +
-    ## THE BIGGEST EFFECT CARRIES ITS NUMBER, because the axis understates it. Compressing
+    ## The biggest effect carries its number, because the axis understates it. Compressing
     ## the axis is what lets all 25 variants and the schematic fit a 1.85 in row -- on a
     ## linear axis 24 of them collapse onto the zero line and two thirds of the row is
     ## empty -- but the cost is that a 6.6-fold gap over the next variant (-22.2 against
     ## -3.4 %/gen) is drawn as about a 3-fold one. Stating the value means the reader takes
     ## the magnitude from a number rather than from a stem length the transform shortened.
-    ## NAMED ON THE DATA, NOT IN THE KEY. Both rebuilt variants carry their name beside
+    ## Named on the data, not in the key. Both rebuilt variants carry their name beside
     ## their own lollipop. In the key they were 28 of its 39 characters, which at the 8 pt
     ## floor forced it onto a second row that sat well below the axis title and read as a
     ## caption; dropped from the key entirely they left a lone purple lollipop that nothing
     ## on this panel named, and the reader had to get it from the panel next door.
-    ## THE TWO LABELS DO NOT COLLIDE, even though the variants are 17 nt apart on a 522 nt
+    ## The two labels do not collide, even though the variants are 17 nt apart on a 522 nt
     ## axis, because they are at opposite ends of the y range: G341A/G342A is at -22.2
     ## %/gen with its label on the floor of the panel, C324T/C326T/C327T at -3.4 near the
     ## zero line. That is what the earlier in-panel attempt got wrong -- it put both at
@@ -107,7 +107,7 @@ fig2D_scr1_map <- function() {
                   label = sprintf("%s\n%.1f %%/gen", rebuilt, eff)),
               hjust = -0.12, vjust = 0.5, size = 2.81, lineheight = 0.95,
               colour = SCR1_VAR_COL[["SCR_1"]], fontface = "bold") +
-    ## THE SECOND VARIANT IS LABELLED ON A LEADER, NOT IN PLACE. It sits at -3.4 %/gen,
+    ## The second variant is labelled on a leader, not in place. It sits at -3.4 %/gen,
     ## inside the band where 24 of the 25 variants are stacked, and its name is 129 nt wide
     ## on a 522 nt axis -- so placed at its own lollipop it lies straight across its
     ## neighbours, which is what the earlier in-panel attempt did and why it was removed.
@@ -131,7 +131,7 @@ fig2D_scr1_map <- function() {
                         guide = guide_legend(order = 2, keyheight = unit(8, "pt"))) +
     ## the two rebuilt variants named on the panel, each in its own colour, so C, D and E
     ## can be read against one another
-    ## NO IN-PANEL CALLOUTS. The legend under the panel already names both variants
+    ## No in-panel callouts. The legend under the panel already names both variants
     ## against their colours, so a text label beside each lollipop said the same thing
     ## twice -- and the two variants are 17 nt apart on a 522 nt axis while their labels
     ## are several times that wide, so they overlapped each other, the domain IV shading
@@ -146,16 +146,16 @@ fig2D_scr1_map <- function() {
              colour = "grey70", linewidth = 0.3) +
     scale_y_continuous(breaks = c(-20, -15, -10, -5, 0)) +
     coord_cartesian(ylim = c(bot * 1.08, ymax), clip = "off") +
-    ## ITALIC GENE NAME, the same expression() form figS_scr1_alignment.R uses for the
+    ## Italic gene name, the same expression() form figS_scr1_alignment.R uses for the
     ## same axis, so the two panels name the gene identically.
     labs(x = expression(italic("SCR1") ~ "position (bp)"), y = "effect (%/gen)") +
     theme_fig(10) +
     ## UNDER the panel. Inside it, the four keys sat across the schematic bar and the
     ## first 200 nt of the axis at every height and width this panel has been given.
-    ## ONE ROW AGAIN. Six keys at 8 pt needed 5.6 in against a 4.5 in panel and had to be
+    ## One row again. Six keys at 8 pt needed 5.6 in against a 4.5 in panel and had to be
     ## stacked; four keys need about 3.2 in and fit, so the key is back beside the axis
     ## instead of floating under it. Key glyphs raised from 6 pt to match the 8 pt text.
-    ## LEGEND INSIDE THE PANEL (user, 2026-10-12), bottom left. Below the panel it added
+    ## Legend inside the panel (user, 2026-10-12), bottom left. Below the panel it added
     ## a third row to this panel's stack -- ticks, axis title, legend -- which is why its
     ## axis line sat higher than C's and why C needed a bottom margin to match. Inside, it
     ## occupies the corner the data leaves empty: every point sits at or above -5 %/gen

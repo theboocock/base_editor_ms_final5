@@ -16,7 +16,7 @@
 ## irrelevant here: the universe is every scored variant, hit or not.
 ##
 ## THE TEST
-##   EFFECT-DEPENDENT. Within each class, does a larger MEASURED fitness cost
+##   Effect-dependent. Within each class, does a larger MEASURED fitness cost
 ##   predict being absent from the panel?
 ##
 ## bases.edited == 1 IS REQUIRED, AND IT MATTERS MOST FOR PREMATURE STOPS.
@@ -121,7 +121,7 @@ cat("\n=== test 3c: effect gradient within every class ===\n"); print(gl_cls)
 ## PROSE quotes the continuous fit. Neither is a different analysis: the test has always
 ## been the continuous logistic, and the bins have always been description.
 ##
-## THREE BINS, EDGES AT -2 AND 0, and the edge matters more than the count. Any cut at
+## Three bins, edges at -2 and 0, and the edge matters more than the count. Any cut at
 ## -4 starves synonymous -- 29 variants in the whole class below it, against 826 stops --
 ## so that cell draws on sampling noise and was shaded at 25% alpha and labelled in the
 ## five-bin version to stop it being read. At -2 the smallest cell in the panel is 726
@@ -131,7 +131,7 @@ cat("\n=== test 3c: effect gradient within every class ===\n"); print(gl_cls)
 ## reads as noncoding having no large effects when it has 93 variants at <= -6 and
 ## reaches -22.3.
 ##
-## WHAT THREE BINS GIVE UP is the tail: accessible stops at <= -4 %/gen are observed at
+## What three bins give up is the tail: accessible stops at <= -4 %/gen are observed at
 ## 0.97%, and that number is pooled into the 1.17% bar. It was quotable when the prose
 ## read the bin ends. The prose now reads the odds ratio below, so the figure no longer
 ## has to carry the fine structure, only the pattern.
@@ -149,7 +149,7 @@ print(bin_pts[, .(cls, bin3, n, n_present,
 ## in the class, which is what the sentence needs; the continuous fit above remains the
 ## analysis and this is the legible form of it.
 ##
-## THE CUT IS THE SAME -2 EDGE the figure already draws, so the bars and the sentence
+## The cut is the same -2 edge the figure already draws, so the bars and the sentence
 ## cannot disagree: this pools the two right-hand bins of bin_pts and nothing else. A
 ## cut at -4 was tried first; it reads as a much
 ## larger contrast (nonsynonymous 3.5% against 14.8%) because it compares the two END
@@ -157,7 +157,7 @@ print(bin_pts[, .(cls, bin3, n, n_present,
 ## comparison entirely. -2 also sits just above the screen's detection floor, so the
 ## split means "cost the screen can resolve" against the rest.
 ##
-## THE RIGHT-HAND GROUP IS NOT "no cost". It pools small real costs, zero, and positive
+## The right-hand group is not "no cost". It pools small real costs, zero, and positive
 ## estimates. It is the rest of the class, and the prose has to say so.
 ##
 ## Fisher on the 2x2 is the reported test, with the logistic Wald beside it because

@@ -9,7 +9,7 @@
 ##   SCR_1  nt 341/342, the invariant A340-G341-G342 of the Srp54p loop
 ##   SCR_2  nt 324/326/327, three paired bases in the helix that closes it
 ##
-## THE CONTRAST TABLE IS GONE, 2026-10-21. ms_final4 also built a per-strain table from
+## The contrast table is gone, 2026-10-21. ms_final4 also built a per-strain table from
 ## the run's stats_contrasts.csv and summary_by_strain.csv, reporting AUC rather than
 ## rate, and wrote scr1_strains.csv plus a numbers.csv for .repnum(). All of it has been
 ## removed, for three reasons that agree:

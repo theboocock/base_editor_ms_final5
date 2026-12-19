@@ -3,7 +3,7 @@
 ## This is the ONLY script that builds Figure 1. Everything the figure is made of is
 ## named below, in panel order. To change a panel, open the file this list points at.
 ##
-## THE THREE-PANEL BUILD, adopted 2026-09-28. The five-panel version (volcano, plate
+## The three-panel build, adopted 2026-09-28. The five-panel version (volcano, plate
 ## reader, HDR reconstruction) is at figures/_archive/figure1_fivepanel.R; its panel
 ## files are still in figures/panels/ and still build.
 ##
@@ -11,14 +11,14 @@
 ##   B  cross-screen replication         figures/panels/fig1B_cross_screen.R
 ##   C  depletion rate by variant class  figures/panels/fig1C_class_rates.R
 ##
-## C WAS THE VOLCANO until 2026-09-28. The volcano shows 338,670 points and one fact --
+## C was the volcano until 2026-09-28. The volcano shows 338,670 points and one fact --
 ## that there is a depleted tail -- which the reader already accepts by the time they
 ## reach it. The class-rate panel answers the question the tail raises: WHICH variants
 ## deplete, and by how much more than the non-targeting floor. It is also the vocabulary
 ## the later figures use, so introducing it here means Figure 2 opens on ESM1b and
 ## Figure 3 opens on the noncoding split, each straight into its own argument.
 ##
-## C IS THE SIDE-BY-SIDE FORM: horizontal bars, essential and non-essential as two
+## C is the side-by-side form: horizontal bars, essential and non-essential as two
 ## facets, each facet's width proportional to its own range (facet_grid space = "free_x")
 ## so the two columns share units per inch and a bar length means the same thing in
 ## either.
@@ -32,7 +32,7 @@
 ## Essential facet, it re-made a contrast C already draws, and it covered none of the
 ## classes C's tallest bar is about.
 ##
-## THE SAME RATES ARE ALSO FIGURE 2A. A panel drawn in two main figures is a
+## The same rates are also figure 2A. A panel drawn in two main figures is a
 ## duplication, not a shared asset, and one of the two has to go.
 ##
 ## The two-panel inset variant is gone with the volcano: its premise was that the

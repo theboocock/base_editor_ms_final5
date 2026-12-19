@@ -121,12 +121,12 @@ for (nm in names(panels)) {
 }
 
 ## ── combined, one row ───────────────────────────────────────────────────────
-## PANELS C AND D DROPPED 2026-10-05. D counted unique variants per consequence class,
+## Panels C and D dropped 2026-10-05. D counted unique variants per consequence class,
 ## which the main text already states as four numbers in a sentence. C showed sign
 ## agreement rising from 60.4% across all pairs to 88.5% once one guide is significant,
 ## which is a restatement of A conditioned on significance rather than new evidence.
 ## Both panels' code is kept above so either can be restored.
-## PANEL B DROPPED TOO (user, 2026-12-16). Its code is kept above on the same terms.
+## Panel B dropped too (user, 2026-12-16). Its code is kept above on the same terms.
 ## The figure is now the single hexbin, so it carries no panel letter: a lone "A" on a
 ## one-panel figure invites a reader to look for the B that is not there.
 fig <- p_A

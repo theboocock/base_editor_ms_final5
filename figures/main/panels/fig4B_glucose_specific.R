@@ -14,12 +14,12 @@
 ## glucose-specific variants than the number tested in them predicts (5 of 109, expected
 ## 0.058, FDR 3.1e-05; 4 of 252, expected 0.135, FDR 0.038).
 ##
-## EVERY VARIANT IS DRAWN, not just the movers. A panel of the five PTK2 alleles would
+## Every variant is drawn, not just the movers. A panel of the five PTK2 alleles would
 ## look like a clean gene-level effect, and the gene-level test says there is none
 ## (PTK2 gene FDR 0.79). The cloud on the diagonal is the point: these are allele-level
 ## effects that aggregation does not see.
 ##
-## AXES ARE LINEAR, SHARED BETWEEN THE TWO FACETS AND BETWEEN x AND y. A signed-square-
+## Axes are linear, shared between the two facets and between x AND y. A signed-square-
 ## root scale was tried while this panel still carried a GAL facet and is gone with it:
 ## the nonlinear tick spacing makes a reader translate before they can judge a distance,
 ## and with only these two genes the range is small enough that it buys nothing. x and y
@@ -27,7 +27,7 @@
 ## degrees and vertical distance from it -- the quantity the panel is read for -- is a
 ## distance the eye can judge.
 ##
-## COLOUR CARRIES OVER FROM A, C AND D: a facet's movers take their GENE's set colour,
+## Colour carries over from A, C and D: a facet's movers take their GENE's set colour,
 ## ochre for the glucose-specific pair and purple for GAL7. The reader has already met
 ## both hues twice by the time they reach B, so the facets need no key of their own, and
 ## a gene marked ochre in A is marked ochre here. The colour still means what it means
@@ -47,7 +47,7 @@ fig4B_glucose_specific <- function() {
   MK  <- "analysis/12_replication/01_carbon_source_comparison.R"
 
   v <- ms_read(file.path(RES, "variants_named_genes.csv"), MK)[ALIAS %chin% GLU_PANEL]
-  ## PROTEIN-ALTERING ONLY (2026-11-11), matching the pathway enrichment the panel
+  ## Protein-altering only (2026-11-11), matching the pathway enrichment the panel
   ## illustrates (12_replication/02). A synonymous variant does not change the protein, so
   ## it is not evidence about these negative regulators; IRA2 V1849V was highlighted here
   ## under the unfiltered glucose fit and is most likely a bystander edit.
@@ -59,7 +59,7 @@ fig4B_glucose_specific <- function() {
   ## the class, matching panel A: every significant variant in these three genes is
   ## glucose-specific, so this is one colour, defined the same way in both panels
   v[, set := factor(class, names(COND_COL))]
-  ## THE GENE-SCORE DIAMOND IS GONE, 2026-10-14. It marked each gene's own score, to show
+  ## The gene-score diamond is gone, 2026-10-14. It marked each gene's own score, to show
   ## the gene had not moved even though its variants had, and panels D to F carried the
   ## matching numbers. The section is variant-level now: the gene-score paragraph, the
   ## gene-level panels and the by-condition gene table are all out, so the diamond was the
@@ -78,7 +78,7 @@ fig4B_glucose_specific <- function() {
   ## limits, and limits DROP a label rather than clipping it -- it vanished with only a
   ## warning. Repulsion is given more room instead (force and box.padding below), which
   ## cannot move a label off the panel.
-  ## EVERY SIGNIFICANT VARIANT IS LABELLED (user, 2026-12-14). The cap was three per
+  ## Every significant variant is labelled (user, 2026-12-14). The cap was three per
   ## facet, set when B had five facets and six labels overprinted each other in GPB2 and
   ## ran off the panel edge in PTK2. B has had three facets since 2026-10-14, each about
   ## 67% wider, and the counts are GPB2 4, IRA2 4, IRA1 2 -- so the cap was dropping two
@@ -86,12 +86,12 @@ fig4B_glucose_specific <- function() {
   ## false: that promises every highlighted variant carries its amino-acid change.
   lab <- lab[order(-abs(pct_delta))]
 
-  ## AXES ARE SCALED SEPARATELY, 2026-10-14. One shared range across both axes stretched
+  ## Axes are scaled separately, 2026-10-14. One shared range across both axes stretched
   ## the x axis out to -15 to fit the GLUCOSE effects, while every galactose value in
   ## these genes sits between about -3 and +1 -- these are glucose-specific variants, so
   ## being flat in galactose is what defines them. Seventy percent of each facet was
   ## empty and the grey cloud collapsed to a vertical smear on the zero line.
-  ## PADDED WIDE ENOUGH FOR THE LABELS, not just the points. ggrepel pushes a label
+  ## Padded wide enough for the labels, not just the points. ggrepel pushes a label
   ## sideways and scale limits DROP a label that lands outside rather than clipping it,
   ## so too tight a range loses names silently. At 0.8 GPB2's Q369* printed on the facet
   ## border; 2.0 gives repulsion somewhere to go.
@@ -123,7 +123,7 @@ fig4B_glucose_specific <- function() {
     geom_errorbarh(data = v[sig == TRUE],
                    aes(xmin = pct_gal - 1.96 * se_gal, xmax = pct_gal + 1.96 * se_gal),
                    height = 0, linewidth = 0.4, colour = "grey45") +
-    ## COLOURED BY SET, NOT ONE COLOUR FOR THE ROW. The first four facets are the Ras
+    ## Coloured by set, not one colour for the row. The first four facets are the Ras
     ## signalling result and the fifth is PTK2's own burden test; drawing all five the
     ## same said they were one finding. The mapping comes from RAS_HITS rather than from
     ## the facet position, so adding or dropping a facet cannot silently recolour it.

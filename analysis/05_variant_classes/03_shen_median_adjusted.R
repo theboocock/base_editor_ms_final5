@@ -118,7 +118,7 @@ res <- merge(res, obs, by = "stratum", sort = FALSE)
 res[, fold_observed := median_nonsyn_pct_gen / median_syn_pct_gen]
 fwrite(res, file.path(OUT, "median_contrast_by_model.csv"))
 
-## THE COVARIATE-BETA BLOCK THAT WAS HERE IS GONE (2026-10-21). Two more rq() fits over
+## The covariate-beta block that was here is gone (2026-10-21). Two more rq() fits over
 ## 227k and 145k rows, with analytic nid standard errors, writing median_covariate_betas.csv
 ## -- which no Rmd, figure, downstream script or supplementary-table tab ever opened. Its
 ## own comment called the coefficients "diagnostic only and not reported", and that was

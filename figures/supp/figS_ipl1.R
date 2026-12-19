@@ -8,13 +8,13 @@
 ##   B: growth of the reconstructed W33stop strain against its control, with the pooled
 ##      screen estimate for the same variant beside it.
 ##
-## MOVED OUT OF FIGURE 5 on 2026-10-08. Figure 5 was carrying three arguments at once --
+## Moved out of figure 5 on 2026-10-08. Figure 5 was carrying three arguments at once --
 ## what the 76 opposing-direction genes are, the pheromone cascade, and this -- tied
 ## together only by its first panel doubling as a contents list. IPL1 is a single-gene
 ## vignette and reads perfectly well on its own; the main figure keeps the gene set and
 ## the cascade.
 ##
-## PANELS COME FROM figures/panels/, not from a copy. Both are the same functions figure 5
+## Panels come from figures/panels/, not from a copy. Both are the same functions figure 5
 ## used, so the supplement and any earlier version of the main figure cannot drift apart.
 ## fig5_protein_track() keeps its fig5 name for history. This is its ONLY caller --
 ## figure 5 does not draw a protein track.
@@ -37,10 +37,10 @@ FIG <- file.path("figures_final", "supplementary")
 
 d <- load_screen()
 
-## THE TRACK GETS THE WIDTH IT ALWAYS NEEDED. In figure 5 it had two of three cells on a
+## The track gets the width it always needed. In figure 5 it had two of three cells on a
 ## 9 in row and still had to drop its reinitiation marks to fit W33stop's label. Here it
 ## takes two thirds of a 7.6 in figure with nothing competing for the row's height.
-## PANEL C DROPPED (user, 2026-12-17): the Sanger traces. The 2026-10-12 note below
+## Panel C dropped (user, 2026-12-17): the Sanger traces. The 2026-10-12 note below
 ## kept all three on the grounds that panel C was cited this time; it is not cited in
 ## the current draft, and an uncited panel is the thing the citation audit is for. The
 ## editing it showed is still reported: IPL1 is one of the 16 targets in the 120-colony
@@ -57,11 +57,11 @@ for (nm_ in names(panels)) {
   p <- panels[[nm_]][[1]]; dim <- panels[[nm_]][[2]]
 }
 
-## PATCHWORK, NOT cowplot::plot_grid. fig5_protein_track() returns a wrapped_patch --
+## Patchwork, not cowplot::plot_grid. fig5_protein_track() returns a wrapped_patch --
 ## the residue axis and the domain band already composed -- and plot_grid cannot draw a
 ## patchwork, so it silently rendered panel A as an empty grey rectangle without error.
 ##
-## ONE ROW, B TO THE RIGHT OF THE TRACK (user, 2026-12-17). With panel C gone there is
+## One row, B to the right of the track (user, 2026-12-17). With panel C gone there is
 ## no second row worth having: B on its own under the track left half the figure empty
 ## whether it was centred or right-aligned. B is two x categories and takes a quarter of
 ## the width; the track keeps the rest. That is close to the width it had in figure 5,

@@ -26,7 +26,7 @@ source("_scaffolds/editing_covariates.R")  # attach_editing_covariates
 suppressPackageStartupMessages({ library(data.table) })
 OUT_R <- ms_results("08_noncoding", "03_subclass_rate_adjustment")
 
-## THE PROMOTER IS ONE CLASS, 0-250 bp, 2026-10-09, for the reason given in
+## The promoter is one class, 0-250 bp, 2026-10-09, for the reason given in
 ## 02_noncoding_rates_and_loci.R: the essentiality sentence quotes "promoters 10.9%
 ## versus 5.0%", and four promoter bars (14.1 / 5.9 essential, 5.4 / 4.4 non-essential)
 ## show neither of those numbers. promoter_gradient.csv keeps the distance split.
@@ -57,7 +57,7 @@ COV_RHS <- .ec$rhs
 res <- d[, .(n = .N, n_dep = sum(depleted_raw),
              pct = round(100 * mean(depleted_raw), 2)),
          by = .(noncoding_subset, essential)]
-## EXACT BINOMIAL (Clopper-Pearson), not a normal approximation: several subclasses are
+## Exact binomial (Clopper-Pearson), not a normal approximation: several subclasses are
 ## small and sit near zero, where a symmetric interval runs below zero and would draw a
 ## whisker into negative variants. Same choice, and the same reason, as the ADE1 panel.
 res[, c("lo", "hi") := {
@@ -83,11 +83,11 @@ print(res[, .(label, ess_lab, n, pct)])
 ## SAME callset and the SAME per-variant filter, which is why the reference is recomputed
 ## here from the cache rather than read from a table another script wrote.
 ##
-## WITHIN STRATUM, NEVER ACROSS. An essential promoter compared against non-essential
+## Within stratum, never across. An essential promoter compared against non-essential
 ## missense would confound the two things the panel separates. Each class is therefore
 ## tested against missense of its own essentiality.
 ##
-## BH ACROSS ALL TWELVE CELLS (six classes x two strata), one family: it is one question
+## BH across all twelve cells (six classes x two strata), one family: it is one question
 ## asked twelve times, and four of the twelve are expected to sit below the reference.
 .ref <- data.table::copy(cbe_df)[
   is_variant_rep == TRUE & CONSEQUENCE == "nonsynonymous" & !is.na(essential) &
@@ -95,7 +95,7 @@ print(res[, .(label, ess_lab, n, pct)])
 .ref[, depleted_raw := as.integer(FDR < 0.05 & estimate < 0)]
 refc <- .ref[, .(ref_n = .N, ref_dep = sum(depleted_raw)), by = .(essential)]
 
-## COVARIATE COMPANION, Wald form. The reported statistic is Fisher's exact, which
+## Covariate companion, Wald form. The reported statistic is Fisher's exact, which
 ## cannot take covariates, so the companion is the one the Methods prescribes for that
 ## case: the same outcome on the same contrast plus the editing block, read by its Wald
 ## test. It matters more here than for most of these companions, because promoters and
@@ -103,7 +103,7 @@ refc <- .ref[, .(ref_n = .N, ref_dep = sum(depleted_raw)), by = .(essential)]
 ## contrast differ in editing burden by construction, which is precisely what the block
 ## absorbs.
 ##
-## COVARIATES ARE ATTACHED TO THE STACKED ROWS, not inherited from either arm. The
+## Covariates are attached to the stacked rows, not inherited from either arm. The
 ## standardisation and the zero-variance drop must be computed on the rows actually
 ## fitted; reusing `d`'s COV_RHS would standardise the noncoding arm against itself and
 ## leave the coding arm on a different scale.
@@ -342,7 +342,7 @@ ptc_ref <- data.table(
   pct_below    = round(100 * mean(ptc_pct <= thr_pct), 1))
 fwrite(ptc_ref, file.path(OUT_R, "essential_ptc_reference.csv"))
 ## the 2,361 effects themselves, not just their summary. Figure 2C draws this class as a
-## DISTRIBUTION beside the noncoding one, and a box built from stored quartiles cannot
+## Distribution beside the noncoding one, and a box built from stored quartiles cannot
 ## show the outliers -- which is the half of the comparison that carries the claim.
 cat("\n=== depleted premature stops in essential genes (reference scale) ===\n")
 print(ptc_ref, class = FALSE)

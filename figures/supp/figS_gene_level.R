@@ -1,10 +1,10 @@
-## SUPPLEMENTARY FIGURE — the gene score: does it reproduce, and does it recover the
+## Supplementary figure — the gene score: does it reproduce, and does it recover the
 ## dependency the medium creates?
 ##
 ##   A  the score computed independently on each screen    figS_gene_level_repro
 ##   B  the nutrient-dropout pathways, with 95% intervals  figS_gene_level_dropout
 ##
-## THE ARGUMENT. A gene score is an aggregate, and an aggregate can be stable without
+## The argument. A gene score is an aggregate, and an aggregate can be stable without
 ## being right: averaging 50 variants will reproduce whatever bias the averaging carries.
 ## A answers the first half -- the score computed on two independent cultures agrees at
 ## r = 0.91 -- and B answers the second, against a prediction the medium makes before any
@@ -13,7 +13,7 @@
 ## the paralogue-covered ones must not be. Three predictions, each with a negative arm,
 ## is what makes B a test rather than a list of depleted genes.
 ##
-## THE GALACTOSE PAIR OVERLAPS FIGURE 4D, which draws the same six required genes. It is
+## The galactose pair overlaps figure 4D, which draws the same six required genes. It is
 ## here because the three nutrient dependencies are ONE prediction and splitting them
 ## across two figures made the argument readable in neither; B adds the dispensable arm
 ## (GAL3, PGM1, GAL80) that Figure 4 leaves out. The purple is taken from Figure 4's own

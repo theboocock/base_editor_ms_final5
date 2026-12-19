@@ -32,23 +32,23 @@ source(lib("sets_gal"))
 for (f in c("fig4A_variant_gal_vs_glu", "fig4B_glucose_specific"))
   source(panel(f))
 
-## TWO PANELS SINCE 2026-10-14 (user: "4 A and B"). C to F were the gene-level half --
+## Two panels since 2026-10-14 (user: "4 A and B"). C to F were the gene-level half --
 ## gene scores in each condition and the difference -- and they went when the section
 ## did: the Results are variant-level throughout now, the gene-score paragraph is cut and
 ## the by-condition gene table is deregistered. Their panel scripts, fig4C_gene_gal_vs_glu.R
 ## and fig4DEF_gene_levels.R, are left in figures/panels/ and are called by nothing.
 ##
-## WHY NOT KEEP THEM AS A SUPPLEMENTARY FIGURE: the gene-level argument is already made,
+## Why not keep them as a supplementary figure: the gene-level argument is already made,
 ## earlier and better, by the gene-score section and figS_genescore -- reproducibility and
 ## the galactose requirement, which is what the gene score is for here. A second
 ## by-condition version would be the same point with less power behind it.
 ##
-## B IS NOW FIVE FACETS, not two (GLU_PANEL in _fig4_sets.R), so it takes more of the row
+## B is now five facets, not two (GLU_PANEL in _fig4_sets.R), so it takes more of the row
 ## than it did: the Ras genes the text names plus PTK2. A stays a square scatter.
 figure4 <- compose(
   list(A = fig4A_variant_gal_vs_glu(),
        B = fig4B_glucose_specific()),
-  ## A TAKES 5 OF 16, NOT 6. B is five facets now; at 6/16 of a 9 in figure each got
+  ## A takes 5 of 16, not 6. B is five facets now; at 6/16 of a 9 in figure each got
   ## about 1.1 in, the variant labels overprinted one another in GPB2 and PTK2's ran off
   ## the panel edge. Widening the figure to 11.5 and giving B 11 columns puts each facet
   ## near 1.6 in, which is what the two-facet version had.
@@ -58,11 +58,11 @@ figure4 <- compose(
   ## needlessly right. Four columns is about what the square plus its axis labels needs
   ## at this height; the rest goes to B, whose facets have no aspect constraint and get
   ## wider for free.
-  ## TWO AREAS WITH EXPLICIT WIDTHS rather than a sixteen-column letter grid. A is
+  ## Two areas with explicit widths rather than a sixteen-column letter grid. A is
   ## square (coord_fixed), so patchwork sizes it from the row height and the letter grid
   ## only ever approximated what it needed; stating the ratio directly is both what we
   ## mean and easier to tune.
-  ## HEIGHT DRIVES THIS FIGURE, not the widths. A is coord_fixed, so its plotting area
+  ## Height drives this figure, not the widths. A is coord_fixed, so its plotting area
   ## is the row height minus its axis furniture; any width beyond that square becomes
   ## white space inside A's own box and a gap before B. At heights = 0.34 (3.06 in) A's
   ## square was ~2.2 in against the 3.0 in of column it was given. Raising the row to

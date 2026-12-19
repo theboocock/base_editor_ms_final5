@@ -1,6 +1,6 @@
 ## Manuscript section: "Variants in the pheromone cascade act in both directions."
 ##
-## DO PREMATURE STOPS AND MISSENSE POINT OPPOSITE WAYS IN THE MAPK MODULE?
+## Do premature stops and missense point opposite ways in the MAPK module?
 ##
 ## The figure-5 tracks show it by eye: in STE7 and STE11 the stops sit above zero and the
 ## nonsynonymous variants below. Until now that was asserted and never tested, and the
@@ -16,13 +16,13 @@
 ##          handful of variants have very large estimates. This is the primary.
 ##   MEAN   Welch t on the effect in %/gen, as the companion that keeps the magnitude.
 ##
-## THE GENOME-WIDE ARM IS THE POINT, not context. Across non-essential genes, premature
+## The genome-wide arm is the point, not context. Across non-essential genes, premature
 ## stops are MORE depleted than nonsynonymous -- the ordinary direction, and strongly so.
 ## If the module's result were a general property of how the screen scores stops, it would
 ## appear there too. It does not; the sign reverses. That contrast is what makes the
 ## module's pattern a result rather than a quirk of the class.
 ##
-## WHY NOT A LOSS-OF-FUNCTION STORY. A premature stop is the cleanest null allele the
+## Why not a loss-of-function story. A premature stop is the cleanest null allele the
 ## screen makes. If a missense in the same protein depletes while the stops enrich, the
 ## missense cannot be acting by removing the protein, because removing the protein is what
 ## the stops do and it goes the other way.

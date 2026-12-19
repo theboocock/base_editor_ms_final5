@@ -5,7 +5,7 @@
 ## guides, while that figure is 20 individually reconstructed variants. Mixing them put
 ## two units and two arguments in one figure.
 ##
-## THE COUNTS IN THE TEXT ARE PER VARIANT, NOT PER POINT. The sentence this supports
+## The counts in the text are per variant, not per point. The sentence this supports
 ## ("17,784 depleted and 225 enriched") is over the 308,461 unique variants left after
 ## the representative-guide collapse, so it is NOT the number of coloured points here.
 ## The caption names the denominator; the panel is deliberately not annotated with them.

@@ -1,18 +1,18 @@
 #!/usr/bin/env Rscript
 ## ms_final5/check_deadweight.R
 ##
-## THE INCLUSION TEST, AUTOMATED. check_selfcontained.R asks whether a path escapes the
+## The inclusion test, automated. check_selfcontained.R asks whether a path escapes the
 ## tree. This asks the other question the tree exists to answer: does a reader actually
 ## depend on this? Two kinds of dead weight, which are the same bug at two depths:
 ##
-##   A. RESULT FILES NOTHING READS. A script computes and writes a table, and no Rmd,
+##   A. Result files nothing reads. A script computes and writes a table, and no Rmd,
 ##      figure, downstream script or the workbook ever opens it.
 ##   B. Rmd VARIABLES NOTHING PRINTS. The document reads a file into a name and the
 ##      name is never used -- so the file passes test A on a technicality while still
 ##      reaching no reader. This is how `.ppmv`, `scr1v` and the five `shen_*` names
 ##      survived; a read is not a use.
 ##
-## IT WORKS FROM WHAT WAS PRODUCED, NOT FROM WHAT THE CODE SAYS. Resolving
+## It works from what was produced, not from what the code says. Resolving
 ## file.path(OUT, "x.csv") back to a results path means parsing every writer's OUT, and
 ## `numbers.csv` alone is written by thirty scripts, so basenames cannot be matched on
 ## their own. Walking results/ instead gives every file at its real path for free.
@@ -21,7 +21,7 @@
 ##     Rscript check_deadweight.R              # against results/
 ##     Rscript check_deadweight.R <dir>        # against a snapshot of results/
 ##
-## A FINDING IS A QUESTION, NOT A VERDICT. Four of these are load-bearing by a route
+## A finding is a question, not a verdict. Four of these are load-bearing by a route
 ## the scan cannot see -- a file read by a path this builds from a variable, say -- so
 ## read each one before cutting it. It has been wrong in that direction before.
 
@@ -40,7 +40,7 @@ readers <- c(list.files(".", pattern = "[.]Rmd$", full.names = TRUE),
                         pattern = "[.](R|py)$", full.names = TRUE),
              list.files(".", pattern = "[.]py$", full.names = TRUE))
 readers <- readers[!grepl("_archive|check_deadweight", readers)]
-## COMMENTS ARE NOT READS. Stripping them matters for the ambiguous-basename rule
+## Comments are not reads. Stripping them matters for the ambiguous-basename rule
 ## below: `numbers.csv` is written by thirty scripts, so a hit only counts when the
 ## directory name appears too -- and a stale COMMENT naming the directory satisfies
 ## that. 08_noncoding/04_predictor_by_class/numbers.csv stayed "read" on the strength
@@ -52,7 +52,7 @@ src <- lapply(readers, function(f) {
 names(src) <- readers
 
 ## ---- A. result files nothing reads ------------------------------------------------
-## MATCHING ON THE BASENAME ALONE IS RIGHT FOR MOST FILES AND WRONG FOR A FEW.
+## Matching on the basename alone is right for most files and wrong for a few.
 ## Readers rarely spell the whole path. They build it -- fread(file.path(M("03_top_
 ## features"), "xgb_top_features.csv")), or .rd("08_noncoding", "04_predictor_by_class",
 ## "predictor_by_class.csv"), or a file.path() split over two lines -- so the directory
@@ -74,7 +74,7 @@ for (f in files) {
   ## A script may read a sibling's output, so the writer is excluded by name rather
   ## than assumed: results/<section>/<dir>/ is written by analysis/<section>/<dir>.R.
   ##
-  ## EXCEPT WHEN THE WRITER IS ALSO THE READER, which is not an orphan at all and was
+  ## Except when the writer is also the reader, which is not an orphan at all and was
   ## reported as one four times. 12_replication/03_coupled_crispr copies four frozen
   ## tables into results/ verbatim -- deliberately, "so the frozen inputs are auditable"
   ## -- and then freads them back; 08_render_interface writes _markers.png and reads it
@@ -112,7 +112,7 @@ if (length(orphan)) {
 ## exactly once in the whole document occurs only in its own assignment. Multi-line
 ## assignments repeat the name on continuation lines, so those score higher and are
 ## reported as "check" rather than dead -- the scan does not guess.
-## A CHILD DOCUMENT SHARES THE PARENT'S SCOPE, and reading each Rmd on its own gets
+## A child document shares the parent's scope, and reading each Rmd on its own gets
 ## this exactly backwards. manuscript.Rmd pulls METHODS.Rmd in with
 ## ```{r methods, child="METHODS.Rmd"}, so a name defined in the parent and used only
 ## in the child is LIVE -- and to a per-file scan it looks dead. Four were removed on
@@ -137,7 +137,7 @@ for (f in .rmds) {
   ## layer is dot-prefixed (.refs, .anchor, .panels, .unfence), so the first run of this
   ## check flagged most of the machinery the manuscript depends on. Lookarounds over the
   ## identifier characters are what R names need.
-  ## COUNT USES, NOT OCCURRENCES. The first version called a name dead when it appeared
+  ## Count uses, not occurrences. The first version called a name dead when it appeared
   ## at most once, reasoning that the one occurrence was its own assignment. That misses
   ## a name assigned TWICE and used never -- which is exactly what `gsea` was: read at
   ## line 277 inside a tryCatch, re-read at 615 behind a file.exists guard, consumed

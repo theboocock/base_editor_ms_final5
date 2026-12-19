@@ -4,23 +4,23 @@
 ## cost a third of the panel's height and are read at an angle; horizontal they are read
 ## straight and the bar length is the rate, not a second encoding of it.
 ##
-## NO ESSENTIAL PREMATURE STOPS. They are not a noncoding subclass, and at 49.5% their bar
+## No essential premature stops. They are not a noncoding subclass, and at 49.5% their bar
 ## is five times the longest real one -- it sets the axis and squashes every class the
 ## panel is about into the first sixth of it. Dropping them rescales the axis from 0-60%
 ## to 0-11% and the classes separate. The stop comparison is a statement about MAGNITUDE
 ## and belongs in B, where it is one.
 ##
-## NO NONCODING RNA GENES either (user, 2026-10-14). They are the one real class with no
+## No noncoding RNA genes either (user, 2026-10-14). They are the one real class with no
 ## host gene to be stratified by, so on a panel whose whole structure is the essentiality
 ## split they could only be drawn as one rate repeated across both facets -- a row that
 ## looks like two measurements agreeing and is not. Their 8.7% is in the Results text,
 ## and B still carries them as a box, so nothing is lost but the misleading row.
 ##
-## NON-TARGETING IS THE FLOOR, kept in and drawn last. 2.4% is what this callset gives on
+## Non-targeting is the floor, kept in and drawn last. 2.4% is what this callset gives on
 ## guides with no target, so every bar above it is read against a measured null rather
 ## than against zero.
 ##
-## SPLIT FROM A SINGLE PANEL that carried rate and effect together on one axis. One axis
+## Split from a single panel that carried rate and effect together on one axis. One axis
 ## could serve one of them; see _retired_fig2A_rate_and_effect.R.
 ##
 ## Reads:  results/08_noncoding/02_noncoding_rates_and_loci/{noncoding_subclass_effects.csv,
@@ -52,7 +52,7 @@ NAMED_IN_TEXT <- c("CDC65", "SNR128")
   list(eff = eff, rates = rates, rv = rv)
 }
 
-## ONE COLOUR FOR NONCODING, which is the figure's rule: CLASS_COL is what Figure 1C and
+## One colour for noncoding, which is the figure's rule: CLASS_COL is what Figure 1C and
 ## Figure 2A give these classes and a bar here must not mean something a bar there does
 ## not. An earlier draft invented a second green to separate RNA genes from the other
 ## subclasses; the row labels already do that, and the extra hue only implied a
@@ -64,13 +64,13 @@ NAMED_IN_TEXT <- c("CDC65", "SNR128")
             `non-targeting`            = unname(CLASS_COL[["non-targeting"]]))
 
 fig2A_depletion_rates <- function() {
-  ## SPLIT BY HOST-GENE ESSENTIALITY, SIDE BY SIDE AS FIGURE 1C DOES IT (user,
+  ## Split by host-gene essentiality, side by side as figure 1C does it (user,
   ## 2026-10-13). Pooled bars understated the panel's own argument: promoters pooled sit
   ## at 5.8% against a 2.4% floor, but promoters of ESSENTIAL genes sit at 10.9%, and
   ## the essentiality contrast the Results sentence reports was visible only in a
   ## supplementary figure.
   ##
-  ## ONE ROW CANNOT BE SPLIT AND IS DRAWN GREY IN BOTH FACETS. Non-targeting guides have
+  ## One row cannot be split and is drawn grey in both facets. Non-targeting guides have
   ## no target, so they have ONE rate, repeated across the two columns. 1C already
   ## repeats its non-targeting row this way; the grey is what stops the repetition
   ## reading as two measurements that happen to agree, and it is the control colour
@@ -89,7 +89,7 @@ fig2A_depletion_rates <- function() {
   ## one row per facet for each unstratified class, same value in both
   pool <- rbind(copy(pool)[, block := "Essential"], copy(pool)[, block := "Non-essential"])
 
-  ## NO CODING BENCHMARK ON THIS PANEL (user, 2026-10-13). Premature stops were added
+  ## No coding benchmark on this panel (user, 2026-10-13). Premature stops were added
   ## and then taken out again: at 49.5% in essential genes they forced a per-facet axis
   ## and pushed every noncoding bar the panel exists for into the left fifth. The
   ## coding comparison lives in the supplement instead, as table S11 -- twelve rows of
@@ -100,14 +100,14 @@ fig2A_depletion_rates <- function() {
              pool[, .(label, block, pct, n, n_dep, split = FALSE)])
   add_binom_ci(b, dep = "n_dep", tot = "n")
 
-  ## ORDERED BY THE ESSENTIAL RATE, which is the contrast the panel is for; ordering on
+  ## Ordered by the essential rate, which is the contrast the panel is for; ordering on
   ## the pooled rate put 5' UTR above intron on the strength of its denominator.
   ## Levels run bottom-up on a ggplot y axis, so the vector is built in display order
   ## and reversed.
   ord  <- rev(ess[essential == TRUE][order(-pct), label])
   b[, label := factor(label, levels = c("non-targeting", ord))]
   b[, block := factor(block, levels = c("Essential", "Non-essential"))]
-  ## COLOUR ENCODES CLASS, NOT ESSENTIALITY. The facet strip carries essentiality, as it
+  ## Colour encodes class, not essentiality. The facet strip carries essentiality, as it
   ## does in 1C, so colouring the bars by it would spend a hue on something already said
   ## -- and ESS_COL's two hues ARE CLASS_COL's premature-stops and nonsynonymous, so
   ## orange would mean "essential" here and "nonsynonymous" one figure earlier.
@@ -133,14 +133,14 @@ fig2A_depletion_rates <- function() {
     geom_text(aes(x = hi, label = sprintf("%.1f%%", pct)),
               hjust = -0.14, size = 2.47, colour = "grey20") +
     scale_fill_manual(values = FILL) +
-    ## ONE SHARED X SCALE, unlike 1C. 1C frees its scales because essential premature
+    ## One shared X scale, unlike 1C. 1C frees its scales because essential premature
     ## stops reach 50% against 11% non-essential, and a shared axis would render the
     ## right-hand column as stubs. With no coding class here the two columns differ only
     ## twofold, so they can share, and sharing is what makes the panel comparable left
     ## to right: a bar's LENGTH means the same thing in both facets, which is the point
     ## of putting them side by side.
     ##
-    ## SAME SCALE, DIFFERENT WIDTHS (user, 2026-10-14). scales + space together are what
+    ## Same scale, different widths (user, 2026-10-14). scales + space together are what
     ## give that: space = "free_x" sizes each panel in proportion to its own range, so
     ## the data-to-inch mapping comes out IDENTICAL in the two panels and only the
     ## physical width differs. A bar's length still means the same thing on both sides,
@@ -149,7 +149,7 @@ fig2A_depletion_rates <- function() {
     ## floor. The non-essential panel now stops just past its data instead of carrying
     ## ten points of empty axis to match essential intron's confidence interval.
     facet_grid(. ~ block, scales = "free_x", space = "free_x") +
-    ## ADDITIVE, NOT MULTIPLICATIVE, now that space = "free_x" is on. A mult expansion
+    ## Additive, not multiplicative, now that space = "free_x" is on. A mult expansion
     ## gives each panel a share of its OWN range, which was 4.0 units on the left and
     ## 1.4 on the right, and the rate labels need about 2 -- so the right panel clipped
     ## "5.0%" while the left had room to spare. In data units, with one scale across

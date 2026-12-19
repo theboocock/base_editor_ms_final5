@@ -1,25 +1,25 @@
 ## Figure 5C — premature stops and missense point opposite ways in STE5, STE7 and STE11.
 ##
-## THE TEST THE TRACKS ONLY ILLUSTRATED. Three protein tracks used to sit here, showing
+## The test the tracks only illustrated. Three protein tracks used to sit here, showing
 ## by eye that the stops in STE7 and STE11 sat above zero while the missense sat below.
 ## This panel makes that the measurement: EVERY scored variant of either class in the
 ## three genes, significant or not, so nothing is selected on the thing being tested.
 ##
-## WHY IT MATTERS THAT THE STOPS GO UP. A premature stop is the cleanest null allele the
+## Why it matters that the stops go up. A premature stop is the cleanest null allele the
 ## screen makes. If a missense in the same protein depletes while the stops enrich, that
 ## missense cannot be acting by removing the protein, because removing the protein is
 ## what the stops do and it goes the other way. No gene-level classification is needed
 ## for this -- it is a within-protein contrast, which is why it is the claim in this
 ## section that cannot be argued with on grounds of how genes were grouped.
 ##
-## THE NUMBERS ARE IN 08_stop_vs_missense_sign.R, which tests the same rows two ways:
+## The numbers are in 08_stop_vs_missense_sign.R, which tests the same rows two ways:
 ## the fraction with a positive point estimate (Fisher) as primary, and a Welch t on the
 ## effect as the companion. Pooled over the three genes it is 87% of stops positive
 ## against 46% of missense, OR 7.5. Genome-wide in non-essential genes the sign is the
 ## other way, which is what makes this a result rather than a property of the class.
 ## The caption carries those; the panel carries none of them, as in figure 6.
 ##
-## POINTS COLOURED BY THE CALL, boxes drawn over EVERYTHING. The colours say which
+## Points coloured by the call, boxes drawn over EVERYTHING. The colours say which
 ## variants cleared FDR; the box says what the class does regardless. Both are wanted:
 ## the significant points are the ones a reader will look for, and the box is the thing
 ## the test is actually on.
@@ -45,14 +45,14 @@ fig5B_stop_vs_missense <- function(d = load_screen()) {
                           default = "not significant"),
                     names(DIR_COL))]
 
-  ## TWO LEGENDS, ONE PER CHANNEL, EACH KEYED IN A GLYPH THE OTHER DOES NOT USE.
+  ## Two legends, one per channel, each keyed in a glyph the other does not use.
   ## Shape keys are grey, so they say nothing about direction; direction keys are
   ## squares, shape 15, which is in neither convention. Previously the colour keys were
   ## drawn as 16 and "not significant" came out as the same grey circle as the
   ## "nonsynonymous" key below it -- one a call, one a class, identical on the page.
   ## 17 = stop and 16 = nonsynonymous is used in five panels and stays.
   ##
-  ## NOT SIGNIFICANT IS DRAWN BUT NOT KEYED: grey needs no explaining, and a combined
+  ## Not significant is drawn but not keyed: grey needs no explaining, and a combined
   ## key would also have hidden that these three genes have no depleted stop at all.
   DIR_LEG <- c("depleted", "enriched")
 
@@ -60,17 +60,17 @@ fig5B_stop_vs_missense <- function(d = load_screen()) {
   ## sit within a few points of zero and a shared scale flattens them
   YR <- range(v$pct); YR <- YR + c(-1, 1) * diff(YR) * 0.06
 
-  ## A BEESWARM, NOT A BOXPLOT. Boxes were drawn over groups of three to six premature
+  ## A beeswarm, not a boxplot. Boxes were drawn over groups of three to six premature
   ## stops, where a quartile is an interpolation between two points and the whiskers are
   ## noise given a shape that reads as structure. The swarm shows every variant, which is
   ## what the test is on, and a median crossbar carries the summary.
   ##
-  ## GENE ON THE X AXIS, CLASS DODGED WITHIN IT. Faceting by gene put the class name under
+  ## Gene on the X axis, class dodged within it. Faceting by gene put the class name under
   ## every box, which meant six long rotated labels across three narrow facets. This keeps
   ## the two groups of a gene adjacent, which is the comparison the panel is for, and
   ## leaves three short horizontal labels.
   ##
-  ## SHAPES AND COLOURS MATCH THE TRACK IN D: 17 for a premature stop, 16 for a
+  ## Shapes and colours match the track in D: 17 for a premature stop, 16 for a
   ## nonsynonymous, and DIR_COL for the call. Both keys are drawn HERE as well as there,
   ## which is deliberate duplication. C sits top-right and D bottom-left, so keying C's
   ## colours off D's legend meant a reader of C had to cross the figure to find out what
@@ -79,7 +79,7 @@ fig5B_stop_vs_missense <- function(d = load_screen()) {
   ## as the same key twice, not as two keys.
   ggplot(v, aes(gene, pct, group = cls)) +
     geom_hline(yintercept = 0, colour = "grey70", linewidth = 0.3) +
-    ## MEDIAN UNDER THE POINTS, AND WIDER THAN THE SWARM. Drawn last it was legible in
+    ## Median under the points, and wider than the swarm. Drawn last it was legible in
     ## the dense nonsynonymous clouds but buried the stops columns, which carry only a
     ## few triangles each -- in STE5 the bar sat straight over them. Underneath but
     ## wider, its ends protrude past the points and stay readable either way.
@@ -91,14 +91,14 @@ fig5B_stop_vs_missense <- function(d = load_screen()) {
                  show.legend = FALSE) +
     ggbeeswarm::geom_quasirandom(aes(colour = dir, shape = cls), dodge.width = 0.78,
                                  size = 1.5, alpha = 0.9, width = 0.16) +
-    ## MEDIAN DRAWN LAST, OVER THE POINTS. Underneath, it disappeared entirely for the
+    ## Median drawn last, over the points. Underneath, it disappeared entirely for the
     ## nonsynonymous groups: those carry dozens of points and the swarm painted straight
     ## over the bar, so the summary was legible only where there was nothing to summarise.
     ## The white underlay keeps it readable where it crosses the densest part of a swarm.
     scale_colour_manual(values = DIR_COL, breaks = DIR_LEG, name = NULL) +
     scale_shape_manual(values = c(`premature stops` = 17, nonsynonymous = 16),
                        name = NULL) +
-    ## THE DIRECTION KEYS ARE SQUARES, shape 15, which is neither data shape. Drawn as
+    ## The direction keys are squares, shape 15, which is neither data shape. Drawn as
     ## shape 16 they were circles -- the nonsynonymous glyph -- so the legend read as
     ## though depleted and enriched applied only to nonsynonymous variants, when the
     ## direction is a property of every point in the panel, stops included. Same device

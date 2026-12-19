@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 ## ms_final5/_manifest/check_run_order.R
 ##
-## THE EXECUTION ORDER IN run_all.R IS A DEPENDENCY GRAPH MAINTAINED BY HAND, and until
+## The execution order in run_all.R is a dependency graph maintained by hand, and until
 ## 2026-10-21 nothing checked it. Four bugs were sitting in it, and none could be found
 ## by running the tree the way it is normally run -- an incremental run finds the
 ## previous run's files already on disk, so a script that reads a LATER script's output
@@ -9,7 +9,7 @@
 ## costs an hour, stops at the first one, and tells you nothing about the other 45
 ## scripts behind it. This check is that run, done statically, in under a second.
 ##
-## WHAT IT FOUND THE FIRST TIME:
+## What it found the first time:
 ##   05_variant_classes/09_auroc_vs_logistic  read 07 and 08   (killed the clean run)
 ##   06_gene_level/06_gal_pathway_recovery    read 02_gene_score, which ran later
 ##   08_noncoding/03_subclass_rate_adjustment read 10_natural_variants/03
@@ -17,7 +17,7 @@
 ##                                            never ran at all -- and the manuscript
 ##                                            read of its table sits in a tryCatch
 ##
-## THE DEPENDENCIES THEMSELVES ARE MOSTLY NOT THE PROBLEM. 14 of 62 scripts read another
+## The dependencies themselves are mostly not the problem. 14 of 62 scripts read another
 ## script's results, and 12 of those cannot be written any other way: the
 ## 11_validation_panel chain is a wet-lab workflow (traces -> colony calls -> report)
 ## that no amount of frozen screen data can reconstruct, and 09_auroc_vs_logistic exists

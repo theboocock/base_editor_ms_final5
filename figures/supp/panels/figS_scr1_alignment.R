@@ -11,7 +11,7 @@
 ## whole-database frequency for the edited columns in its own annotation, so the twelve
 ## sampled rows are never the only quantitative statement on the panel.
 ##
-## THE DISPLAY SET IS SHARED WITH E's alternative. 06_srpdb_global_alignment.R picks the
+## The display set is shared with E's alternative. 06_srpdb_global_alignment.R picks the
 ## twelve taxa and 07_srp54_interface.R reuses that exact list for the protein, so the two
 ## alignment panels beside each other are one comparison seen from both sides.
 ##
@@ -23,11 +23,11 @@
 ##           helix8_columns.csv}
 ## Returns: a ggplot. Writes nothing.
 
-## THE LEFT MARGIN OF BOTH ALIGNMENTS, shared with fig2F_srp54_alignment.R (figure2.R
+## The left margin of both alignments, shared with fig2F_srp54_alignment.R (figure2.R
 ## sources this file first). Both panels carry the same twelve taxa in the same order, so
 ## the geometry is identical and belongs in one place.
 ##
-## IT DRAWS THE SPECIES NAMES TOO, and that is the whole point. Three versions put the
+## It draws the species names too, and that is the whole point. Three versions put the
 ## kingdom bracket in the plot MARGIN -- left of the axis labels, then right of the
 ## alignment -- and every one broke, because positioning in data units against a margin
 ## measured in points is a sum that does not hold: at 30 pt the labels clipped to
@@ -40,7 +40,7 @@
 ## nest, and the only requirement is that the caller pads its x limits far enough left to
 ## hold them -- one number against another in the same units, which is checkable.
 ##
-## IN GREY, DELIBERATELY. Every other colour in these two panels means a base or a residue
+## In grey, deliberately. Every other colour in these two panels means a base or a residue
 ## class, and a fourth scheme on the row margin would read as a fifth data channel. The
 ## kingdom is named in words, which is what actually distinguishes the three; the bracket
 ## only has to group.
@@ -107,11 +107,11 @@ figS_scr1_alignment <- function() {
   al <- al[domain_of_life != "mask"]
   al <- keep_display_taxa(al)
 
-  ## THE SAME WINDOW AS THE LOGO: every column between the two anchors, insertions kept.
+  ## The same window as the logo: every column between the two anchors, insertions kept.
   keep <- cm[tpos == ALN_FIRST_NT, col]:cm[tpos == ALN_LAST_NT, col]
   tpos_at <- cm[match(keep, col), tpos]
 
-  ## ONE COLUMN PER scR1 BASE. Three of the 50 columns in this window (alignment columns
+  ## One column per scR1 BASE. Three of the 50 columns in this window (alignment columns
   ## 22, 61 and 65) are insertions that no scR1 base occupies, and none of the six
   ## displayed species carries a base in any of them either -- they drew as three columns
   ## of nothing but gap dashes, the first of them between 326 and 327.
@@ -132,7 +132,7 @@ figS_scr1_alignment <- function() {
     data.table(taxon = al$taxon[i], dom = al$domain_of_life[i],
                x = seq_along(keep), base = toupper(ch[keep]))
   }))
-  ## GAPS ARE DRAWN, not left blank. These are real indels in the SRPDB alignment -- 3 to
+  ## Gaps are drawn, not left blank. These are real indels in the SRPDB alignment -- 3 to
   ## 9 of the 50 columns per row, and three of the 50 columns are insertions no scR1 base
   ## occupies. Mapped to NA and dropped they left white holes, and with nothing marking
   ## the grid the rows stopped reading as rows: the panel looked like floating islands of
@@ -157,14 +157,14 @@ figS_scr1_alignment <- function() {
   x_of <- function(nt) which(tpos_at %in% nt)
   e1 <- x_of(ALN_VAR_NT$SCR_1); e2 <- x_of(ALN_VAR_NT$SCR_2)
 
-  ## NO WHOLE-DATABASE ANNOTATION. "94% conserved, n = 1,105" was here so the displayed
+  ## No whole-database annotation. "94% conserved, n = 1,105" was here so the displayed
   ## rows were never the only quantitative claim on the panel. The figure legend carries
   ## the sentence; on the panel it was a third string competing for one line of margin.
   ## The counts table is still read by the logo version, and the number is unchanged.
 
   ggplot(long, aes(x, taxon)) +
     ## in the reserved gutter: names, then bracket, then domain, right to left
-    ## RE-DERIVED FOR 8 PT NAMES. These are data units, so they are inches divided by the
+    ## Re-derived for 8 pt names. These are data units, so they are inches divided by the
     ## column pitch, and the pitch changes when the gutter does -- they cannot be nudged
     ## one at a time. Budget, right to left from the first column: 0.09 in gap, 0.71 in of
     ## name (0.39 in at 4.4 pt, scaled), 0.05 in, bracket, 0.05 in, 0.22 in of kingdom =
@@ -192,7 +192,7 @@ figS_scr1_alignment <- function() {
     scale_x_continuous(breaks = x_of(seq(325, ALN_LAST_NT, by = 5)),
                        labels = seq(325, ALN_LAST_NT, by = 5),
                        expand = c(0.004, 0)) +
-    ## EACH LABEL CENTRED ON THE SHADED BLOCK IT NAMES, on the centre of the shading's own
+    ## Each label centred on the shaded block it names, on the centre of the shading's own
     ## span rather than on the mean of the edited columns -- C324T/C326T/C327T edits 324,
     ## 326 and 327, so the block runs 0.5 to 4.5 and its centre is 2.5, not 2.67.
     ## TWO LINES, because that is forced: the labels are 1.43 in and 1.04 in against a
@@ -209,7 +209,7 @@ figS_scr1_alignment <- function() {
     ## scales, so without this the axis stretches to include it.
     ## far enough left to hold name, bracket and kingdom label; see
     ## alignment_left_margin(). Nothing is drawn outside the panel, so nothing can clip.
-    ## THE X AXIS LINE IS DRAWN, NOT THEMED. theme_classic's axis.line spans the whole
+    ## The X axis line is drawn, not themed. theme_classic's axis.line spans the whole
     ## panel, and the panel now extends left of the alignment to hold the species names
     ## and the domain bracket -- so the line ran underneath them and the y line boxed them
     ## in. Both are switched off below and the base of the alignment is drawn here, over

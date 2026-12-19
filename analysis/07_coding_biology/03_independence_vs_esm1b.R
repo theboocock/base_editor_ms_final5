@@ -30,7 +30,7 @@ source("_scaffolds/alignment_features.R")  # aa_simpson_overall, n_species_overa
 suppressPackageStartupMessages({ library(data.table); library(car); library(pROC) })
 OUT <- ms_results("07_coding_biology", "03_independence_vs_esm1b")
 
-## AMINO-ACID-LEVEL predictors only. Gene-level features (gene_esm1b_median,
+## Amino-acid-level predictors only. Gene-level features (gene_esm1b_median,
 ## gene expression, PPI degree) are deliberately excluded: the claim this backs is
 ## about what distinguishes one residue from another within a protein, and a
 ## gene-level covariate is constant across all of a gene's variants, so it answers
@@ -55,7 +55,7 @@ OUT <- ms_results("07_coding_biology", "03_independence_vs_esm1b")
 ## NOT `sift_median_ic`: that column is the median information content of the
 ## alignment, a property of alignment depth rather than a prediction about the
 ## variant, and it was used here by mistake in an earlier version.
-## ALIGNMENT METRICS (added 2026-08-06). Explicit MSA statistics at the variant's own
+## Alignment metrics (added 2026-08-06). Explicit MSA statistics at the variant's own
 ## column, not model predictions, so they test directly whether the alignment carries
 ## residue-level information a protein language model does not already encode.
 ## The reported diversity metric is aa_simpson_overall, the UNBIASED Gini-Simpson
@@ -66,7 +66,7 @@ OUT <- ms_results("07_coding_biology", "03_independence_vs_esm1b")
 ## asking. Neither metric flattens the depth gradient, because that gradient is real
 ## signal loss in shallow columns rather than estimator bias.
 ##
-## OVERALL PANEL ONLY (1,106 budding-yeast species).
+## Overall panel only (1,106 budding-yeast species).
 ## NOTE: panel_overall.tsv lists 1,128 species, but 22 of them -- the 21
 ## non-Saccharomycotina outgroups (S. pombe, Neurospora, Aspergillus, Ustilago,
 ## Cryptococcus, ...) plus one Hanseniaspora entry -- never enter the orthogroups and
@@ -89,7 +89,7 @@ OUT <- ms_results("07_coding_biology", "03_independence_vs_esm1b")
 ## marks them as unstable rather than independent.
 REF  <- "esm1b_score_min"
 ## Both predictor classes the manuscript benchmarks: five that score the
-## SUBSTITUTION (ESM1b is the reference, so four candidates here) and three that
+## Substitution (ESM1b is the reference, so four candidates here) and three that
 ## score the POSITION, where every substitution at a site takes the same value.
 ## They are fitted together so one BH correction covers all seven -- the question
 ## ("what survives ESM1b?") is the same for both classes even though what they
@@ -169,7 +169,7 @@ for (i in seq_along(ALL8))
   data.table::set(jd, j = .zn[i], value = as.numeric(scale(jd[[ALL8[i]]])))
 jf  <- stats::as.formula(paste("depleted_raw ~", paste(.zn, collapse = " + ")))
 jfc <- stats::as.formula(paste("depleted_raw ~", paste(.zn, collapse = " + "), "+", COV_RHS))
-## THE MAIN TEXT QUOTES THE WALD P (user, 2026-10-13). `p` is the per-coefficient Wald
+## The main text quotes the Wald P (user, 2026-10-13). `p` is the per-coefficient Wald
 ## value and feeds p_BH, which is what manuscript.Rmd's jnt() reads.
 ##
 ## A drop-one LRT is computed alongside as p_lrt, and is the better-motivated test on
@@ -198,7 +198,7 @@ joint <- rbindlist(lapply(c("essential", "non-essential"), function(st) {
   co <- summary(m)$coef; cc <- summary(mc)$coef
   L  <- .lrt_p(m,  .zn)
   Lc <- .lrt_p(mc, .zn)
-  ## EACH PREDICTOR ALONE, ON THIS FIT'S OWN ROWS. The pairwise table
+  ## Each predictor alone, on this fit's own rows. The pairwise table
   ## (independence_vs_esm1b.csv) cannot serve as the marginal arm of a figure drawn
   ## against these coefficients: it fits each predictor on its own complete cases
   ## (32,639 to 33,283) while this fit uses the intersection over all eight (31,101),
@@ -231,7 +231,7 @@ joint[, `:=`(p_BH = stats::p.adjust(p, "BH"),
              p_marginal_BH = stats::p.adjust(p_marginal, "BH"),
              p_lrt_BH = stats::p.adjust(p_lrt, "BH"),
              p_cov_lrt_BH = stats::p.adjust(p_cov_lrt, "BH")), by = stratum]
-## EXPECTED DIRECTION, ENCODED. The SIGN CHECK above is stated in prose only, which is
+## Expected direction, encoded. The SIGN CHECK above is stated in prose only, which is
 ## why JNT_KEEP in manuscript.Rmd is a hand-written list: nothing emitted here let a
 ## reader check it. +1 where a HIGHER raw score means MORE damaging. Marginally all
 ## eight satisfy this, which is the check that the vector itself is right; in the joint

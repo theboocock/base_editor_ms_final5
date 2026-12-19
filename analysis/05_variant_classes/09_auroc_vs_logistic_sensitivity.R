@@ -1,7 +1,7 @@
 ## AUROC beside the logistic, so an AUROC claim can still be read for covariate
 ## sensitivity without the text having to quote a different statistic.
 ##
-## WHY THIS EXISTS. The manuscript reports predictor discrimination as AUROC, which is
+## Why this exists. The manuscript reports predictor discrimination as AUROC, which is
 ## the right currency for it: AUROC is the rank statistic the Mann-Whitney P tests
 ## directly, it does not assume a linear log-odds trend, and it is comparable across
 ## predictors whose depletion rates differ. What it cannot do is take covariates. There
@@ -80,13 +80,13 @@ mis <- .pair("missense",
   .rd("07_coding_biology", "02_missense_logistic_enrichment", "logistic_betas.csv"),
   "stratum", "or_per_sd", "p_adj_BH", "or_per_sd_cov", "p_cov_BH")
 
-## THE NONCODING DOMAIN IS GONE (2026-10-22, James's call). It paired
+## The noncoding domain is gone (2026-10-22, James's call). It paired
 ## 08_noncoding/04_predictor_by_class's two tables the same way the missense pair is
 ## built, and the supplementary note never quoted the result: avl() is called twice and
 ## both calls name "missense". The noncoding row of summary.csv was computed on every
 ## run and read by nobody.
 ##
-## NO FILE-LEVEL CHECK CAN SEE THIS. summary.csv IS read, so every file in the chain
+## No file-level check can see this. summary.csv IS read, so every file in the chain
 ## looked alive; the dead part was a ROW. Dropping it also retires
 ## 08_noncoding/04_predictor_by_class, whose only consumer this was.
 mis[, p_scale := "BH"]

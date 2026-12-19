@@ -16,7 +16,7 @@
 ## replicate cluster bootstrap each, it is deterministic (byte-identical across runs),
 ## and nothing about it changes when an unrelated script is edited.
 ##
-## WHAT IS DIFFERENT FROM ms_final4's run_all.R
+## What is different from ms_final4's run_all.R
 ##
 ## It builds the FIGURES. ms_final4's ran the supplementary-figure scripts but never the
 ## main assemblers, so figure1-5.png were only ever made by hand and a clean rebuild
@@ -39,7 +39,7 @@ skip_pat    <- { i <- which(args == "--skip"); if (length(i)) args[i + 1] else N
 stopifnot("run from the ms_final5 root" = file.exists("load_frozen.R"))
 
 ## ---- dependency gate ------------------------------------------------------------
-## EVERY PACKAGE, CHECKED BEFORE ANY WORK, because the worst failure this tree has had
+## Every package, checked before any work, because the worst failure this tree has had
 ## was a package that was merely absent. hexbin is not named anywhere in the source:
 ## geom_hex() loads it at DRAW time and ggplot2 downgrades the failure to a warning, so
 ## figure1 saved with panel B blank and the build reported success. Only a byte-compare
@@ -62,7 +62,7 @@ if (length(.absent))
        call. = FALSE)
 message(sprintf("[run_all] %d required packages present", length(.deps)))
 
-## A LISTED SCRIPT THAT IS NOT THERE IS AN ERROR, NOT A NOTE. This used to print
+## A listed script that is not there is an error, not a note. This used to print
 ## "SKIP (not ported)" and carry on, which made sense while the tree was being ported
 ## and is a trap now that it is finished. Three entries here named files that do not
 ## exist: two deleted scripts, and 03_gene_reproducibility_numbers.R, which was simply
@@ -122,7 +122,7 @@ run_pymol <- function(path, label) {
   launcher <- Sys.getenv("MS5_PYMOL", unset = "conda run -n pymol pymol")
   parts <- strsplit(launcher, " +")[[1]]
   t0 <- Sys.time()
-  ## PYMOL RETURNS 0 AFTER AN UNCAUGHT TRACEBACK, so the exit code cannot be trusted.
+  ## PyMOL returns 0 after an uncaught traceback, so the exit code cannot be trusted.
   ## On 2026-10-21 the render died at `from PIL import Image` -- 360 lines in, after two
   ## of its four outputs were already on disk -- and pymol still exited 0. run_all
   ## printed "ok 4s" and carried on; the failure surfaced three figures later, as
@@ -144,7 +144,7 @@ run_pymol <- function(path, label) {
 ANALYSIS <- c(
   "analysis/01_modular_platform/01_wetlab_optimization.R",
   "analysis/02_screen_design/01_library_composition.R",
-  ## FIVE SCRIPTS WERE ON DISK AND NOT IN THIS LIST until 2026-10-21, every one of them
+  ## Five scripts were on disk and not in this list until 2026-10-21, every one of them
   ## live: 08_noncoding/02_noncoding_rates_and_loci feeds fig2A (a MAIN figure panel)
   ## and three analysis scripts, 09_gof_biology/06_panel_criterion feeds manuscript.Rmd,
   ## 11_validation_panel/03_editing_survival feeds two scripts that ARE listed. The tree
@@ -168,7 +168,7 @@ ANALYSIS <- c(
   ## 06_gene_level/01_ptc_essential_validation.R reads with a bare fread(), so a clean
   ## run died at script 20 of 61 on a missing file.
   ##
-  ## IT GOES HERE AND NOT EARLIER: it reads 02_screen_design/01_library_composition's
+  ## It goes here and not earlier: it reads 02_screen_design/01_library_composition's
   ## table AND, since 2026-10-21, the non-targeting control row from
   ## 05_variant_classes/01_class_severity_stats. It is not a leaf, and placing it at
   ## the top of the list would have recreated the same bug one script earlier.
@@ -198,7 +198,7 @@ ANALYSIS <- c(
   "analysis/08_noncoding/02_noncoding_rates_and_loci.R",
   "analysis/08_noncoding/07_srp54_interface.R",
   "analysis/08_noncoding/03_subclass_rate_adjustment.R",
-  ## OUT OF NUMERIC ORDER ON PURPOSE. 05_variant_classes/09 reads
+  ## Out of numeric order on purpose. 05_variant_classes/09 reads
   ## 07_coding_biology/04_predictor_auroc, 07_coding_biology/02_missense_logistic_enrichment
   ## so it cannot run in its own section's slot (08_noncoding/04_predictor_by_class
   ## was its third input until that script was retired on 2026-10-22).
@@ -253,7 +253,7 @@ ANALYSIS <- c(
 ## are absent from supp_figs in manuscript.Rmd, so nothing includes them.
 SUPP_FIGS <- sort(list.files("figures/supp", pattern = "[.]R$", full.names = TRUE))
 
-## MAIN FIGURES. In ms_final4 three of these were named for a figure they did not write
+## Main figures. In ms_final4 three of these were named for a figure they did not write
 ## -- figureS_ung1.R made figure3, figure3.R made figure4, figure4.R made figure5 -- so
 ## the only way to know what a script produced was to read its out=. Renamed here:
 ##

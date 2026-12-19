@@ -14,7 +14,7 @@
 ##   WILDTYPE       edit fraction at background
 ##   UNRESOLVED     not callable
 ##
-## THE DENOMINATOR MATTERS. "Editing was detected in 40%" counts EDITED alone; editing is
+## The denominator matters. "Editing was detected in 40%" counts EDITED alone; editing is
 ## also plainly present in PARTIAL_MULTI and MIXED, so detection is 65% and COMPLETION is
 ## 40%. The two are different quantities and the manuscript reports both.
 ##

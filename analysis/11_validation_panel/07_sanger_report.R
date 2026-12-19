@@ -36,7 +36,7 @@ qc$read_id  <- paste(qc$run,  qc$sample,  sep = ":")
 ## against all four channels instead, and separate the two things that can look
 ## like that.
 ##
-## A C-GONE-BUT-NOT-T POSITION IS SPLIT IN TWO, 2026-10-09. It used to be one
+## A C-gone-but-not-T position is split in two, 2026-10-09. It used to be one
 ## category, `unresolved`, on the reasoning that Sanger peak heights cannot
 ## separate a real transversion from a neighbouring peak bleeding into the
 ## sampled position on an uneven trace. That is the right caution for an uneven
@@ -96,7 +96,7 @@ per_read <- do.call(rbind, lapply(split(pos, pos$read_id), function(d) {
   by  <- d[!d$intended & d$ref_base == "C" & !d$is_fixed_variant &
              !d$unresolved & d$proto_pos %in% BYSTANDER_RANGE, ]
 
-  ## TRANSVERSION sits ABOVE the C>T ladder and below genuine ambiguity. It has to
+  ## Transversion sits ABOVE the C>T ladder and below genuine ambiguity. It has to
   ## be above, because a transversion position carries edit_frac ~ 0.02 (there is no
   ## T there) and would otherwise fall through to WILDTYPE and be counted as an
   ## unedited colony -- which is how these colonies were being lost twice over, once

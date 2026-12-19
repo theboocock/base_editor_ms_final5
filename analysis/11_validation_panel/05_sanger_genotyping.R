@@ -9,7 +9,7 @@ suppressMessages({
   library(BSgenome.Scerevisiae.UCSC.sacCer3)
 })
 
-## THE TRACES ARE VENDORED, and only the ones that produce a row: 152 of the 192 .ab1
+## The traces are vendored, and only the ones that produce a row: 152 of the 192 .ab1
 ## files in the pipeline repo. The 40 left behind are the ones EXCLUDE drops anyway --
 ## all 16 of sep1526 and 24 of sep1426, superseded by later reads of the same targets --
 ## so their absence changes nothing. The EXCLUDE rules below are kept even though they

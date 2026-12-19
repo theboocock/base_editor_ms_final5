@@ -13,7 +13,7 @@ GOF_MK  <- function(sub) file.path("analysis", "09_gof_biology",
 ## 16-gene UP_strict is a subset of it and is carried only as a mark in panel A, because
 ## every enrichment the figure shows is computed on the loose set.
 ##
-## NIC96 IS IN BOTH SETS and is drawn twice in panel A. It carries an enriched stop AND
+## NIC96 is in both sets and is drawn twice in panel A. It carries an enriched stop AND
 ## four depleted stops, so it qualifies under both rules. Dropping it from one side would
 ## be a choice the reader cannot see; drawn twice, the reader can see that the two
 ## quadrants are not exclusive.
@@ -21,7 +21,7 @@ SET6     <- c("UP_loose", "DOWN")
 SET6_LAB <- c(UP_loose = "stop enriched, nonsynonymous depleted",
               DOWN     = "stop depleted, nonsynonymous enriched")
 
-## COLOUR MEANS ONE THING IN THIS FIGURE: which of the two GENE SETS a mark belongs to.
+## Colour means one thing in this figure: which of the two GENE SETS a mark belongs to.
 ##
 ## NOT DIR_COL. The green/orange pair means ENRICHED / DEPLETED VARIANT everywhere else
 ## in the manuscript -- the Figure 1 volcano onward, and the protein track in this very
@@ -38,7 +38,7 @@ SET6_COL <- c(UP_loose = "#7570B3", DOWN = "#E6AB02")
 
 ## The genes the figure follows through to a protein track. Shared so panel A's labels
 ## and the track panels cannot drift apart when STE7/STE11 gain tracks of their own.
-## NONE OF THE THREE IS GENE-LEVEL SIGNIFICANT (IPL1 padj 0.93, STE11 0.38, STE7 0.062);
+## None of the three is gene-level significant (IPL1 padj 0.93, STE11 0.38, STE7 0.062);
 ## they are marked by position and name only, never with a significance mark, because
 ## being invisible to a gene-level test is the point the section makes about them.
 FIG6A_HIGHLIGHT <- c("IPL1", "STE7", "STE11")
@@ -58,7 +58,7 @@ FIG6_TERMS <- data.table(
   GO   = c("GO:0006999", "GO:0006606"),
   file = c("go_UP_loose_vs_naive_loose.csv", "go_DOWN_vs_naive_loose.csv"))
 
-## WHICH GENES PANEL A NAMES. Not the extremes of either axis -- naming the extremes says
+## Which genes panel A names. Not the extremes of either axis -- naming the extremes says
 ## only "the biggest effects are big". The rule is: label exactly the genes that panels B
 ## and C name, so a reader who meets IPL1 in the kinase bar or NUP85 in the nuclear-import
 ## point can find it back in the definition plot. That is 10 genes of 25 on the UP side

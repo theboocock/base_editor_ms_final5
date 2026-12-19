@@ -4,33 +4,33 @@
 ## SCR_1 edits the invariant A340-G341-G342 of the Srp54p loop; SCR_2 edits three PAIRED
 ## bases in the helix that closes it. The screen's ordering holds in independent culture.
 ##
-## THE VARIANT IS THE X AXIS (user, 2026-10-12). It used to be the facet strip, while
+## The variant is the X axis (user, 2026-10-12). It used to be the facet strip, while
 ## the ticks read control / individual base editing / pooled screen -- so the name of the
 ## thing that varies was above the panel and the ticks spent their width on a phrase that
 ## is not a variable: every well here is an individually edited strain. Three columns now,
 ## one per strain, and the variant is where a reader looks for it.
 ##
-## THE CONTROL IS DRAWN ONCE. There is one plate control, nine wells, and the faceted
+## The control is drawn once. There is one plate control, nine wells, and the faceted
 ## version copied it into both facets -- eighteen points for nine wells, which the legend
 ## had to apologise for. One column, nine points, no caveat.
 ##
-## NO POOLED-SCREEN COLUMN. The screen estimate for each variant was drawn beside its
+## No pooled-screen column. The screen estimate for each variant was drawn beside its
 ## wells as a diamond and interval. It is a different measurement on a different y
 ## quantity and it made a three-column panel out of a two-strain comparison; the screen
 ## effects for both variants are in the prose and on panel D, which is where the -22.2
 ## %/gen is already annotated. This panel answers one question: do the rebuilt strains
 ## grow worse than the control.
 ##
-## WELL LEVEL, NOT A CONTRAST INTERVAL. Two strains and two intervals give the reader
+## Well level, not a contrast interval. Two strains and two intervals give the reader
 ## nothing to judge the intervals against: an interval either looks convincing or does
 ## not. Ten control wells show what the assay's own spread is, and against that the two
 ## distributions do not overlap it at all.
 ##
-## GROWTH RATE IN %/GENERATION, the same unit as the screen, each well already expressed
+## Growth rate in %/GENERATION, the same unit as the screen, each well already expressed
 ## against the plate control, so the control sits at 0 with its own scatter and that
 ## scatter is the yardstick the two variants are read against.
 ##
-## CAVEAT ON THE TOP VARIANT, stated because the number is quotable: -58.6 %/gen exceeds
+## Caveat on the top variant, stated because the number is quotable: -58.6 %/gen exceeds
 ## the largest effect anywhere in the pooled screen (-42.7 %/gen). That strain enters
 ## exponential phase ~22 h after the control, so its rate is fitted over a different part
 ## of the run and is inflated by the lag. Its AUC, which is integrated growth rather than
@@ -75,7 +75,7 @@ fig2C_scr1_strains <- function() {
 
   ggplot(wl, aes(x, pct, colour = kcol)) +
     geom_hline(yintercept = 0, linetype = 2, linewidth = 0.3, colour = "grey60") +
-    ## WIDER BOXES AND BIGGER POINTS. At 0.26 and size 1.3 the ten wells of a strain read
+    ## Wider boxes and bigger points. At 0.26 and size 1.3 the ten wells of a strain read
     ## as a smudge; the panel exists to show that the two distributions do not touch the
     ## control's, and that needs the points to be individually visible.
     geom_boxplot(aes(group = x), width = 0.55, outlier.shape = NA, linewidth = 0.3,
@@ -83,7 +83,7 @@ fig2C_scr1_strains <- function() {
     geom_point(position = position_jitter(width = 0.16, height = 0, seed = 1),
                size = 1.9, alpha = 0.85) +
     scale_colour_manual(values = KEY_COL, guide = "none") +
-    ## NO SIGNIFICANCE BRACKET. It was a horizontal bar with two end ticks carrying a P
+    ## No significance bracket. It was a horizontal bar with two end ticks carrying a P
     ## above it, control against base editing, one per facet. The bracket existed only to
     ## anchor that P, so removing the P removes the whole annotation rather than leaving
     ## a bar pointing at nothing. The wells and their intervals are what the panel is
@@ -98,15 +98,15 @@ fig2C_scr1_strains <- function() {
     ## read against that scatter.
     labs(x = NULL, y = "growth (%/gen)") +
     theme_fig(10) +
-    ## BOTTOM MARGIN TO LINE UP WITH C. align = FALSE in compose() lets every panel size
+    ## Bottom margin to line up with C. align = FALSE in compose() lets every panel size
     ## its own region, which is what gives C and the alignments their full width -- but it
     ## also means two panels sharing a row do not share a baseline. C spends the space
     ## under its panel on a legend and D on two-line tick labels, so D's axis sat 50 px
     ## (0.17 in) below C's. Measured from the composed figure, not guessed.
-    ## BOTTOM MARGIN BACK TO 4. The 16 was measured against C's one-row legend; at the
+    ## Bottom margin back to 4. The 16 was measured against C's one-row legend; at the
     ## 8 pt floor that legend is two rows and C's axis moved, so the old number no longer
     ## lines the two up and the space is better spent on the tick labels.
-    ## BOTTOM MARGIN ALIGNS THIS PANEL'S AXIS WITH D'S (user, 2026-10-12). compose() runs
+    ## Bottom margin aligns this panel's axis with D's (user, 2026-10-12). compose() runs
     ## align = FALSE, so each panel sizes its own region and two panels sharing a row do
     ## not share a baseline: D stacks a tick row and an axis title under its panel, C only
     ## a tick row, so C's axis line sat 21 px (0.07 in at 300 dpi) lower. 5 pt is that

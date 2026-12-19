@@ -1,7 +1,7 @@
 ## Assemble the Sanger traces that go into the deposit, and the manifests that index
 ## them.
 ##
-## WHAT THIS FIXES. deposit/files.tsv staged data/external/sanger wholesale, so
+## What this fixes. deposit/files.tsv staged data/external/sanger wholesale, so
 ## sanger_traces.zip shipped all 152 base-editing traces when only 120 of them produce a
 ## row in table S8. The other 32 are superseded re-reads and reads that gave no call --
 ## real lab history, but not what the supplement offers. The table S8 legend also
@@ -14,7 +14,7 @@
 ##                                      re-read in sep2826
 ##     8  scattered singles             reads that produced no call
 ##
-## ONE ARCHIVE PER TABLE, which is why there are two output directories rather than one
+## One archive per table, which is why there are two output directories rather than one
 ## with a `table` column doing the separating. The deposit already names an oversized
 ## table's file after the table it belongs to -- table_S5_guide_array.tsv.gz,
 ## table_S13_variant_condition.tsv.gz -- so a legend names one file and a reader knows

@@ -17,10 +17,10 @@
 ##      colonies are mostly WILDTYPE was never edited, so its plate-reader and colony
 ##      readouts measure an unedited strain.
 ##
-## A AND B ARE SOURCED, NOT REWRITTEN. They are main-figure panel files that already
+## A and B are sourced, not rewritten. They are main-figure panel files that already
 ## build; C and D are new and have no panel file because nothing else draws them.
 ##
-## WHY NOT THE HOUSE base_size = 9 `th`. Two of the four panels are main-figure panels on
+## Why not the house base_size = 9 `th`. Two of the four panels are main-figure panels on
 ## theme_fig(10), and a 9 pt panel beside a 10 pt one reads as a rendering accident. `th`
 ## here is theme_fig(10) plus the house tweaks, so all four panels share a type size.
 ##
@@ -64,7 +64,7 @@ p_B <- figS_plate_reader(d)
 ## and the culture dies if ANY of them is lethal, so the guide-level predictor is the
 ## MOST depleting variant it can make -- which is what 04_survival_vs_screen.R correlates.
 ##
-## COLOUR IS DIR_COL, not the orange/green the producing script used. In this manuscript
+## Colour is DIR_COL, not the orange/green the producing script used. In this manuscript
 ## #FC8D62 / #66C2A5 mean essential / non-essential, and this split is depleted / not,
 ## which is exactly what DIR_COL names.
 sv  <- fread(file.path(SUR, "survival_vs_screen.csv"))
@@ -82,7 +82,7 @@ if (nrow(sv) != hd$n)
 sv[, call := factor(fifelse(screen_call == "significantly depleted",
                             "depleted", "not significant"), levels = names(DIR_COL))]
 
-## GENOTYPE LABELS, the same ones panel A carries. The survival table is keyed on the
+## Genotype labels, the same ones panel A carries. The survival table is keyed on the
 ## culture label ("SCR_1", "IPL1_2"), which names a tube rather than a variant; A
 ## resolves those to the edit through the panel file and the screen table, so B does it
 ## the same way or the two panels name the same strain differently.
@@ -148,7 +148,7 @@ p_C <- ggplot(sv, aes(worst_pct, survival)) +
 ## in figs. S7 and S10. Green survives here on ONE swatch, the complete edit, where it
 ## reads as success rather than as a scale.
 CALL_LV  <- c("EDITED", "PARTIAL_MULTI", "MIXED", "TRANSVERSION", "WILDTYPE", "UNRESOLVED")
-## TRANSVERSION is a CONVERSION outcome and keeps a colour, not a grey: the base was
+## Transversion is a CONVERSION outcome and keeps a colour, not a grey: the base was
 ## edited, just not to T. Only the last two are grey, and both mean no conversion.
 ## SHORT keys, with the definitions moved to the caption. This panel is a third of the
 ## figure's width; two columns of parenthetical labels ("transversion (C to G or A)")
@@ -167,14 +167,14 @@ chk <- pc[, .N, by = call][order(call)]
 if (!identical(sort(chk$N), sort(cd[order(call)]$n)))
   stop("[13] per_colony_calls.csv disagrees with call_distribution.csv")
 
-## ROW NAMES ARE THE VARIANT, NOT THE INTERNAL KEY. per_colony_calls.csv carries the
+## Row names are the variant, not the internal key. per_colony_calls.csv carries the
 ## panel's label column -- SCR_1, IPL1_2, APC11_2, YRB1_2 -- which names no genotype and
 ## cannot tell IPL1 W33stop from IPL1 D327N, the two IPL1 rows here. A and B both name
 ## their points, so a reader who finds a variant there and looks for it in this panel
 ## has to guess. Same derivation as A and B, deliberately: add_variant_label() then
 ## dedupe_labels().
 ##
-## BUILT OVER ALL 20 PANEL GUIDES AND SUBSET AFTERWARDS. dedupe_labels() numbers
+## Built over all 20 panel guides and subset afterwards. dedupe_labels() numbers
 ## collisions in the order it meets them, so deduping inside this panel's 16 targets
 ## could hand SCR1 noncoding a different 1/2 than panel B gives it. Four targets never
 ## reach this panel (the low-colony guides), so the two sets are not the same.
@@ -246,7 +246,7 @@ for (nm in names(panels)) {
 ## B takes the widest slot of the three: it is the only one carrying a label on every
 ## one of its 20 points, and at an equal third of the width ggrepel puts them on the
 ## legend.
-## VOLCANO SPLIT OUT 2026-10-05. It was panel A here and is now its own figure
+## Volcano split out 2026-10-05. It was panel A here and is now its own figure
 ## (15_volcano.R): it is a per-GUIDE view of the whole screen, whereas B, C and D are
 ## the arrayed validation of 20 reconstructed variants. One figure was carrying two
 ## different units and two different arguments. p_A is still built above and written as

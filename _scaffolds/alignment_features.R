@@ -1,6 +1,6 @@
 ## Assert the yeast-alignment diversity features (overall panel) are on a variant table.
 ##
-## IN THIS TREE THIS IS A PASS-THROUGH, BY DESIGN. ms_final4's version was a bridge: it
+## In this tree this is a pass-through, by design. ms_final4's version was a bridge: it
 ## rebuilt the features from the alignment profiles and a feature cache whenever the
 ## session table lacked them, and its own header said so --
 ##
@@ -14,7 +14,7 @@
 ## arriving without them should stop the script, not quietly fit a model short a
 ## predictor.
 ##
-## WHAT WAS DROPPED, AND WHY IT CANNOT BITE. The rebuild path, the devtools::load_all()
+## What was dropped, and why it cannot bite. The rebuild path, the devtools::load_all()
 ## fallback, and the cache-coverage guard all go, along with the two escaping paths they
 ## needed (results/yeast_alignments/..., data/cache/...). That guard existed because the
 ## loader revalidated its cache on the alignment profile's mtime and never on which rows
@@ -22,13 +22,13 @@
 ## everyone else -- silently, as all-NA. None of that can misfire here: there is no cache
 ## and no rebuild, so the columns are either present or the script stops.
 ##
-## ONE BEHAVIOURAL DIFFERENCE, RECORDED DELIBERATELY. ms_final4's rebuild ended in
+## One behavioural difference, recorded deliberately. ms_final4's rebuild ended in
 ## merge(d, feat, by = "gUID", all.x = TRUE), which returns rows SORTED BY gUID. This
 ## pass-through returns them in the table's own order. No statistic cares, but a script
 ## that writes its rows out without sorting them would differ from ms_final4 in row order
 ## alone. Check that first if a ported 07_coding_biology table fails a byte comparison.
 ##
-## REPORTED METRIC IS aa_simpson_overall, not aa_entropy_overall.
+## Reported metric is aa_simpson_overall, not aa_entropy_overall.
 ##
 ## aa_entropy is the plug-in ML Shannon estimator, biased low by about (K-1)/(2n).
 ## aa_simpson is the unbiased Gini-Simpson estimator, 1 - sum n_i(n_i-1)/[n(n-1)],

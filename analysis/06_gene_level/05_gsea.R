@@ -1,7 +1,7 @@
 ## GSEA on the CLASS-BALANCED gene ranking, as the direct counterpart to
 ## the superseded joint-FE ranking's GSEA, which is no longer part of this tree.
 ##
-## WHY A SEPARATE SCRIPT. The two rankings share only 33% of their top 100 genes, so
+## Why a separate script. The two rankings share only 33% of their top 100 genes, so
 ## the four processes the main text names (translation, ribosome biogenesis, DNA
 ## replication, nucleotide biosynthesis) cannot be assumed to carry over -- they have
 ## to be re-derived. Everything else is held identical to 08 so the comparison is
@@ -66,7 +66,7 @@ run_gsea <- function(df, label) {
 ## below, and the two console tables -- filters to stratum == "pooled", so two of the
 ## three GSEA runs were computing a table for nobody.
 ##
-## REMOVING THEM CANNOT MOVE THE POOLED RESULT, because set.seed() sits INSIDE
+## Removing them cannot move the pooled result, because set.seed() sits INSIDE
 ## run_gsea(), before each GSEA call. Every stratum starts from the same seed and none
 ## of them sees the others' draws; the runs are independent, not a single stream.
 all <- run_gsea(gs, "pooled")

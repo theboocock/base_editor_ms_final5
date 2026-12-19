@@ -5,12 +5,12 @@
 ## Figure 2 rebuild displaced. The coding paragraphs cite it twice (manuscript.Rmd lines
 ## 1881 and 1887), so it needs a home in a main figure.
 ##
-## AUROC, NOT A RATE DIFFERENCE. Several of these predictors saturate -- phyloP's top
+## AUROC, not a rate difference. Several of these predictors saturate -- phyloP's top
 ## quartile is a single tied value -- so a top-versus-rest rate comparison measures where
 ## the bin edge fell as much as it measures the predictor. AUROC is rank-based and does
 ## not care.
 ##
-## SHAPE SEPARATES what is scored per SUBSTITUTION from what is scored per POSITION. A
+## Shape separates what is scored per SUBSTITUTION from what is scored per POSITION. A
 ## position-level predictor cannot distinguish two different substitutions at the same
 ## residue, so it is competing with one hand tied, and the distinction is the text's.
 ##

@@ -1,6 +1,6 @@
 ## Genotype the coupled-CRISPR (Cas9 + HDR) IPL1 colonies from their Sanger traces.
 ##
-## WHY THIS IS A SEPARATE SCRIPT from 05_sanger_genotyping.R. That one genotypes
+## Why this is a separate script from 05_sanger_genotyping.R. That one genotypes
 ## BASE-EDITED colonies: it works in protospacer coordinates, scores per-position C->T
 ## fractions across the canonical window, and asks how much of the programmed edit took.
 ## These colonies were not base edited. A double-strand break was repaired from one of two
@@ -12,7 +12,7 @@
 ##   nonsense  "IPL-N-*"       chrXVI 157495 C>T and 157496 C>T   codon 33 TGG>TAA (W33*)
 ##   silent    "IPL-Silent-*"  chrXVI 157492 T>A and 157494 T>G   codon 34 AGA>CGT
 ##
-## THESE TRACES WERE UNREAD UNTIL NOW (2026-12-17). The .ab1 files have sat in
+## These traces were unread until now (2026-12-17). The .ab1 files have sat in
 ## data/external/sanger/nov0326_ipl1_hdr since November and nothing in the repository
 ## opened them, so the methods sentence "all sequenced colonies carried the programmed
 ## template and no other difference across the sequenced amplicon" rested on a result

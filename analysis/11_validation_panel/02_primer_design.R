@@ -5,7 +5,7 @@
 ## held near the middle, so the edit sits ~200 bp from either primer -- past the noisy
 ## opening of a trace, and short enough to read through in one direction.
 ##
-## MERGED AMPLICONS: two guides that edit positions within MERGE_SPAN bp of each other
+## Merged amplicons: two guides that edit positions within MERGE_SPAN bp of each other
 ## are genotyped by ONE amplicon (SCR_1/SCR_2 are 19 bp apart, YRB1/YRB1_2 11 bp), so
 ## the panel's 20 guides need fewer than 20 primer pairs. Merging is by genomic
 ## proximity only; guides in the same gene but far apart (IPL1_2 vs IPL1, 880 bp) stay
@@ -39,7 +39,7 @@ if (!exists("PRIMER_IN"))  PRIMER_IN  <- file.path(
   ms_results("11_validation_panel", "01_guide_estimates"), "validation_guide_estimates.csv")
 OUT    <- PRIMER_OUT
 GENOME <- BSgenome.Scerevisiae.UCSC.sacCer3
-## THE PRIMER3 WORKER IS ITS OWN PACKAGE, baseeditor/primer3_panel. It is a sequence
+## The PRIMER3 worker is its own package, baseeditor/primer3_panel. It is a sequence
 ## in, primer pairs out filter with nothing in it specific to this panel, and primer3-py
 ## is a compiled extension with no R binding, so it is a hard dependency declared like
 ## any other rather than a script carried around inside this tree. ms_final4 kept it as

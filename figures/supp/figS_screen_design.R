@@ -8,7 +8,7 @@
 ##   C: library evenness before induction.
 ##   D: guides returning a fitness estimate.
 ##
-## A IS A DRAWN ASSET, not a plot: figures/art/figure1/B_time_course.png,
+## A is a drawn asset, not a plot: figures/art/figure1/B_time_course.png,
 ## which already existed and was sourced by nothing. It shows the editor-off flask, the
 ## induced series at 0/24/48/72/96 h, and the DNA extraction at each point. The schematic
 ## deliberately shows ONE course; that the whole thing was run twice independently is a
@@ -20,11 +20,11 @@
 ## freeze only aggregates -- it never re-derives min30/min3, which would answer a
 ## different question.
 ##
-## UNTIL 2026-10-21 THIS TABLE HAD NO PRODUCING SCRIPT. It was summarised once by hand
+## Until 2026-10-21 this table had no producing script. It was summarised once by hand
 ## and committed as a result; nothing in any tree wrote it, so these two panels rested
 ## on a file no committed code could rebuild. freeze/12 reproduces it byte-identically.
 ##
-## THE BARCODE MEDIAN IS 28, not the 32 that appears in an old log note. Three sources
+## The barcode median is 28, not the 32 that appears in an old log note. Three sources
 ## agree: the long data (median 28, IQR 24-33), the fit's own nbarcodes column in
 ## CBE_variant_statistic.csv (median 28 over 351,286 guides), and the second screen.
 ##
@@ -74,7 +74,7 @@ pB <- ggplot(tally[n_barcodes <= 60], aes(n_barcodes)) +
   labs(x = "barcoded lineages per guide", y = "guides") + th
 
 ## ---- C: library evenness before induction ------------------------------------------
-## THE DISTRIBUTION, not a bar per fold-window. Those windows were 94.5 / 98.7 / 99.5 /
+## The distribution, not a bar per fold-window. Those windows were 94.5 / 98.7 / 99.5 /
 ## 99.8 % -- four bars all at the ceiling, where the numbers carry everything and the
 ## bars carry nothing. Evenness is a shape: a narrow unimodal peak IS the claim, and a
 ## long left tail would be the failure this panel exists to rule out.
@@ -93,7 +93,7 @@ pC <- ggplot(tally[t0_umi > 0], aes(t0_umi)) +
   scale_y_continuous(labels = function(x) format(x, big.mark = ",")) +
   labs(x = "UMIs per guide before induction", y = "guides") + th
 
-## PANEL D DROPPED 2026-10-05: it was two bars, 98.56% against 1.44%, for a number the
+## Panel D dropped 2026-10-05: it was two bars, 98.56% against 1.44%, for a number the
 ## text already states. A bar chart of one percentage is a sentence drawn badly.
 fig <- plot_grid(pA, plot_grid(pB, pC, nrow = 1, labels = c("B", "C"),
                                label_size = 12, rel_widths = c(1, 1)),

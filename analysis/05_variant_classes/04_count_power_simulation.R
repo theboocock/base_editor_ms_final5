@@ -22,7 +22,7 @@
 ## This script simulates counts and refits, so all three are in play.
 ##
 ## ---------------------------------------------------------------------------
-## THE GENERATIVE MODEL, matched to the real fit
+## The generative model, matched to the real fit
 ##
 ## Design is read off data/121725_BE/CBE_longdata.qs: t = 0, 24, 48, 72, 96 h, one
 ## log size factor per timepoint shared by every guide, rows are (barcode, timepoint).
@@ -37,7 +37,7 @@
 ## (se_observed_i / se_poisson_i)^2 so that the simulated null se reproduces the screen's
 ## real se vector; see the calibration block for why the Pearson phi is the wrong draw.
 ##
-## THE LINEAGE TERM IS OFF, AND THAT IS NOT THE SAME CLAIM THIS HEADER USED TO MAKE.
+## The lineage term is off, and that is not the same claim this header used to make.
 ## The first version of this script drew iid NB(mu, phi*mu) at every (barcode, timepoint)
 ## using the variant's own PEARSON phi (median 6.7). That reproduced the se inflation
 ## with depletion but put the whole curve 43% too high: median null se 0.00292 against
@@ -62,7 +62,7 @@
 ## the run log, not fitted.
 ##
 ## ---------------------------------------------------------------------------
-## WHY THIS IS FAST ENOUGH TO DO AT ALL
+## Why this is fast enough to do at all
 ##
 ## 308k variants x ~28 barcodes x 5 timepoints x B replicates x 22 grid points is far
 ## too many fepois() calls. It is avoidable: THERE IS NO BARCODE TERM IN THE MODEL, so
@@ -81,9 +81,9 @@
 ## simulation runs (see the validation block); the run aborts if it does not match.
 ##
 ## ---------------------------------------------------------------------------
-## WHAT THIS STILL DOES NOT COVER
+## What this still does not cover
 ##
-##   THE VARIANCE FUNCTION IS LINEAR AND THE DATA SAYS QUADRATIC. Drawing with
+##   The variance function is linear and the data says quadratic. Drawing with
 ##     var = phi*mu assumes dispersion is flat in the mean, which is the quasi-Poisson
 ##     shape the pipeline's `dispersion` column reports. It is not what the screen shows:
 ##     binning variants by mean count per (barcode, timepoint) gives
@@ -96,7 +96,7 @@
 ##     SANDWICH handles this correctly, and nothing here is a criticism of the estimator.
 ##     It is a defect of this SIMULATOR, which has to generate those residuals.
 ##
-##     WHY IT IS NOT FIXED. The two variance functions agree at the null by construction
+##     Why it is not fixed. The two variance functions agree at the null by construction
 ##     (phi_eff is calibrated per variant) and only diverge as mu falls. In the region
 ##     that sets the thresholds the simulated se barely moves off the null -- 0.00202
 ##     null, 0.00210 at -1.5 %/gen, 0.00213 at -2.0 -- so the threshold result cannot be
@@ -109,23 +109,23 @@
 ##     needs the per-barcode counts, not these two derived summaries, because mu_bar and
 ##     phi share inputs and part of that R2 could be mechanical.
 ##
-##   ONE LINEAGE PARAMETER, NOT A FITTED PER-VARIANT SPLIT. LAM is global, calibrated to
+##   One lineage parameter, not a fitted per-variant split. Lam is global, calibrated to
 ##     the median null se. A variant whose overdispersion is unusually lineage-heavy or
 ##     unusually Poisson-like is therefore mis-split, and the se spread across variants
 ##     at the null is narrower than the real one for that reason. Identifying the split
 ##     per variant needs both phi_i and se_i as constraints, which is possible and is
 ##     the obvious next refinement.
-##   NO LINEAGE SLOPE. u_bi is an intercept: a barcode is uniformly high or low, it does
+##   No lineage slope. u_bi is an intercept: a barcode is uniformly high or low, it does
 ##     not drift. Real lineages that pick up a secondary mutation drift, which is extra
 ##     slope variance HC3 would see and this does not generate.
-##   HC3 IS NOT CLUSTERED. The shipped estimator treats (barcode, timepoint) rows as
+##   HC3 is not clustered. The shipped estimator treats (barcode, timepoint) rows as
 ##     independent. This script reproduces that estimator rather than correcting it, so
 ##     it measures the estimator's power, not whether the estimator is conservative.
-##   EDITING EFFICIENCY. As in 03b, delta is the effect reaching the barcode pool, not
+##   Editing efficiency. As in 03b, delta is the effect reaching the barcode pool, not
 ##     the effect of the clean genotype, so every threshold is a lower bound on the
 ##     biological effect size.
 ##
-## WHAT POWER MEANS HERE. Every variant is simulated non-null at the same delta and
+## What power means here. Every variant is simulated non-null at the same delta and
 ## called against ONE fixed |z| cut, taken from the screen's own BH-at-0.05 boundary.
 ## Power is the fraction detected with the correct sign. There is no non-null fraction,
 ## no effect-size prior and no within-replicate multiple-testing correction, because a
@@ -318,12 +318,12 @@ STRAT_KEY <- rbindlist(lapply(STRATA, function(s)
 tab_by <- function(sel) unlist(lapply(STRATA, function(s) tabulate(s$code[sel], s$nlev)))
 
 ## ── the rejection rule: one fixed cut on |z| ────────────────────────────────
-## PRESPECIFIED, NOT RECOMPUTED PER REPLICATE (user, 2026-10-15). The sim used to call
+## Prespecified, not recomputed per replicate (user, 2026-10-15). The sim used to call
 ## a variant by p.adjust(p, "BH") < 0.05 inside each replicate. A BH cut is a function
 ## of how much signal the replicate happens to contain, so the threshold moved with the
 ## simulated effect itself, and "power" was being measured against a moving yardstick.
 ##
-## THE CUT IS THE SCREEN'S OWN REALISED ONE. An arbitrary alpha would make the quoted
+## The cut is the screen's own realised one. An arbitrary alpha would make the quoted
 ## sensitivity incomparable to the published callset: the screen calls hits at BH
 ## FDR < 0.05, which on THIS variant set lands at a specific per-test alpha. Computed
 ## once, from the real data, before any simulation; held fixed everywhere.
@@ -335,7 +335,7 @@ cat(sprintf("[rule] screen BH FDR < %.2f on these %d variants calls %d (%.2f%%);
 cat(sprintf("       largest P called = %.4g -> FIXED cut |z| > %.4f (alpha = %.4g)\n",
             max(d$p.value[d$FDR < ALPHA]), Z_FIXED, ALPHA_FIXED))
 
-## WHAT A FIXED CUT DELETES (user, 2026-10-15: "let's just do z"). Under a per-variant
+## What a fixed cut deletes (user, 2026-10-15: "let's just do z"). Under a per-variant
 ## threshold, variant i's rejection depends on its own z and on nothing else. The whole
 ## screen-level scenario layer this script used to carry -- a non-null fraction pi1, a
 ## spike-and-slab effect distribution, a moment-matched tau imported from 03b, and 100
@@ -401,7 +401,7 @@ simulate_z <- function(delta, lam, sel = NULL) {
 }
 
 ## ── per-variant dispersion, calibrated to the observed standard errors ──────
-## THE REPORTED PEARSON phi IS NOT THE RIGHT DRAW. Feeding dispersion_screen_121725
+## The reported Pearson phi is not the right draw. Feeding dispersion_screen_121725
 ## straight into the NB gives a median null se of 0.00286 against 0.00204 observed, 1.41x
 ## too large, i.e. the Pearson phi of ~6.5 implies more slope variance than the screen's
 ## own HC3 se shows (which corresponds to an effective phi nearer 3.5). Pearson phi is
@@ -432,7 +432,7 @@ cat(sprintf("\n[calib] phi: reported Pearson median %.2f -> se-calibrated median
 cat(sprintf("[calib] Poisson-only null se median %.5g vs observed %.5g (ratio %.2f)\n",
             median(SE_POIS), median(SE_O), median(SE_O) / median(SE_POIS)))
 
-## DOES THE STRUCTURE OF THE OVERDISPERSION MATTER TO THE SANDWICH? LAM splits the
+## Does the structure of the overdispersion matter to the sandwich? LAM splits the
 ## excess between a shared per-barcode lineage effect and independent noise. It is swept
 ## here rather than assumed, because HC3 is UNCLUSTERED: it never pools within a barcode,
 ## so a lineage sitting uniformly high contributes a large squared residual at every one

@@ -43,7 +43,7 @@ SCR1_PARTS <- data.table::data.table(
 ## positions because that is what both tables carry (see 12_replication/04_scr1_validation.R)
 SCR1_STRAIN <- c(`341,342` = "SCR_1", `324,326,327` = "SCR_2")
 
-## NAME THE VARIANT, NOT THE TUBE. SCR_1 and SCR_2 are our strain codes and mean nothing
+## Name the variant, not the tube. SCR_1 and SCR_2 are our strain codes and mean nothing
 ## to a reader; every other variant in the paper is named by what it changes, and these
 ## should be too. One definition, shared by C and E, so the two panels cannot name the
 ## same variant differently -- the same reason fmt_variant() exists in _setup.R.
@@ -73,7 +73,7 @@ scr1_variant_names <- function() {
                ## No gene prefix: C, D and E are entirely about scR1, so naming it in
                ## every label is noise. Panel C, where this variant sits among other
                ## loci, adds the gene itself.
-               ## SUBSTITUTIONS AT TRANSCRIPT POSITIONS, which is how the Results name
+               ## Substitutions at transcript positions, which is how the Results name
                ## these ("G341A and G342A", "C324T, C326T, and C327T") and how the
                ## conservation is quoted ("G341 was invariant"). The genomic form was
                ## chr:pos_REF/ALT, and since SCR1_START is 441,987 the same base is
@@ -90,7 +90,7 @@ scr1_variant_names <- function() {
   }))
 }
 
-## PALETTE FOR THE scR1 BLOCK (C, D, E), chosen so that no hue in Figure 2 carries two
+## Palette for the scR1 BLOCK (C, D, E), chosen so that no hue in Figure 2 carries two
 ## meanings. 2A and 2B spend the Set2 ramp on variant classes -- #66C2A5 premature stops,
 ## #FC8D62 nonsynonymous, #8DA0CB noncoding, #E78AC3 synonymous -- so the domain fills
 ## cannot use them, and Figure 1's depleted orange #D95F02 is close enough to 2A's
@@ -100,7 +100,7 @@ scr1_variant_names <- function() {
 ## colour in the block, so the eye goes to the data and not to the schematic.
 SCR1_HIT  <- "#B2182B"                                   # FDR < 0.05, C/D/E
 
-## ONE COLOUR PER REBUILT VARIANT, used in B, C and E so the same variant can be followed
+## One colour per rebuilt variant, used in B, C and E so the same variant can be followed
 ## across the three panels. Keyed on the strain code rather than on the generated name,
 ## so renaming the variants cannot silently unmap the palette. Neither hue collides with
 ## 2A/2B's Set2 classes, Figure 1's Dark2 direction colours, or the HDR tranche blues.
@@ -110,7 +110,7 @@ SCR1_HIT  <- "#B2182B"                                   # FDR < 0.05, C/D/E
 ## indistinguishable on the map however different the hex codes looked in a palette
 ## swatch. #8156A7 is the same violet family at L* 44.4, a 17-point gap from grey25, and
 ## still clear of CLASS_COL's noncoding #8DA0CB at L* 65.8.
-## CHECK LIGHTNESS, NOT HUE, WHEN ADDING A COLOUR TO THIS FIGURE.
+## Check lightness, not hue, when adding a colour to this figure.
 SCR1_VAR_COL <- c(SCR_1 = "#B2182B", SCR_2 = "#8156A7")
 SCR1_NULL <- "grey62"
 ## the Alu/S colour pair was removed with the Alu/S split itself -- see the schematic

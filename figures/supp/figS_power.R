@@ -6,7 +6,7 @@
 ## 04_count_power_simulation/numbers.csv (delta80_03c_pct_gen, delta50_03c_pct_gen);
 ## the values here are a reader's convenience, not a source -- do not quote them back.
 ##
-## COUNT-BASED SIMULATION ONLY (04_count_power_simulation.R). The companion on the
+## Count-based simulation only (04_count_power_simulation.R). The companion on the
 ## estimate scale (03b) draws beta ~ Normal(delta, se) with the observed standard errors
 ## held fixed, which cannot be right for a dropout screen: a depleting variant is
 ## measured from fewer reads, so its precision falls with its effect. 03c generates

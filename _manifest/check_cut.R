@@ -3,7 +3,7 @@
 ##
 ##     Rscript _manifest/check_cut.R <before.R> <after.R>
 ##
-## WHY THIS EXISTS. Cutting dead code out of a script is the most common edit in this
+## Why this exists. Cutting dead code out of a script is the most common edit in this
 ## tree, and it has the same failure mode every time: the block goes, a `print()` or a
 ## downstream filter that used its name stays, and the script dies at RUNTIME rather
 ## than at parse. parse() is happy -- a bare symbol is valid syntax -- so every static

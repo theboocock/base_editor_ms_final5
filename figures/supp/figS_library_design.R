@@ -54,13 +54,13 @@ cpal <- c(nonsynonymous = "#FC8D62", synonymous = "#E78AC3",
           `non-targeting` = "grey65")
 
 ## ── Panel A: composition by designed variant class (vertical) ──────────────
-## THE CONTROL BAR IS A SLIVER, AND THAT IS HONEST. 993 non-targeting guides
+## The control bar is a sliver, and that is honest. 993 non-targeting guides
 ## against 190,630 nonsynonymous is 0.5% of the tallest bar, so on a linear axis it
 ## is a few pixels. A log axis would make the five look comparable and destroy what
 ## the panel is for, which is that the library is overwhelmingly nonsynonymous. Every
 ## bar already carries its count above it, so the sliver prints its own number.
 ##
-## THE 75 RANDOMERS ARE NOT HERE. They are the other control class (random-sequence
+## The 75 randomers are not here. They are the other control class (random-sequence
 ## guides) and 01_library_composition.R drops them before counting, so they are in
 ## neither `targeting_guides` nor `library_total`. Adding them would put a bar on the
 ## panel for guides that appear in no total the manuscript quotes.
@@ -114,7 +114,7 @@ clab <- c(PTC = "premature stop", nonsynonymous = "nonsynonymous",
 byc[, class := factor(clab[consequence_class],
                       levels = c("premature stop", "nonsynonymous", "synonymous", "noncoding"))]
 byc[, mult := factor(bases.edited, levels = 1:4)]
-## COMPLETED TO A FULL CLASS x LEVEL GRID BEFORE DODGING. multi_edit_by_class.csv only
+## Completed to a full class x level grid before dodging. multi_edit_by_class.csv only
 ## carries the levels a class actually has, and synonymous has no 4-cytosine guides, so
 ## its row set is 1-3. position_dodge divides each category's width by the number of
 ## groups PRESENT there, so without this the synonymous level-3 bar was drawn as the
@@ -123,7 +123,7 @@ byc[, mult := factor(bases.edited, levels = 1:4)]
 byc <- byc[CJ(class = unique(class), mult = factor(1:4, levels = 1:4)),
            on = .(class, mult)][is.na(count), count := 0L]
 byc[, prop := count / sum(count), by = class]
-## DODGED, NOT STACKED (user: "D is hard to read", 2026-10-15). As a 100% stacked bar
+## Dodged, not stacked (user: "D is hard to read", 2026-10-15). As a 100% stacked bar
 ## the 3- and 4-cytosine levels were slivers at the top of each column -- 0.1 to 10.1%
 ## and at most 0.8% -- and no two classes shared a baseline, so the one comparison the
 ## panel exists to make could not be made by eye. It was also drawing the 4 level for
@@ -133,7 +133,7 @@ byc[, prop := count / sum(count), by = class]
 ## LABELLED, because dodging alone does not rescue the small levels: at 0.1% the 3 bar
 ## for synonymous is still under a pixel. The number is what carries those two levels;
 ## the bar carries 1 and 2, which is where the difference between classes actually is.
-## KEYED ON THE COUNT, NOT THE SHARE. A threshold on prop printed synonymous level 3
+## Keyed on the count, not the share. A threshold on prop printed synonymous level 3
 ## (39 guides, 0.055%) and synonymous level 4 (no guides at all) both as "0", which is
 ## the one distinction the zero-fill above exists to preserve. "0" now means the class
 ## has no guide at that multiplicity; "<0.1" means it has some.

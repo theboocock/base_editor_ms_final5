@@ -1,6 +1,6 @@
 ## Protein domain bounds for the genes the figures draw as tracks.
 ##
-## WHY THIS EXISTS. The track panels carried their domain coordinates as typed
+## Why this exists. The track panels carried their domain coordinates as typed
 ## constants (IPL1_KINASE <- c(104L, 355L) and so on), which made them the one thing on
 ## those panels a reader could not trace to a file. Worse, a bound that cannot be
 ## looked up cannot be checked: STE11's kinase domain was left undrawn entirely because
@@ -18,7 +18,7 @@
 ## pipeline uses, so a gene cannot be annotated here under an accession the rest of the
 ## repo would resolve differently.
 ##
-## LENGTHS ARE NOT TAKEN FROM HERE. UniProt gives STE7 515 residues where the screen's
+## Lengths are not taken from here. UniProt gives STE7 515 residues where the screen's
 ## annotation gives 516, and a track axis must agree with the callset its variants were
 ## called against. The panels read protein_length_codons from cbe_df; only the BOUNDS
 ## come from this table. A disagreement over one residue is the terminal-methionine

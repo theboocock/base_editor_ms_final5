@@ -9,11 +9,11 @@
 ##      as terms (activity, in-window edit count, three tiered off-window burden
 ##      counts). Callset held fixed at the reported one.
 ##   2. RESTRICTION, in two rungs, because they remove different things:
-##      SINGLE CANONICAL C  one editable cytosine in the 4-8 window, so no
+##      Single canonical C  one editable cytosine in the 4-8 window, so no
 ##        IN-WINDOW co-edit is possible. Off-window cytosines still vary, so the
 ##        burden tiers stay estimable and the covariate set is nearly full; only
 ##        the in-window edit count drops out.
-##      SINGLE EDITABLE C   one editable cytosine anywhere in the guide, so no
+##      Single editable C   one editable cytosine anywhere in the guide, so no
 ##        bystander can arise at all. This zeroes the burden tiers AND the edit
 ##        count by construction, leaving only the activity term estimable. The
 ##        restriction has already done what the other covariates were there to do,

@@ -1,6 +1,6 @@
-## SUPPLEMENTARY FIGURE — the cellular cost of base editing, and what Ung1 does to it.
+## Supplementary figure — the cellular cost of base editing, and what Ung1 does to it.
 ##
-## MOVED OUT OF THE MAIN TEXT (user, 2026-10-12), together with the mating-pathway
+## Moved out of the main text (user, 2026-10-12), together with the mating-pathway
 ## figure. The main figures are now the four the Results argue in order: molecular
 ## consequence, noncoding, gene-by-environment, purifying selection. This one keeps its
 ## panels unchanged; only where it is published moved.
@@ -8,7 +8,7 @@
 ##   A  the editor's cost, and that it is Ung1-dependent       fig3A_ung1_rescue
 ##   B  ADE1 reporter editing, ung1-delta against UNG1         fig3B_ade1_editing
 ##
-## FILE NAME / PANEL LETTER MISMATCH -- read this before editing anything below.
+## File name / panel letter mismatch -- read this before editing anything below.
 ## The panel FILES keep the names they were given under an earlier panel order, so
 ## neither matches the letter it draws:
 ##
@@ -26,14 +26,14 @@
 ## group in one pass; mfile() resolves figures_final/figure<N>.png by that number, so the
 ## two had to move together or the composed images would have been exchanged.
 ##
-## THE ENRICHED-GENES PANEL IS OUT (user, 2026-10-12). fig3A_enriched_genes drew the
+## The enriched-genes panel is out (user, 2026-10-12). fig3A_enriched_genes drew the
 ## twelve genes with a positive gene score; it was panel A from 2026-10-08. The figure is
 ## now the two wet-lab panels alone, which is the Ung1 argument and nothing else: the
 ## enriched genes are a list the prose states, and the one that matters is named there.
 ## The panel script is parked at figures/panels/fig3A_enriched_genes.R, called by nothing,
 ## the same way fig3B_ung1_variants was parked below.
 ##
-## RESTRUCTURED 2026-10-08, four panels. Panel A was rewritten to draw the twelve gene
+## Restructured 2026-10-08, four panels. Panel A was rewritten to draw the twelve gene
 ## scores as a tick over grey per-variant data with no coloured calls -- the coloured
 ## calls made A read as a claim about opposing directions, which is figure 5's argument,
 ## not this one. The per-variant calls therefore needed somewhere to live, and the gene
@@ -69,14 +69,14 @@ source("figures/_setup.R")
 ## that actually draws those panels.
 for (f in c("fig3B_ade1_editing", "fig3A_ung1_rescue")) source(panel(f))
 
-## THE UNG1 CODING-VARIANT PANEL IS OUT, 2026-10-08. It was briefly panel B: every coding
+## The UNG1 coding-variant panel is out, 2026-10-08. It was briefly panel B: every coding
 ## variant along the 360-residue protein, to show the gene score was not one lucky allele.
 ## It is gone because the section does not need it -- A already shows UNG1's variants as
 ## the grey cloud its score is computed from, and the six enriched ones are a count the
 ## prose can state without a 360-residue axis to point at. The panel script is parked at
 ## figures/panels/fig3B_ung1_variants.R and is called by nothing.
 ##
-## LAYOUT, REBUILT 2026-10-11. Two rows: the gene score on top, what it found underneath.
+## Layout, rebuilt 2026-10-11. Two rows: the gene score on top, what it found underneath.
 ##
 ## A and B came up from figS_gene_level, which no longer exists. The gene-level analysis
 ## was the only headline result in the paper with no main-figure panel of its own -- it
@@ -86,7 +86,7 @@ for (f in c("fig3B_ade1_editing", "fig3A_ung1_rescue")) source(panel(f))
 ## seen (B), and only then what the positive tail contains (C), which is where UNG1
 ## enters and the two wet-lab panels (D, E) follow from.
 ##
-## ROW 1 IS THE SCORE, ROW 2 IS UNG1, and the row break falls exactly where the Results
+## Row 1 is the score, row 2 is UNG1, and the row break falls exactly where the Results
 ## heading does.
 ##
 ## A is a square scatter, B a single-axis strip with five facets and a gene name per row,
@@ -94,11 +94,11 @@ for (f in c("fig3B_ade1_editing", "fig3A_ung1_rescue")) source(panel(f))
 ## supplementary pair, kept here.
 ##
 ## heights are FRACTIONS OF THE WIDTH -- compose() sets height = width * sum(heights).
-## ROW 1 IS TALLER. B is twenty gene rows in five labelled groups; at the 0.34 both rows
+## Row 1 is taller. B is twenty gene rows in five labelled groups; at the 0.34 both rows
 ## started with it had 3.06 in against the 4.32 it had as a supplementary panel, and the
 ## bottom group label ("leucine, dispensable") was clipped away.
 ##
-## THE GENE SCORES WENT BACK TO THE SUPPLEMENT (user, 2026-10-12), where they were
+## The gene scores went back to the supplement (user, 2026-10-12), where they were
 ## before 2026-10-11: figures/figureS_gene_level.R composes the replicate scatter and the
 ## nutrient dropout as their own figure. The enriched-genes panel then went with them (see
 ## the note above), leaving the two wet-lab panels.
@@ -109,7 +109,7 @@ for (f in c("fig3B_ade1_editing", "fig3A_ung1_rescue")) source(panel(f))
 ## ever comes back.
 ##
 ## heights is a FRACTION OF THE WIDTH -- compose() sets height = width * sum(heights).
-## DO NOT RAISE IT TO UN-STRETCH THE PANELS. The obvious move once there are two panels
+## Do not raise it to un-stretch the panels. The obvious move once there are two panels
 ## instead of three is to make the figure taller so each stays near its old aspect, and
 ## it clips the figure. Both panels draw their genotype table (BE3 / UNG1 / gRNA) BELOW
 ## the axis, at data coordinates, under clip = "off", into a bottom plot.margin that is a
@@ -137,7 +137,7 @@ figure3 <- compose(
        B = fig3B_ade1_editing()),   # file name says C, panel is B here
   layout = layout, heights = heights, width = FIG_W,
   out = "figure3", tag_size = 12,
-  ## PANEL LETTERS AND FILE NAMES DISAGREE and that is deliberate. The two wet-lab panels
+  ## Panel letters and file names disagree and that is deliberate. The two wet-lab panels
   ## were swapped in 2026-10-05 so the figure follows the text, which argues the editor's
   ## cost before it reaches the ADE1 reporter. The files kept their names because other
   ## things reference them; only the mapping here moved.

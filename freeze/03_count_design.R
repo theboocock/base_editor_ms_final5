@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 ## freeze/03_count_design.R -- the count-model design, and the guides that validate it.
 ##
-## WHAT THIS REPLACES. 04_count_power_simulation.R opened data/121725_BE/CBE_longdata.qs
+## What this replaces. 04_count_power_simulation.R opened data/121725_BE/CBE_longdata.qs
 ## -- 240 MB, one count table per guide -- and used two small things out of it:
 ##
 ##   1. the DESIGN: five timepoints and the five per-timepoint log size factors, shared
@@ -13,7 +13,7 @@
 ##      gate, not a spare diagnostic, and it comes over even though the
 ##      kernel_validation.csv it writes is read by nothing.
 ##
-## WHY THE SAMPLE CAN BE FROZEN AT ALL. In 03c the draw is
+## Why the sample can be frozen at all. In 03c the draw is
 ##
 ##     set.seed(11)
 ##     vidx <- sample(seq_along(LONG), if (QUICK) 25L else 200L)
@@ -25,7 +25,7 @@
 ## of it draws the same counts it always did. Removing the sample() call instead would
 ## have shifted the whole stream and quietly changed every power curve.
 ##
-## QUICK MODE COMES FOR FREE. R's sample(n, k) draws sequentially, so sample(n, 25) is
+## Quick mode comes for free. R's sample(n, k) draws sequentially, so sample(n, 25) is
 ## the first 25 elements of sample(n, 200) under the same seed (asserted below). The 200
 ## frozen tables therefore serve POWER_QUICK=1 as well, with no second subset.
 ##

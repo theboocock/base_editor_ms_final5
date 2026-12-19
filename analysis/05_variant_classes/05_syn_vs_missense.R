@@ -7,7 +7,7 @@
 ## % depleted (FDR < 0.05 & estimate < 0), synonymous vs missense, per essentiality
 ## stratum and pooled, with Fisher's exact test on the rate.
 ##
-## THE CROSS-SPECIES HALF IS GONE (2026-11-11). This script also split depletion by
+## The cross-species half is gone (2026-11-11). This script also split depletion by
 ## whether the alternate allele is seen in another Saccharomyces species
 ## (mut_*_freq_narrow) and wrote four cross_species_*.csv tables; nothing in the
 ## manuscript, Methods, figures or workbook read them, so they and the alignment

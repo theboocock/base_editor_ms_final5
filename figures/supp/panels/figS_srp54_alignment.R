@@ -1,11 +1,11 @@
 ## Figure 3E, ALTERNATIVE — the SRP54 alignment at the contact residues, rather than a
 ## logo of it. The pair to figS_scr1_alignment.R; the logo version is fig2F_srp54_logo.R.
 ##
-## SAME TWELVE TAXA AS D. 06_srpdb_global_alignment.R picks them for the RNA and
+## Same twelve taxa as D. 06_srpdb_global_alignment.R picks them for the RNA and
 ## 07_srp54_interface.R reuses that exact list here, so D and E stacked are one comparison
 ## seen from both sides rather than two unrelated samples of two databases.
 ##
-## SAME CAVEAT AS D, and it matters more here: six of 379 SRP54s illustrate the claim,
+## Same caveat as D, and it matters more here: six of 379 SRP54s illustrate the claim,
 ## they are not the evidence for it. The whole-database identity at the five residues that
 ## touch the edited bases is annotated on the panel for that reason.
 ##
@@ -19,7 +19,7 @@
 ## that structure; which residues those are is an inference from someone else's
 ## coordinates and the legend must say so.
 ##
-## A CONTIGUOUS REGION OF THE PROTEIN, NOT A LIST OF SCATTERED COLUMNS.
+## A contiguous region of the protein, not a list of scattered columns.
 ##
 ## This panel used to draw the 31 residues within 4 A of helix 8. Those come from five
 ## separate patches of Srp54p -- 18 | 77-78 | 131-139 | 289-313 | 381-417 -- so laid out as
@@ -68,7 +68,7 @@ figS_srp54_alignment <- function() {
   cols <- unique(al[, .(x, yeast_pos, yeast_aa, touches_edited)])
   setorder(cols, x)
   ed <- cols[touches_edited == TRUE, x]
-  ## REGULAR POSITION TICKS, every fifth residue, because the axis is now an honest
+  ## Regular position ticks, every fifth residue, because the axis is now an honest
   ## coordinate: 37 consecutive residues with nothing skipped, so evenly spaced ticks mean
   ## what they look like. The list version needed break marks and a tick at the start of
   ## each patch to stop it reading as a broken scale; none of that applies here.
@@ -78,7 +78,7 @@ figS_srp54_alignment <- function() {
   ## against a 19 pt label -- the tightest pair on the axis, and it clears.
   brk <- cols[yeast_pos %% 5L == 0L | x == 1L, x]
 
-  ## NO WHOLE-DATABASE ANNOTATION. "G415 / S416: same residue in 98% / 82% of 379 SRP54s"
+  ## No whole-database annotation. "G415 / S416: same residue in 98% / 82% of 379 SRP54s"
   ## was here so the displayed rows were never the only quantitative claim. The figure
   ## legend carries the sentence; logo_columns.csv still holds the frequencies.
 
@@ -88,7 +88,7 @@ figS_srp54_alignment <- function() {
     ## carry the same twelve taxa in the same order and must bracket them identically.
     ## E has 31 columns where D has 74, so the same physical offset is a smaller number
     ## E has 31 columns to D's 74, so the same physical gutter is a smaller number of them
-    ## RE-DERIVED FOR 37 COLUMNS, on the same 1.16 in physical gutter as D. These are data
+    ## Re-derived for 37 columns, on the same 1.16 in physical gutter as D. These are data
     ## units, so the same gutter is a different number in each panel: 15.6 of 53.1 here
     ## against 20 of 67.5 in D.
     alignment_left_margin(al, row_lab, x_name = -0.7, x_bracket = -11.0,
@@ -113,14 +113,14 @@ figS_srp54_alignment <- function() {
                        labels = cols[match(brk, x),
                                      sprintf("%s%d", yeast_aa, yeast_pos)],
                        expand = c(0.01, 0)) +
-    ## THE FIVE CONTACTS ARE NAMED, not just shaded. The shading says which columns touch
+    ## The five contacts are named, not just shaded. The shading says which columns touch
     ## the edited bases but not what they are called, and the regular ticks only happen to
-    ## NO RESIDUE LIST. It read "contacts G341A/G342A: K381, Y385, K414, G415, S416" and
+    ## No residue list. It read "contacts G341A/G342A: K381, Y385, K414, G415, S416" and
     ## the five names were redundant with the panel: the shading marks exactly those
     ## columns and the axis is in residue numbers, so a reader can read them off. What
     ## the annotation has to say is whose contacts these are, and the colour ties it to
     ## the variant.
-    ## RIGHT-ALIGNED. Flush left it starts at the panel region's left edge, which in the
+    ## Right-aligned. Flush left it starts at the panel region's left edge, which in the
     ## composed figure is where the tag letter sits -- the standalone panel does not show
     ## that because it carries no tag.
     annotate("text", x = Inf, y = Inf, hjust = 1, vjust = -0.7, size = 2.81,
@@ -128,7 +128,7 @@ figS_srp54_alignment <- function() {
              label = "contacts G341A/G342A") +
     ## pinned, for the reason given on kingdom_bracket()
     ## E has 31 columns to D's 74, so the same physical space is a smaller number of them
-    ## THE X AXIS LINE IS DRAWN, NOT THEMED. theme_classic's axis.line spans the whole
+    ## The X axis line is drawn, not themed. theme_classic's axis.line spans the whole
     ## panel, and the panel now extends left of the alignment to hold the species names
     ## and the domain bracket -- so the line ran underneath them and the y line boxed them
     ## in. Both are switched off below and the base of the alignment is drawn here, over

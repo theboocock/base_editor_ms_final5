@@ -1,6 +1,6 @@
 ## Shared machinery for the main figures.
 ##
-## THE RULE THIS TREE ENFORCES: analysis/ computes and writes tables; figures/ reads
+## The rule this tree enforces: analysis/ computes and writes tables; figures/ reads
 ## tables and draws. A file under figures/ never fits a model, never does a statistical
 ## test, and never writes to results/. A file under analysis/ never composes a figure.
 ##
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 FIG_ROOT <- "figures"
 FIG_OUT  <- "figures_final"
 
-## WHERE A PANEL LIVES SAYS WHICH KIND OF FIGURE USES IT.
+## Where a panel lives says which kind of figure uses it.
 ##   figures/main/panels/   drawn in figure1..figure5
 ##   figures/supp/panels/   drawn in a supplementary figure
 ##   figures/_lib/          shared DEFINITIONS -- constants, palettes, helpers. These
@@ -49,7 +49,7 @@ panel <- function(name) {
 ## drift from its neighbours. Dark2 for direction (it is what the manuscript already
 ## uses); text is always black, never the series colour -- coloured type on white is the
 ## hardest thing on a dense panel to read.
-## DIRECTION IS BLUE/RED, and it is the one place this tree leaves Dark2.
+## Direction is blue/red, and it is the one place this tree leaves Dark2.
 ##
 ## It was Dark2's teal and orange. Two problems. Teal-green against orange is the
 ## red-green-adjacent pair, and under deuteranopia the separation is poor; and the
@@ -64,7 +64,7 @@ panel <- function(name) {
 ## and direction is the encoding that appears in nearly every figure -- the one worth
 ## spending an exception on.
 ##
-## RED IS DEPLETED, BLUE IS ENRICHED. Two conventions compete here and only one can
+## Red is depleted, blue is enriched. Two conventions compete here and only one can
 ## win: red as the positive end of a diverging scale, or red as harm. This manuscript
 ## takes the second -- a depleted variant is a fitness COST, and red reading as cost is
 ## the association most readers bring to a figure about deleterious mutations. Stated
@@ -75,7 +75,7 @@ ESS_COL <- c(essential = "#FC8D62", `non-essential` = "#66C2A5")
 
 ## BSP1 M299I, shared by Figure 8's first two panels. A is rendered under analysis/ (the
 ## ggtree fan in 10_natural_variants/24_bsp1_phylogeny.R, whose `bsp_cols` carries THE
-## SAME THREE VALUES) and B is drawn here, so the two sit either side of the analysis /
+## Same three values) and B is drawn here, so the two sit either side of the analysis /
 ## figures boundary and cannot share an object. If one moves, move the other.
 ##
 ## The focal allele is RED in both, never orange: orange is the HETEROZYGOUS genotype in
@@ -87,9 +87,9 @@ BSP_COL <- c(M299I = "#D7191C", linked = "#ABD9E9", reference = "grey90")
 ## Per-variant-class fills, shared by the two panels that draw class rates
 ## (fig1C_class_rates_vertical.R, fig1C_class_rates.R) so they cannot drift apart.
 ## ── the species the two alignment panels draw ───────────────────────────────
-## SIX ROWS, TWO PER KINGDOM, shared by Figure 2D and 2E.
+## Six rows, two per kingdom, shared by Figure 2D and 2E.
 ##
-## NOT A SIMPLIFICATION FOR ITS OWN SAKE -- a geometric requirement. The alignment rows sit
+## Not a simplification for its own sake -- a geometric requirement. The alignment rows sit
 ## at a 7.2-7.6 pt pitch, and at twelve rows an 8 pt species name does not fit in one:
 ## raised to the floor, the names overlapped each other. The alignment letters are exempt
 ## from the 8 pt floor (SPEC.md, 2026-10-08); the species names beside them are not. Six
@@ -106,12 +106,12 @@ BSP_COL <- c(M299I = "#D7191C", linked = "#ABD9E9", reference = "grey90")
 ## whole-database frequencies are unaffected -- they are computed over 1,105 RNAs and 379
 ## proteins, not over the displayed rows.
 ##
-## HERE, NOT IN A PANEL. Both alignment panels need it and neither owns it; defining it in
+## Here, not in a panel. Both alignment panels need it and neither owns it; defining it in
 ## one of them made the other depend on its source order. The analysis scripts
 ## (08_noncoding/06_srpdb_global_alignment.R and 07_srp54_interface.R) still emit the full
 ## twelve-taxon tables, so this subsets what the figure draws and nothing has to be re-run.
 ##
-## MATCHED ON THE genus.species PREFIX, because the RNA and protein tables carry different
+## Matched on the genus.species PREFIX, because the RNA and protein tables carry different
 ## accessions for the same organism (Sacc.cere._X17308 against Sacc.cere._P20424).
 DISPLAY_TAXA <- c("Esch.coli", "Baci.subt", "Meth.jann", "Sulf.solf",
                   "Homo.sapi", "Sacc.cere")
@@ -199,7 +199,7 @@ rp_label <- function(r, p) {
 ## Figure 2's three rate panels all draw a percentage with an exact binomial interval
 ## and, where the text makes a contrast, the test on the panel.
 ##
-## THIS IS THE ONE PLACE figures/ COMPUTES ANYTHING, and it is deliberate but not ideal:
+## This is the one place figures/ COMPUTES ANYTHING, and it is deliberate but not ideal:
 ## the emitting analysis scripts predate the decision to put intervals and significance
 ## on the figure, so they write counts without them. The proper fix is for those scripts
 ## to emit lo/hi and the test beside the counts; until then the alternative is a panel
@@ -321,7 +321,7 @@ dedupe_labels <- function(dt, col = "aa", pos = "gUID") {
 ## prints the same string twice. Figure 2 names them by the substitutions they install,
 ## and fig2D_scr1_map.R owns that naming, so this reuses it rather than restating it.
 ##
-## GENE PREFIX ADDED HERE, not there: Figure 2 is scR1 throughout and would only repeat
+## Gene prefix added here, not there: Figure 2 is scR1 throughout and would only repeat
 ## itself, whereas these panels show the two variants among fifteen other loci.
 scr1_display_names <- function() {
   if (!exists("scr1_variant_names", mode = "function"))
@@ -438,7 +438,7 @@ compose <- function(panels, layout, heights, out, width = 7.2, dpi = 300,
   rows <- strsplit(trimws(layout), "\n")[[1]]
   stopifnot(length(heights) == length(rows))
   if (!is.null(widths)) stopifnot(length(widths) == nchar(trimws(rows[1])))
-  ## TAGS GO IN THE MARGIN, NOT ON THE PANEL. plot.tag.position = c(0, 1) placed the
+  ## Tags GO in the margin, not on the panel. plot.tag.position = c(0, 1) placed the
   ## letter at the corner of the panel's own area, which is exactly where a rotated
   ## y-axis title starts -- so every panel with one had its tag printed over it, and the
   ## overlap moved around with every change of row height because the title's extent

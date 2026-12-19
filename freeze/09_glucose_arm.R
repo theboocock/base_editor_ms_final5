@@ -1,13 +1,13 @@
 #!/usr/bin/env Rscript
 ## freeze/09_glucose_arm.R -- the glucose-arm per-guide fit.
 ##
-## THE GLUCOSE ARM IS NOT IN cbe_df. That table carries the galactose (discovery)
+## The glucose arm is not in cbe_df. That table carries the galactose (discovery)
 ## estimates; the only glucose-ish columns in it, costanzo_gal_fitness and
 ## gene_gal_2pct_log2_mean_fpkm, are external annotations, not screen measurements. The
 ## glucose arm is a SEPARATE per-guide ROBUST POISSON refit, and
 ## 12_replication/01_carbon_source_comparison.R is the only thing that reads it.
 ##
-## THE FIT IS UNFILTERED, LIKE THE TWO CBE SCREENS (since 2026-11-11). The fit shipped with
+## The fit is unfiltered, like the two CBE screens (since 2026-11-11). The fit shipped with
 ## the 081626 batch, data/081626_BE/CBE_GLU_afterGAL_min30min3fRP.qs, was made from
 ## CBE.filtered.umiCountTable.qs: the raw count table whitelisted to the library and then
 ## put through filter_promiscuous_barcodes(min.share = 0.51), Josh's ampliconParser
@@ -20,7 +20,7 @@
 ##   review: baseeditor/reports/glucose_promiscuity_2026-11-10/ (estimate r = 0.976
 ##           against the filtered fit; signs agree for every guide significant in either)
 ##
-## THE STANDARD ERRORS ARE HC3 SANDWICH, not model-based: the refit is a guide-level
+## The standard errors are HC3 sandwich, not model-based: the refit is a guide-level
 ## summed Poisson tidied with broom::tidy(fm, vcov = "HC3")
 ## (screenfit/scripts/glu_fit.R).
 ## That matters here because std.error is carried through to se_d = sqrt(s_glu^2 +
@@ -31,7 +31,7 @@
 ## transfer to glucose; it is one of the batch's own samples, so the refit needs nothing
 ## outside the 081626 count table.
 ##
-## WHAT IS DROPPED. 10 columns become 5. statistic, dispersion, nbarcodes and
+## What is dropped. 10 columns become 5. statistic, dispersion, nbarcodes and
 ## totalCounts are never read. FDR is dropped too and NOT because it
 ## is unused -- 02b recomputes it with p.adjust(p_glu, "BH") over the common-support set
 ## it is about to classify, which is a different family from the whole-arm FDR this file

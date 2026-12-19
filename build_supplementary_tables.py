@@ -83,7 +83,7 @@ def sheet(name, title, legend, headers, rows, notes, widths, fill_cols=()):
     r += 2
     for n in notes:
         ws.cell(r, 1, n).font = NOTE; r += 1
-    ## COLUMN WIDTH FLOOR FOR THE HEADER. The widths passed in are chosen for the DATA,
+    ## Column width floor for the header. The widths passed in are chosen for the DATA,
     ## which in a statistics column is a short number, so several headers ended up wider
     ## than their column. Headers wrap, so a header of several short words is fine -- but
     ## a header whose LONGEST WORD exceeds the column cannot wrap at a space, and the word
@@ -114,7 +114,7 @@ def vname(label):   return IDENT.get(label, {}).get("variant", label)
 def vgedit(label):  return IDENT.get(label, {}).get("gEdit", "")
 
 # ---------------- S1 Strains ----------------
-# DRIVEN BY WHAT THE PAPER USES, not by scraping every strain_info.csv on disk. The
+# Driven by what the paper uses, not by scraping every strain_info.csv on disk. The
 # earlier version did the latter and got it exactly backwards: it dropped the aug24 run,
 # whose rows have a blank genotype column, and aug24 is where the 20-strain arrayed panel
 # comes from -- so the strains the paper reports were missing while pilot isolates
@@ -122,7 +122,7 @@ def vgedit(label):  return IDENT.get(label, {}).get("gEdit", "")
 #
 # The base strains, the editor/reporter strains, and nothing else.
 #
-# THE ARRAYED PANEL IS NOT LISTED, and YLK3371 onwards are gone with it (user,
+# The arrayed panel is not listed, and YLK3371 onwards are gone with it (user,
 # 2026-11-24): "i just transformed and did the experiment didn't save them". The editor-only
 # controls and the 20 reconstructed variants were transformants assayed directly off the
 # transformation plate, never archived, so there is no strain for a reader to request. A
@@ -263,7 +263,7 @@ for rec in csv.DictReader(open(vp)):
                    "Genotyping the reconstructed strain for this variant"])
 ## STE7/STE11 redesign primers are deliberately NOT included: that panel is bench work
 ## kept out of this manuscript, so it does not belong in its tables.
-## LIBRARY-AMPLIFICATION AND SEQUENCING OLIGOS, supplied 2026-10-14. These two groups
+## Library-amplification and sequencing oligos, supplied 2026-10-14. These two groups
 ## shipped as empty yellow rows until now, flagged as "described by the Methods but not
 ## recorded in the repository". Tm and GC are left as "-" rather than blank: both are
 ## undefined for a primer carrying a random run, and a blank would be highlighted as
@@ -300,18 +300,18 @@ s3.append(s3row("REV_BE_1stAmp", "reverse",
                 "Step 1 amplicon PCR; adds the Nextera Read 2 adapter"))
 
 ## ---- the two IPL1 HDR repair templates ------------------------------------------
-## NOT A TABLE OF THEIR OWN (user, 2026-12-07). Two rows do not earn a supplementary
+## Not a table of their own (user, 2026-12-07). Two rows do not earn a supplementary
 ## number, and this tab already carries eleven oligos that are not genotyping primers --
 ## the library-amplification and barcode-sequencing sets, which sit here with "-" in every
 ## primer-specific column. These extend that pattern. The title stays plain
 ## ("Oligonucleotides used in this study", user 2026-12-08: the longer one was too much);
 ## the legend is where the last two rows are explained as repair templates.
 ##
-## THEY GO HERE RATHER THAN IN S2 because S2's "Sequence" column holds Benchling links
+## They go here rather than in S2 because S2's "Sequence" column holds Benchling links
 ## while this one holds the sequence itself, and a reader who wants a repair template
 ## wants the 301 nt, not a link.
 ##
-## WHICH DESIGN, AND WHY THE ASSERTION BELOW. `IPL1_W33X_gblock` names TWO DIFFERENT
+## Which design, and why the assertion below. `IPL1_W33X_gblock` names TWO DIFFERENT
 ## SEQUENCES in that directory: twist_order_301.csv (guide GGCGAATGGGATATTCTCCA, the stop
 ## installed as CC>TT at chrXVI 157495/157496, PAM left intact) and twist_order_FINAL.csv
 ## /FINAL_manifest.csv (guide GGTTTCTTTGCTGCGGCGAA, a single C>T at 157495 plus a
@@ -416,7 +416,7 @@ missing = set(plate) - set(guide)
 if missing:
     raise SystemExit(f"panel strains with no guide record: {sorted(missing)}")
 
-## THE SCREEN CALL IS DERIVED HERE, from the screen's own effect and FDR, rather than
+## The screen call is derived here, from the screen's own effect and FDR, rather than
 ## taken from survival_vs_screen.csv's screen_call. That column is the grouping variable
 ## of the survival Wilcoxon test, so it is binary by construction -- "significantly
 ## depleted" against "not depleted" -- and printing it in a table made the ten ENRICHED
@@ -429,7 +429,7 @@ def screen_call(r):
 def num(v, nd):
     try: return round(float(v), nd)
     except (TypeError, ValueError): return ""
-## PER GENERATION, NOT THE PLATE'S OWN UNIT. plate_vs_screen_pooled.csv carries `rate`,
+## Per generation, not the plate's own unit. plate_vs_screen_pooled.csv carries `rate`,
 ## `lo` and `hi` as a percentage difference in GROWTH RATE against the control; the
 ## manuscript quotes the same quantity per generation, which is that number times ln2
 ## (the generation time cancels), and plgen() in manuscript.Rmd does the conversion for
@@ -458,7 +458,7 @@ for lab in sorted(plate, key=lambda L: float(plate[L]["screen_pct"])):
                p_.get("agree", ""), num(c_.get("survival"), 3),
                num(c_.get("ci_lo"), 3), num(c_.get("ci_hi"), 3)])
 # ---------------- S6 Sequenced samples ----------------
-## THE TAB THE NUMBERING ALREADY RESERVED. Every sheet from S7 on was labelled one past its
+## The tab the numbering already reserved. Every sheet from S7 on was labelled one past its
 ## own citation order -- validation_panel is the sixth table cited and sat in a tab called
 ## S7 -- because S6 was left for the sequenced-sample table and never built, while
 ## build_sequencing_samples.py's docstring said it "Feeds the sequenced-samples tab of
@@ -466,7 +466,7 @@ for lab in sorted(plate, key=lambda L: float(plate[L]["screen_pct"])):
 ## first-mention numbering agree again; it is cited where the screen's sequencing is
 ## described.
 ##
-## THE DEPOSITED 17 ONLY (user, 2026-11-24: "i don't wanna report ones that i'm not
+## The deposited 17 only (user, 2026-11-24: "i don't wanna report ones that i'm not
 ## uploading"). It was briefly built over all 45 pairs on the argument that a reader could
 ## then check nothing was missing; that was the wrong trade. The other 28 are material this
 ## paper does not use and is not depositing, so listing them in a supplementary table
@@ -630,18 +630,18 @@ def f2(v, nd=2):
     except (TypeError, ValueError): return ""
 
 # ---------------- S11 Noncoding subclass vs nonsynonymous ----------------
-# THE TWELVE COMPARISONS BEHIND ONE SENTENCE. The noncoding section says promoter
+# The twelve comparisons behind one sentence. The noncoding section says promoter
 # variants in essential genes are the only noncoding subclass depleted more often than
 # nonsynonymous variants in the same genes; the second half of that claim is a statement
 # about twelve tests at once, and until now eleven of them shipped nowhere.
 #
-# A TABLE RATHER THAN A FOREST PLOT (user, 2026-12-07). The figure that carried this
+# A table rather than a forest plot (user, 2026-12-07). The figure that carried this
 # until now, figS_nc_vs_nonsyn.R, showed odds ratios with intervals but no denominators,
 # so a reader could not see that intron rests on 182 variants while the promoter row
 # rests on 1,757 -- which is the whole reason intron's interval is wide. A table carries
 # the counts and the test in the same place.
 #
-# THE REPORTED TEST ONLY. Fisher's exact on the subclass against the nonsynonymous
+# The reported test only. Fisher's exact on the subclass against the nonsynonymous
 # reference within the same essentiality class, BH-adjusted across all twelve. The source
 # CSV also carries an editing-covariate-adjusted LRT (`or_cov`, `wald_q_cov`); it is a
 # sensitivity analysis the text does not quote, and it is deliberately not shown here
@@ -692,17 +692,17 @@ sheet("S11 Noncoding vs nonsyn",
       [14, 20, 11, 12, 12, 17, 24, 24, 11, 11, 11, 12, 13])
 
 # ---------------- S12 Gene scores ----------------
-# THE GENE SCORE ITSELF, which the gene-level section rests on and which shipped nowhere
+# The gene score itself, which the gene-level section rests on and which shipped nowhere
 # until now: the section quotes three counts and fig. S19 draws 20 of 5,919 genes.
 #
-# THIS IS THE UNFILTERED GALACTOSE FIT. The by-condition refit of this estimator is
+# This is the unfiltered galactose fit. The by-condition refit of this estimator is
 # variants measured in BOTH conditions, which is a subset, so the two tables' galactose
 # columns are not identical -- they agree to a median of 0.003 %/gen but 93 genes move
 # more than 0.05 and ERG25 moves 5.5. That is why they are two tables and not one with
 # two galactose columns: a reader looking up a gene should not have to decide which of
 # two identically named columns to believe. Each table's legend says which fit it is.
 #
-# BOTH CLASSES ARE GIVEN. The score is a balanced combination of a nonsynonymous and a
+# Both classes are given. The score is a balanced combination of a nonsynonymous and a
 # truncating class, so a gene with a surprising score is read by looking at which class
 # carries it and on how many variants.
 GS = f"{ROOT}/results/06_gene_level/02_gene_score/class_balanced_gene_score.csv"
@@ -781,19 +781,19 @@ sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in 
 
 # ---------------- S14 Pathways enriched for condition-dependent variants ----------------
 #
-# THREE SETS SHIP, not just the two the Results quote. The pooled set is the instrument an
+# Three sets ship, not just the two the Results quote. The pooled set is the instrument an
 # earlier draft used, and it FAILS on the Ras term (adjusted permutation P 0.159 against
 # 0.0023 when the directions are split) because the galactose-specific hits run at 2.5x
 # the glucose-specific rate and become most of the background a glucose term is tested
 # against. Shipping it is what lets a reader check that the split was necessary rather
 # than chosen.
 #
-# TWO NULLS PER ROW AND BOTH ARE KEPT. The hypergeometric draws variants as if they were
+# Two nulls per row and both are kept. The hypergeometric draws variants as if they were
 # independent and they are not: four genes supply the ten Ras variants, so it reads
 # 1.4e-05 where the coverage-matched permutation reads 0.0023. It is in the table as the
 # anticonservative comparison, never as the quoted value.
 #
-# THE HIT GENES ARE NAMED IN EVERY ROW because these sets NEST. Twenty-one glucose-specific
+# The hit genes are named in every row because these sets NEST. Twenty-one glucose-specific
 # terms carry only thirteen distinct gene sets, and the three that tie at the top are
 # CYR1/GPB2/IRA1/IRA2, GPB2/IRA1/IRA2 and GPB2/IRA1/IRA2/SEC7. Without the gene column a
 # reader counts twenty-one findings.
@@ -848,7 +848,7 @@ sheet("S14 Condition pathways",
 # ---------------- S15 Opposing-effect gene enrichment ----------------
 # The functional enrichment of the 76 genes carrying variants with opposing effects.
 #
-# THE PERMUTATION IS THE REPORTED TEST, with the hypergeometric kept beside it as a
+# The permutation is the reported test, with the hypergeometric kept beside it as a
 # column (user, 2026-10-12). A gene enters the candidate set only if the screen tiled
 # enough variants in it to call effects in both directions, so the gene universe is not
 # uniform in coverage and a hypergeometric P is optimistic for exactly the well-covered
@@ -930,7 +930,7 @@ sheet("S4 Platform optimisation",
 # enriched variants, and a reader sent there would not be able to reconcile it with the
 # sentence. Built by the same script; the two files answer different questions.
 #
-# ONE EDITED BASE MEANS ONE CHANGED CODON, so the residue columns pair exactly here.
+# One edited base means one changed codon, so the residue columns pair exactly here.
 # Elsewhere REFAA/VARAA are concatenated across a multi-codon span and must not be read
 # positionally.
 NV = f"{ROOT}/results/10_natural_variants/01_purifying_selection/significant_natural_variants.csv"
@@ -939,7 +939,7 @@ NC_LAB = {"promoter_0_250": "promoter 0-250 bp", "five_prime_UTR": "5' UTR",
           "three_prime_UTR": "3' UTR", "downstream": "downstream",
           "upstream_distal": "upstream distal"}
 def aa_change(r):
-    ## NO RESIDUE CHANGE FOR SYNONYMOUS. 01_purifying_selection.R now writes REFAA and
+    ## No residue change for synonymous. 01_purifying_selection.R now writes REFAA and
     ## VARAA empty there, because the two are equal by definition and "L172L" states the
     ## definition rather than the variant. Guarding on both means the column is empty for
     ## synonymous and noncoding rows alike.
@@ -986,7 +986,7 @@ sheet("S17 Natural variants",
 
 
 # ---------------- S16 coupled-CRISPR IPL1 genotyping ----------------
-# IT IS S16 AND NOT S17 BECAUSE OF WHERE IT IS FIRST CITED. Table numbers in this paper
+# It is S16 and not S17 because of where it is first cited. Table numbers in this paper
 # run in order of first citation -- S1-S4 at line 109, then 114, 132, 176, 181, 190, 265,
 # 289, 338, 383, 387, 402, 427 -- with no exception. This table is first cited in the
 # IPL1 paragraph of the results, which sits at line 414, between S15 (402) and the
@@ -994,7 +994,7 @@ sheet("S17 Natural variants",
 # Renumbering natural variants costs two edits in the document: its one body citation
 # and its caption. Do not find-and-replace "S16" to do it -- FIGURE S16 is a different
 # object, cited at lines 325 and 2116, and a blanket replace breaks it.
-# A SEPARATE TABLE FROM S8, not extra rows in it. S8 is the base-edited panel: its
+# A separate table from S8, not extra rows in it. S8 is the base-edited panel: its
 # columns are edit fractions, intended-edit counts and bystanders in the protospacer,
 # all of which presuppose a base editor and an editing window. These colonies were
 # repaired from a synthetic template after a Cas9 cut, so none of those columns mean
@@ -1045,7 +1045,7 @@ sheet("S16 IPL1 HDR genotyping",
 ## 2026-10-19: the manuscript no longer cites either, and an uncited supplementary
 ## table is an orphan. 01_purifying_selection.R and 01b_natural_occurrence_by_effect.R
 ## still emit the CSVs they were built from.
-## TAB ORDER IS TABLE ORDER. The platform-optimisation tab is built last because its
+## Tab order is table order. The platform-optimisation tab is built last because its
 ## inputs are the wet-lab CSVs, but it is table S4: manuscript.Rmd cites strains,
 ## plasmids, primers and platform optimisation together at the top of the results, so
 ## those four are minted S1-S4 before the guide array is first mentioned. Sorting on the

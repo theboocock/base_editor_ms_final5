@@ -1,14 +1,14 @@
 ## Gene sets and colours shared by the gene-level supplementary figure's two panels, so
 ## the same pathway cannot be drawn with two memberships or two colours across it.
 ##
-## MEMBERSHIP IS DEFINED HERE, ONCE (see DROP_GENES below). It used to be read back from
+## Membership is defined here, once (see DROP_GENES below). It used to be read back from
 ## 03b_condition_specific_pathways.R's CSV -- but 03b hardcoded the very same lists at
 ## its own line 44, so the "analysis's answer" was a hand-typed list making a round trip
 ## through a file. Two copies is exactly what let the archived Figure 2 drift, with LEU9
 ## in the leucine set there and in leucine_redundant in the analysis. There is now one
 ## copy, in this file, next to the set names and colours it belongs with.
 ##
-## WHY THESE PATHWAYS AND NOT A TOP-N. The screen medium is galactose + CSM lacking
+## Why these pathways and not a top-N. The screen medium is galactose + CSM lacking
 ## uracil and leucine, with URA3 and LEU2 supplied in trans on the CEN plasmid. The three
 ## sets are therefore the three nutrient dependencies the medium PREDICTS, named before
 ## any score was looked at, and each has a spared arm -- a redundant paralogue or a
@@ -20,13 +20,13 @@ source(lib("sets_gal"))
 ## immediately by its spared arm, so the contrast is read across a facet gap rather than
 ## across the panel.
 ##
-## NO SUPPLIED-NUTRIENT CONTROL ROW. HIS3 and MET15 were the matched controls for the
+## No supplied-nutrient control row. HIS3 and MET15 were the matched controls for the
 ## nutrients the medium provides, and both are gone: MET15 carries no gene score in this
 ## screen, which left HIS3 alone, and one gene is not a control arm. The spared arm of
 ## the prediction is carried by the three dispensable/redundant facets instead, which is
 ## six genes rather than one, and is the comparison these sets exist to make.
 ##
-## ONE PAIR OF WORDS FOR ALL THREE PATHWAYS: required / dispensable. The raw set names
+## One pair of words for all three pathways: required / dispensable. The raw set names
 ## are not parallel -- gal_required, uracil_denovo, leucine, and then _dispensable for
 ## galactose against _redundant for the other two -- and printing them verbatim made the
 ## strips say three different things about one distinction. "de novo" in particular is
@@ -44,11 +44,11 @@ DROP_SETS <- c(gal_required      = "galactose,\nrequired",
                leucine           = "leucine,\nrequired",
                leucine_redundant = "leucine,\ndispensable")
 
-## COLOUR MEANS ONE THING HERE: which nutrient pathway a gene belongs to. Redundancy is
+## Colour means one thing here: which nutrient pathway a gene belongs to. Redundancy is
 ## NOT a second colour -- it is a facet in panel B and a hollow point in panel A, so a
 ## redundant paralogue is still unambiguously its pathway's colour.
 ##
-## GALACTOSE IS FIGURE 4's PURPLE, taken from that figure's own SET_COL rather than
+## Galactose is figure 4's PURPLE, taken from that figure's own SET_COL rather than
 ## restated, so the two figures cannot drift: the same six genes appear in Figure 4D and
 ## in panel B here, and a reader moving between them is looking at one colour for one set.
 ## Olive and brown are the two Dark2 slots this manuscript has not spent: _setup.R's
@@ -72,7 +72,7 @@ SET_PATH <- c(gal_required = "galactose", gal_dispensable = "galactose",
               leucine = "leucine", leucine_redundant = "leucine")
 
 ## The pathway membership, read from the analysis rather than restated.
-## THE GENE LISTS LIVE HERE NOW, beside the set names they belong to.
+## The gene lists live here now, beside the set names they belong to.
 ##
 ## They used to come from 03b_condition_specific_pathways.R, which hardcoded exactly
 ## these lists at its line 44, computed depletion statistics on them, wrote them to a

@@ -5,7 +5,7 @@
 ## copied into 07, 05, 08b and the figure script. One definition instead, so a change
 ## to the estimator cannot apply to some consumers and not others.
 ##
-## THE ESTIMATOR, and why each piece is there:
+## The estimator, and why each piece is there:
 ##
 ## 1. EQUAL WEIGHT to the nonsynonymous and truncating arms. A gene's ratio of the two
 ##    reflects how many guides the library happened to tile, not biology. Weighting by
@@ -32,7 +32,7 @@
 ## the left edge of a flat plateau running to w = 1 (14_class_weight_sweep), so 0.5 is
 ## defensible a priori rather than tuned.
 ##
-## KNOWN OPEN ISSUE. The reported z tests the gene effect against ZERO. A permutation
+## Known open issue. The reported z tests the gene effect against ZERO. A permutation
 ## null that shuffles variant-to-gene assignment within class still puts ~35% of genes
 ## past |z| > 1.96, because the average coding variant genuinely costs fitness
 ## (synonymous -0.14, nonsynonymous -0.32, stop -0.83 %/gen) and every gene inherits

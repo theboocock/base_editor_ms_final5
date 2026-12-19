@@ -1,17 +1,17 @@
 ## Panel builder — IPL1 W33stop Sanger traces, compact enough to sit in figS_ipl1.
 ##
-## WHY A SECOND CHROMATOGRAM DRAWING EXISTS. 11_validation_panel/09_sanger_chromatograms.R
+## Why a second chromatogram drawing exists. 11_validation_panel/09_sanger_chromatograms.R
 ## draws every colony of every target: eight IPL1 colonies in a 2x4 grid across a full
 ## page, 30 protospacer positions wide, with a two-line legend explaining five glyphs.
 ## That page is the right thing for the trace supplement and the wrong thing for a third
 ## panel of a three-panel figure. This draws two colonies over the edit window only.
 ##
-## IT RE-DRAWS, IT DOES NOT RE-PARSE. Reading and aligning .ab1 traces needs sangerseqR,
+## It re-draws, it does not re-parse. Reading and aligning .ab1 traces needs sangerseqR,
 ## Biostrings, pwalign and a BSgenome, and the alignment is the slow part. Script 11 now
 ## caches its assembled tables per target; this reads IPL1's and plots. The two drawings
 ## therefore cannot disagree about what the traces say.
 ##
-## WHICH TWO COLONIES, AND WHY NOT THE TIDIEST TWO. Of the eight, six carry W33* alone
+## Which two colonies, and why not the tidiest two. Of the eight, six carry W33* alone
 ## and two carry W33* with an R34K bystander. Drawing two clean ones would make the
 ## bystander invisible; drawing one of each shows the real composition of the set and
 ## costs nothing, since the caption carries 8/8 either way.
@@ -43,7 +43,7 @@ fig_ipl1_traces <- function(cache = file.path(
   miss <- setdiff(.TR_SHOW, unique(D$colony))
   if (length(miss)) stop("[18] colony not in the cache: ", paste(miss, collapse = ", "))
 
-  ## CROPPED TO THE WINDOW AND A LITTLE FLANK. The full page runs -5 to 29 so a reader
+  ## Cropped to the window and a little flank. The full page runs -5 to 29 so a reader
   ## can see the whole protospacer; here the claim is only about the two programmed
   ## bases, and 30 positions squeezed into a third of a figure makes every peak a spike.
   XLO <- 0; XHI <- 11
@@ -53,7 +53,7 @@ fig_ipl1_traces <- function(cache = file.path(
   ## relabel to something a reader of this figure can act on; the tube ID is the key
   ## into the sample sheet and stays on the full trace page, not here.
   ##
-  ## THE COUNT GOES ON THE STRIP. Each panel is one colony, so without it a reader has
+  ## The count goes on the strip. Each panel is one colony, so without it a reader has
   ## no way to tell whether the bystander is the rule or the exception and has to go to
   ## the caption to find out. Counted the same way the caption's readers count: a clean
   ## colony is EDITED with no bystander in the window, the protospacer or the PAM.
@@ -80,7 +80,7 @@ fig_ipl1_traces <- function(cache = file.path(
     geom_tile(data = A[A$mismatch, , drop = FALSE],
               aes(proto_pos, y_obs, width = 0.9, height = abs(y_obs) * 0.42),
               fill = NA, colour = "grey20", linewidth = 0.25, inherit.aes = FALSE) +
-    ## THE MIXED PEAK IS THE ONLY THING SEPARATING THE TWO COLONIES. R34K is a partial
+    ## The mixed peak is the only thing separating the two colonies. R34K is a partial
     ## edit: position 2 carries both a C and a T peak and the basecaller resolves it to
     ## C, so the letter rows are identical in the two panels and the difference lives in
     ## the trace alone. Without this marker the second panel is labelled for a variant a

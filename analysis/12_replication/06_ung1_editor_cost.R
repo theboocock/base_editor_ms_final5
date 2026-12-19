@@ -19,7 +19,7 @@
 ## (B) EDITOR-ONLY GROWTH COST. BE3 expressed with no gRNA, against the unedited parent
 ##     3323, from the sep21 plate in plate_reader_analyses (override with PLATE_DIR).
 ##
-##     NOTE ON PROVENANCE. Earlier drafts quoted this cost as -10.1% per generation
+##     Note on provenance. Earlier drafts quoted this cost as -10.1% per generation
 ##     (95% CI -14.1 to -6.1, P = 5.8e-4). No experiment in that project produces those
 ##     values: sep21 is the only BE3-vs-parent measurement and it gives a similar point
 ##     estimate with a much wider interval and a weaker P. This script emits what sep21
@@ -58,7 +58,7 @@ OUT <- ms_results("12_replication", "06_ung1_editor_cost")
 ## different colony totals (777 and 1122 against 748 and 978). That file is kept but is
 ## no longer read.
 ##
-## THE THRESHOLD MATTERS. plate-quant's own sensitivity table over k:
+## The threshold matters. plate-quant's own sensitivity table over k:
 ##     k              2.0    3.0    4.0    5.0
 ##     WT    gal    95.19  88.50  75.00  55.61
 ##     ung1d gal    49.59  17.18   2.76   0.20

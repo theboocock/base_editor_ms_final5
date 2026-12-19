@@ -6,14 +6,14 @@
 ## quoted the aug24 point estimates as confirmed, which its own screen_vs_plate.csv
 ## contradicts; this script replaces them with the estimate over all three runs.
 ##
-## POOLING IS ONLY VALID BECAUSE THE CONTROLS MATCH, the same condition 08_arrayed_
+## Pooling is only valid because the controls match, the same condition 08_arrayed_
 ## validation_pooled.R documents. aug24 is against GG203-1 and sep30/oct02 against BE3;
 ## both are editor-only backgrounds (editor present, no installed variant), so each run's
 ## effect is already edit vs no-edit on the same background. Do not add a run whose
 ## comparator is the editor-free parent (3323) without renormalising first -- it would
 ## carry the editor's own growth cost.
 ##
-## REPORTED RUN IS sep30 ALONE, set 2026-10-05. Pooling was abandoned because the runs do
+## Reported run is sep30 ALONE, set 2026-10-05. Pooling was abandoned because the runs do
 ## not measure one quantity: PPM1 reads +6.6 %/gen on sep30 and +14.2 on oct02, a
 ## two-fold gap on non-overlapping intervals. A meta-analysis of a drifting quantity
 ## returns a number that belongs to no experiment, and the random-effects interval only

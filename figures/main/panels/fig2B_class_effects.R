@@ -12,12 +12,12 @@ fig2B_class_effects <- function() {
                   labels = c("essential\npremature stop", "noncoding\nRNA genes",
                              "other\nnoncoding"))]
 
-  ## THE THREE LOCI THE PROSE NAMES, all marked. SCR1 is this figure's subject and keeps
+  ## The three loci the prose names, all marked. SCR1 is this figure's subject and keeps
   ## its variant colour, which is what ties this point to C-G. CDC65 and SNR128 are named
   ## in the same paragraph with their effects and are what the comparison against
   ## essential premature stops is ABOUT, so a reader sent here by that sentence has to be
   ## able to find them; unmarked they were two of several hundred jittered points.
-  ## HOLLOW POINTS, BLACK LABELS for those two: the palette already spends its one
+  ## Hollow points, black labels for those two: the palette already spends its one
   ## noncoding hue on the class, and giving them a second colour would imply a
   ## distinction between them and the rest of the RNA genes that there isn't.
   ## CDC65 and SNR128: the strongest variant in each, from the rate table.
@@ -29,7 +29,7 @@ fig2B_class_effects <- function() {
   ## allele D rebuilds and E shades, and marking it here is where the reader first meets
   ## its colour -- which is what carries it through C, D and E.
   ##
-  ## KEYED, NOT MATCHED ON A NUMBER. rna_gene_top_variants.csv carries no variant
+  ## Keyed, not matched on a number. rna_gene_top_variants.csv carries no variant
   ## identifier at all (rna / pct_gen / bases_edited), so pulling the second SCR1 row out
   ## of it would mean recognising it by its effect size. scr1_variants_annotated.csv is
   ## keyed on edit_idx_1based, which scr1_variant_names() resolves, and is the same table
@@ -40,7 +40,7 @@ fig2B_class_effects <- function() {
                               "scr1_variants_annotated.csv"))[
                 , .(edit_idx_1based, pct_per_gen)],
               by = "edit_idx_1based")
-  ## ITS LABEL IS PUSHED DOWN INTO THE EMPTY PART OF THE PANEL. C324T/C326T/C327T is at
+  ## Its label is pushed down into the empty part of the panel. C324T/C326T/C327T is at
   ## -3.5 %/gen, which is the densest part of the cloud: the other three callouts read
   ## cleanly only because they all sit below -12 where the panel is empty, and a label left
   ## beside this point lands on jittered points with no ground under it. Nudged to join
@@ -67,7 +67,7 @@ fig2B_class_effects <- function() {
     geom_point(aes(colour = g), position = position_jitter(width = 0.26, height = 0,
                                                            seed = 1),
                size = 0.3, alpha = 0.18, show.legend = FALSE) +
-    ## THE BOX CARRIES THE CLASS COLOUR, the jitter only the spread. Unfilled, the only
+    ## The box carries the class colour, the jitter only the spread. Unfilled, the only
     ## thing holding a class identity here was a point cloud at alpha 0.18, and ncRNA's
     ## tan is the lightest hue in the palette -- so the category read as the faintest of
     ## the three despite having 686 points. It also left the same class filled in 2A and
@@ -75,7 +75,7 @@ fig2B_class_effects <- function() {
     ## read over it.
     geom_boxplot(aes(fill = g), width = 0.34, outlier.shape = NA, colour = "grey20",
                  linewidth = 0.35, alpha = 0.55, show.legend = FALSE) +
-    ## ONE COLOUR PER CLASS ACROSS THE FIGURE. 2A gives ncRNA its own tan because it is
+    ## One colour per class across the figure. 2A gives ncRNA its own tan because it is
     ## the class that cannot be split by host-gene essentiality; this panel matches it,
     ## so a reader moving from A to B does not meet the same class in two colours.
     ## The regulatory classes keep the shared noncoding blue in both panels.

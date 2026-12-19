@@ -3,7 +3,7 @@
 ## A RASTER, not a ggplot. The artwork is figures/art/figure5/A_mating_cascade.png, drawn
 ## outside this repo ("Fig 5A Pathway-selection", 2026-10-07).
 ##
-## IT CARRIES NUMBERS FOR THREE GENES ONLY, and that is what makes this version workable.
+## It carries numbers for three genes only, and that is what makes this version workable.
 ## Earlier drafts printed a count and a predicted-direction symbol on every node, so the
 ## image restated the whole results table in a form that could not update with it: the
 ## tables moved three times on the day it was first dropped in, and twice the figure built
@@ -30,7 +30,7 @@
   n_enriched = c(     2,       3,      3),
   n_depleted = c(     1,       2,      3))
 
-## TRIM THE BLANK MARGIN off the artwork before drawing it. The panel is width-limited,
+## Trim the blank margin off the artwork before drawing it. The panel is width-limited,
 ## so any blank border the export carries is drawn at that width along with the diagram
 ## and the diagram itself comes out smaller. Cropping to the ink makes it bigger on the
 ## page without rescaling anything, and it sets the aspect the figure script fits to.

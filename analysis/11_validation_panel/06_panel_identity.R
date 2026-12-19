@@ -1,6 +1,6 @@
 ## One canonical identity for every strain and variant in the validation panel.
 ##
-## WHY THIS EXISTS. The panel is keyed on an internal culture label -- SCR_1, IPL1_2,
+## Why this exists. The panel is keyed on an internal culture label -- SCR_1, IPL1_2,
 ## APC11_2 -- which names a tube, not a genotype, and cannot tell IPL1 W33stop from IPL1
 ## D327N. Each table and figure was resolving that label independently, so S1 scraped one
 ## source, S5 and S6 printed the raw label, and S7 printed a third form. This emits the

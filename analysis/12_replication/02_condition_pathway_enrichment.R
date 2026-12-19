@@ -1,7 +1,7 @@
 ## Variant-level enrichment for condition-specific effects, at PATHWAY scale and
-## SPLIT BY DIRECTION.
+## Split by direction.
 ##
-## WHY THIS EXISTS ALONGSIDE 02b's SCAN. 02b already runs a variant-level GO scan with a
+## Why this exists alongside 02b's SCAN. 02b already runs a variant-level GO scan with a
 ## coverage-matched permutation null, and the Ras term fails it (fdr_perm_k 0.066). Two
 ## things about that scan make it the wrong instrument for the glucose-specific claim,
 ## and both are fixed here rather than argued around.
@@ -20,14 +20,14 @@
 ##       smallest attainable p is bounded well above anything that survives BH across
 ##       180 terms. Pathway-scale sets are what the biology is organised at anyway.
 ##
-## WHAT CHANGES, PRECISELY. Annotations are taken from GOALL rather than GO, so a gene
+## What changes, precisely. Annotations are taken from GOALL rather than GO, so a gene
 ## annotated to a specific term also counts toward that term's ancestors. (The 10-300
 ## size window this line used to describe was removed on 2026-10-19; see the note at
 ## MIN_K below.) The test, the statistics and the null are 02b's, unchanged and
 ## deliberately so: the same hypergeometric point estimate and the same coverage-matched
 ## permutation over whole genes binned by scored-variant deciles.
 ##
-## ONE TEST, OVER VARIANTS (user, 2026-12-18). A second permutation over the NUMBER OF
+## One test, over variants (user, 2026-12-18). A second permutation over the NUMBER OF
 ## GENES hit was reported beside it until today, and it was removed rather than
 ## explained. It was not the guard it looked like: both statistics came from the same
 ## draw of whole genes, so the variant test ALREADY carries the clustering correction --
@@ -40,11 +40,11 @@
 ## resting on one densely-tiled gene -- is shown by n_genes_hit and genes_hit, which are
 ## counts and are still emitted. A reader can see "1" without being given a P value.
 ##
-## THIS IS NOT A REPLACEMENT FOR 02b's SCAN and does not write to its outputs. 02b
+## This is not a replacement for 02b's SCAN and does not write to its outputs. 02b
 ## answers "which processes are condition-dependent at all"; this answers "which
 ## pathways are specifically glucose-dependent, or specifically galactose-dependent".
 ##
-## NOT CIRCULAR. The gene sets are GO's, defined without reference to this screen. The
+## Not circular. The gene sets are GO's, defined without reference to this screen. The
 ## pathway grouping that reading the hit list suggests (Ras/PKA, its quiescence and
 ## storage-carbohydrate outputs, glucose sensing and transport) is NOT used to build a
 ## set here, because a set drawn from the hits cannot then be tested on them.
@@ -66,7 +66,7 @@ library(parallel)
 
 OUT    <- ms_results("12_replication", "02_condition_pathway_enrichment")
 B_PERM <- 2000L
-## ADAPTIVE SECOND STAGE. A permutation P cannot go below 1/(B+1), so at B = 2000 every
+## Adaptive second stage. A permutation P cannot go below 1/(B+1), so at B = 2000 every
 ## term at the floor reports 0.0005 and they all take the same BH value. That is a
 ## resolution limit, not a measurement, and at B = 2000 THIRTEEN glucose-specific terms
 ## tie there -- which means the list cannot be ranked, and "the most significant pathway"
@@ -74,7 +74,7 @@ B_PERM <- 2000L
 ## So terms at or near the floor are redrawn with 50x the draws. Everything else keeps
 ## its first-stage P: a term at P = 0.2 does not need resolving and redrawing all 346 at
 ## B = 100000 costs an hour to sharpen numbers nobody reads.
-## B_REFINE WAS 100000 UNTIL 2026-10-21 (James: 20K instead). The second stage exists
+## B_REFINE was 100000 until 2026-10-21 (James: 20K instead). The second stage exists
 ## so a permutation P can go below the 1/(B+1) floor of stage one, which matters because
 ## BH runs over ~600 terms per direction. At 20,000 the pooled floor is ~4.5e-5, three
 ## orders below anything the paper quotes, and the stage costs a fifth of what it did.
@@ -84,11 +84,11 @@ B_PERM <- 2000L
 ## AT the floor cannot be separated by BH. 20,000 restores the resolution without the
 ## cost. Nothing in the manuscript reads these counts; only GO:0051058 is quoted.
 ##
-## THE PERMUTATION IS A THRESHOLD TEST, not a ranking statistic -- it answers "does this
+## The permutation is a threshold test, not a ranking statistic -- it answers "does this
 ## survive a coverage-matched null", and the hypergeometric orders the table. That is why
 ## the floor is a resolution question rather than a correctness one.
 ##
-## WATCH THE SIZE WINDOW IF YOU LOWER IT FURTHER. The 10-300 window was dropped on
+## Watch the size window if you lower it further. The 10-300 window was dropped on
 ## 2026-10-19 specifically BECAUSE the second stage removed this floor for small terms.
 ## Take the second stage away entirely and restoring MIN/MAX size is the matching change;
 ## the two were decided together.
@@ -115,7 +115,7 @@ NCORE  <- 12L
 RNGkind("L'Ecuyer-CMRG")
 SEED   <- 20261218L
 set.seed(SEED)
-## SIZE WINDOW REMOVED, 2026-10-19, matching 09_gof_biology/07_panel_criterion_go.R,
+## Size window removed, 2026-10-19, matching 09_gof_biology/07_panel_criterion_go.R,
 ## which has never had one. The 10-300 window was justified by a resolution floor that
 ## the adaptive second stage above already removed: at B = 2000 a 5-gene term bottomed
 ## out at 1/2001 and BH could not rank it, but with the second stage it ranks fine. NOT
@@ -140,7 +140,7 @@ av  <- fread(file.path(RES, "all_variants_condition.csv.gz"))
 d   <- data.table::copy(cbe_df)
 av  <- merge(av, unique(d[, .(guide, model_gene_id)], by = "guide"), by = "guide")
 av  <- av[!is.na(model_gene_id)]
-## PROTEIN-ALTERING VARIANTS ONLY (James, 2026-11-11): missense and nonsense. A GO term is
+## Protein-altering variants only (James, 2026-11-11): missense and nonsense. A GO term is
 ## a claim about what a gene's PRODUCT does, and a synonymous or noncoding variant does
 ## not change the product, so it cannot be evidence about that function -- a synonymous
 ## call that moves is more likely a bystander edit elsewhere in the window (IRA2 V1849V,
@@ -214,7 +214,7 @@ term_genes <- split(gv_all[, unique(ORF), by = GO]$V1,
 scan_direction <- function(lab) {
   av[, sig := if (lab == "any direction") class != "no condition difference"
              else class == lab]
-  ## AGGREGATE PER GENE FIRST, THEN JOIN. This used to be
+  ## Aggregate per gene first, then join. This used to be
   ##     merge(gv_all, av[, .(ORF, sig, alias)], by = "ORF", allow.cartesian = TRUE)
   ## which crosses every (gene, GO) pair with every VARIANT of that gene -- a gene with
   ## 50 variants and 100 propagated terms contributes 5,000 rows -- and then collapses
@@ -236,7 +236,7 @@ scan_direction <- function(lab) {
   ga[, hit := k > 0L]
   gv <- merge(gv_all, ga, by = "ORF")        # gene x GO only; no variant dimension
   K <- av[, sum(sig)]; N <- nrow(av)
-  ## THE HIT GENES ARE NAMED, not just counted. These sets nest: Ras protein signal
+  ## The hit genes are named, not just counted. These sets nest: Ras protein signal
   ## transduction, regulation of small GTPase mediated signal transduction and its
   ## negative-regulation child are three rows resting on the same four genes, and a
   ## reader seeing three rows at the same FDR will otherwise count three findings.
@@ -265,7 +265,7 @@ scan_direction <- function(lab) {
   ## of replacing it: draws add, and (1 + total exceedances) / (1 + total draws) is the
   ## estimate over every draw taken for that term.
   ##
-  ## THIS IS THE ORIGINAL LOOP, deliberately. It was rewritten three ways on 2026-10-21
+  ## This is the original loop, deliberately. It was rewritten three ways on 2026-10-21
   ## -- inverted nesting, order-statistic selection, chunked allocation -- and every
   ## version was for a configuration that no longer exists. At B_REFINE = 100000 the
   ## key matrix is hundreds of MB per bin inside each fork, and a crossprod to reduce it
@@ -286,7 +286,7 @@ scan_direction <- function(lab) {
     data.table(GO = go, B = B, sum_k = sum(d), ge_k = sum(d >= obs_k))
   }
 
-  ## SORTED, AND THAT IS LOAD-BEARING. mc.preschedule splits the input into contiguous
+  ## Sorted, and that is load-bearing. mc.preschedule splits the input into contiguous
   ## chunks and each child draws from its own L'Ecuyer substream, so WHICH TERMS SHARE A
   ## CHUNK, and therefore which substream each term gets, is a
   ## function of this vector's ORDER. Until 2026-10-21 that order came from
@@ -322,7 +322,7 @@ scan_direction <- function(lab) {
   r
 }
 
-## THE POOLED ARM IS RUN HERE TOO, and not only for completeness. 02b's scan is pooled,
+## The pooled arm is run here too, and not only for completeness. 02b's scan is pooled,
 ## but it reads leaf-level GO while this reads GOALL, so the two cannot be differenced:
 ## any gap between them could be the annotation rather than the pooling. Running all
 ## three under the SAME annotation and the SAME null makes "pooling dilutes the glucose

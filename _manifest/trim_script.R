@@ -4,7 +4,7 @@
 ##     Rscript _manifest/trim_script.R <script.R> <unread1.csv> [<unread2.csv> ...]
 ##     Rscript _manifest/trim_script.R <script.R> --dry <unread1.csv> ...
 ##
-## WHY A TOOL AND NOT 37 HAND EDITS. Deleting the fwrite() is the easy half and buys
+## Why a tool and not 37 hand edits. Deleting the fwrite() is the easy half and buys
 ## nothing: the work was already done by the time the file is written. The value is in
 ## what becomes unreachable once that write goes -- in 02_class_effect_distribution it
 ## was a 2,000-replicate bootstrap, a quantile regression and two more tables, which is
@@ -22,7 +22,7 @@
 ## itself), or a call with an effect the name does not capture -- another fwrite, a
 ## ggsave, a source(), a set.seed(), a dir.create(). Those have to be looked at by hand.
 ##
-## VERIFY AFTER, ALWAYS: _manifest/check_cut.R on the before/after pair, then re-run the
+## Verify after, always: _manifest/check_cut.R on the before/after pair, then re-run the
 ## script and byte-compare the outputs that are still READ. This tool decides what is
 ## unreachable; it cannot tell you whether the file was unread for a good reason.
 
@@ -79,7 +79,7 @@ repeat {
     v <- as.character(e[[2]])
     if (occ(v, whole) > 1L) next                       # still used somewhere
     a <- sr[[k]][1]; b <- sr[[k]][3]
-    ## IT MUST OWN EVERY LINE IT SITS ON. Deleting is by line range, so an expression
+    ## It must own every line it sits on. Deleting is by line range, so an expression
     ## sharing a line with another statement cannot be removed without taking the
     ## neighbour too. That is not hypothetical: 08_noncoding/05 declared
     ##   SCR1_CHR <- "chrV"; SCR1_START <- 441987L; SCR1_END <- 442508L

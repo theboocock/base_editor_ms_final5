@@ -6,7 +6,7 @@
 ##   C: top sequence features of the deployed model, by gain, shaded by SHAP direction.
 ##   D: composition of the retained guide set — measured vs model-added.
 ##
-## THE ORDER IS THE ARGUMENT. Guide function here is MEASURED first and modelled
+## The order is the argument. Guide function here is MEASURED first and modelled
 ## only second: a Cas9 guide-depletion screen run on the same array tells us
 ## directly which spacers cut, and the sequence model exists only to fill the gap
 ## for the guides that screen could not quantify. The figure used to open on the
@@ -93,7 +93,7 @@ or_tg  <- rv("OR_targeting_vs_rguide")
 ## factor, so a drifting library depletes a non-targeting spacer too. The
 ## discrimination is in how far past the cut each arm goes, which is what the odds
 ## ratio measures and what the shapes here show.
-## TRUNCATED, NOT SQUISHED. Piling everything below XLO into the edge bin drew a spike
+## Truncated, not squished. Piling everything below XLO into the edge bin drew a spike
 ## there that reads as a real mode. The axis is cut instead; n_clip holds how many guides
 ## fall beyond it, for the caption to state.
 XLO <- -30
@@ -220,7 +220,7 @@ for (nm in c("A", "B", "C", "D")) {
   d <- switch(nm, A = c(3.7, 3.0), B = c(3.7, 2.8), C = c(3.6, 3.8), D = c(3.6, 2.6))
 }
 
-## PANEL D DROPPED 2026-10-05: it split the retained set into 338,555 measured and
+## Panel D dropped 2026-10-05: it split the retained set into 338,555 measured and
 ## 4,905 model-added. Both numbers are in the text, and at 1.4% the model-added segment
 ## is a sliver the reader cannot measure off the bar. Its code is kept above.
 fig <- cowplot::plot_grid(p_A, p_B, p_C, nrow = 1,

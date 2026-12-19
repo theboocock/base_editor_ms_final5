@@ -17,7 +17,7 @@
 ## the paper quotes AUPRC.
 ## Of the 88 MB score table it needs three columns, for the holdout guides only.
 ##
-## TWO TABLES, NOT ONE JOINED TABLE -- and this is the part to be careful with. The
+## Two tables, not one joined table -- and this is the part to be careful with. The
 ## consumer works in two different row orders:
 ##
 ##   the yeast models use res$xgb_all$pred against training_df$dropout[holdout_idx],
@@ -89,7 +89,7 @@ if (anyDuplicated(tool_scores$guide))
   stop("[freeze/11] crispr_tool_scores.csv has duplicate guides; the merge in 02 would ",
        "multiply rows")
 
-## THE SHAP SAMPLE, drawn exactly as 03_top_features.R drew it: seed 1, over the FULL
+## The SHAP sample, drawn exactly as 03_top_features.R drew it: seed 1, over the FULL
 ## 351,185 rows, sorted. Reproducing it downstream is impossible once the frame is
 ## subset, so it is fixed here and carried.
 SHAP_N <- 20000L

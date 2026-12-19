@@ -12,17 +12,17 @@
 ## hypothetical: 09_class_balanced_gene_score had not run since ms_final3, and
 ## survival_vs_screen.csv predates its own input. Both rendered stably wrong.
 ##
-## WHAT THIS DOES INSTEAD. The key is the actual content the fit depends on -- the data
+## What this does instead. The key is the actual content the fit depends on -- the data
 ## rows, the parameters, the seed. Change any of them and the hash changes and the fit
 ## is recomputed. Nothing goes stale, because staleness is what the hash detects.
 ##
-## WHERE IT LIVES AND WHY NOT results/. The cache sits in .cache/ at the tree root, not
+## Where it lives and why not results/. The cache sits in .cache/ at the tree root, not
 ## under results/, so that clearing results/ for a clean run does not throw it away --
 ## clearing results/ is exactly when you most want it. It is gitignored, so a fresh
 ## clone has no cache and computes everything, which is the behaviour a public tree
 ## needs. Delete .cache/ to force recomputation; nothing else depends on it existing.
 ##
-## NO NEW DEPENDENCY. digest and rlang would each do the hashing and neither is in
+## No new dependency. digest and rlang would each do the hashing and neither is in
 ## requirements.txt. serialize-to-file plus tools::md5sum is base R and good enough:
 ## compress = FALSE because gzip headers can carry an mtime, which would make the same
 ## object hash differently on two runs and defeat the whole thing.

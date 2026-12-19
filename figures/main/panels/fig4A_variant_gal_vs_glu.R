@@ -1,6 +1,6 @@
 ## Figure 4A — every scored variant, galactose against glucose, by condition class.
 ##
-## THE CLASSES ARE 02b's, and they are not "significant in one arm and not the other":
+## The classes are 02b's, and they are not "significant in one arm and not the other":
 ## every coloured point already has a significant BETWEEN-CONDITION difference
 ## (FDR_d < 0.05), and the class then records which arm carries the effect.
 ##   galactose-specific  an effect in galactose, none in glucose
@@ -11,7 +11,7 @@
 ## 0.00426) to clear FDR while the cleaner one (0.00204) fails to. So the glucose-specific
 ## corner is the conservative one, which matters because that is where Ras/cAMP sits.
 ##
-## COLOUR IS GENE SET, NOT CONDITION CLASS. Galactose-specific is the region above the diagonal and
+## Colour is gene set, not condition class. Galactose-specific is the region above the diagonal and
 ## glucose-specific the region below it, so colouring the classes would restate the axes
 ## -- and the only two sensible hues for it, purple and red, already mean the two named
 ## GENE SETS in C and D. Colour is spent on the sets; the classes are read off position.
@@ -28,12 +28,12 @@ fig4A_variant_gal_vs_glu <- function() {
   nv  <- setNames(n$value, n$metric)
 
   v[, sig := FDR_d < 0.05]
-  ## COLOUR IS GENE-SET MEMBERSHIP, nothing else: every condition-dependent variant in
+  ## Colour is gene-set membership, nothing else: every condition-dependent variant in
   ## either set is coloured, whichever corner it falls in. An earlier version intersected
   ## each set with the class it is named for, which made the colour quietly mean "set AND
   ## corner" and hid the more interesting half of the Ras/cAMP result.
   ##
-  ## THE SETS ARE NOT CONFINED TO ONE CORNER, and that is the point:
+  ## The sets are not confined to one corner, and that is the point:
   ##   galactose utilization  51 of 53 are galactose-specific; GAL4 and GAL1 are
   ##                          significant in BOTH arms, costing -8.3 and -12.2 %/gen in
   ##                          galactose while being significantly ENRICHED in glucose

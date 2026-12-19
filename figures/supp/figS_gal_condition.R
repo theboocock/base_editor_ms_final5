@@ -1,9 +1,9 @@
-## SUPPLEMENTARY FIGURE — the positive control for the carbon-source comparison.
+## Supplementary figure — the positive control for the carbon-source comparison.
 ##
 ##   the six galactose-utilization genes, variant by variant, in both conditions
 ##     figures/panels/figS_gal_condition.R
 ##
-## ONE PANEL, SO NO TAG, as figureS_act1_intron.R and figureS_nc_vs_missense.R do.
+## One panel, so no tag, as figureS_act1_intron.R and figureS_nc_vs_missense.R do.
 ##
 ## NOT IN FIGURE 4 (user, 2026-10-14: "4 A and B"). The main condition figure is the
 ## whole-screen scatter and the glucose-specific genes. This is the control for both:
@@ -23,7 +23,7 @@ dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 ## 35-point range, so the height is set to make a point take the same number of inches
 ## per unit in both directions; a taller figure stretches the glucose axis and the
 ## shared range stops meaning anything.
-## BUILD THE PLOT BEFORE OPENING THE DEVICE. ggsave() creates the file and only then
+## Build the plot before opening the device. ggsave() creates the file and only then
 ## evaluates its `plot` argument, so passing figS_gal_condition() inline left a blank
 ## 2580x750 PNG on disk whenever the panel errored -- a failed figure that looks built.
 p <- figS_gal_condition()

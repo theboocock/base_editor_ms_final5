@@ -11,12 +11,12 @@
 ##   data/foldx/uniprot_orf_map.tsv        5,852 rows, ORF -> UniProt accession
 ##   data/interpro/yeast_uniprot_domains.tsv  6,068 rows, the UniProt feature export
 ##
-## ONE ROW OF EACH IS THE WHOLE REQUIREMENT. The script already filters the domain table
+## One row of each is the whole requirement. The script already filters the domain table
 ## itself -- fread(f_dom)[Entry %chin% mp$acc] -- and asserts that every ORF maps, so
 ## restricting the rows here is lossless by construction and the assertion still does its
 ## job. The accession is P38991 (IPL1).
 ##
-## ALL COLUMNS ARE KEPT. 32 discovers its ORF and accession columns by scanning for one
+## All columns are kept. 32 discovers its ORF and accession columns by scanning for one
 ## that holds the ORF ids rather than naming them, so dropping columns would change which
 ## one it picks. Rows are the only thing reduced.
 ##
@@ -80,7 +80,7 @@ f_dom_out <- file.path(OUT, "uniprot_domains.tsv")
 fwrite(mp_sub, f_map_out, sep = "\t", quote = FALSE)
 fwrite(dm_sub, f_dom_out, sep = "\t", quote = FALSE)
 
-## ROUND-TRIP CHECK. Read back what was just written and require the feature fields to
+## Round-trip check. Read back what was just written and require the feature fields to
 ## be character-for-character what the source held. This is the assertion that would
 ## have caught the quoting bug on the first run.
 .back <- fread(f_dom_out)

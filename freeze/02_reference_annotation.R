@@ -3,7 +3,7 @@
 ##
 ## Vendors the SGD reference annotation: the R64-5-1 GFF3 and the TxDb built from it.
 ##
-## WHY THIS IS A COPY AND NOT A DERIVED TABLE. The plan recorded in the README was "one
+## Why this is a copy and not a derived table. The plan recorded in the README was "one
 ## frozen coordinates table" replacing a GFF/TxDb re-parse in 8 scripts. That is the
 ## wrong shape for two reasons, both found by reading the consumers.
 ##

@@ -1,17 +1,17 @@
 ## Table S5 -- the designed guide array, one row per synthesised oligo.
 ##
-## SCOPE IS THE SCREEN LIBRARY, 357,244 guides: 356,251 targeting + 993 non-targeting
+## Scope is the screen library, 357,244 guides: 356,251 targeting + 993 non-targeting
 ## rguide controls, which is the number the manuscript quotes. The synthesis carried 106
 ## more oligos that are NOT part of that library and are excluded here: 75 randomer
 ## controls and 31 ADE1 base-editor control guides (user, 2026-10-08). 357,350 oligos
 ## were ordered; 357,350 - 75 - 31 = 357,244, and the script asserts that.
 ##
-## NO FULL OLIGO COLUMN. Every one of the 357,350 oligos is the same 20 nt 5' flank, the
+## No full oligo column. Every one of the 357,350 oligos is the same 20 nt 5' flank, the
 ## 20 nt spacer, and the same 79 nt 3' scaffold -- verified, one distinct flank each. The
 ## flanks are stated once in the legend instead of repeated 357,244 times, which is most
 ## of the file size.
 ##
-## SHIPPED AS A FLAT FILE, not a workbook tab: at this row count an .xlsx sheet makes the
+## Shipped as a flat file, not a workbook tab: at this row count an .xlsx sheet makes the
 ## supplementary workbook tens of MB and slow to open. The workbook's S5 tab carries the
 ## legend and the column dictionary and points here.
 ##
@@ -72,13 +72,13 @@ KEEP <- c("guide", "gEdit", "guidePAM", "chr", "pos", "gstrand", "GENEID", "ALIA
 fe <- unique(fe[, intersect(KEEP, names(fe)), with = FALSE], by = "guide")
 
 ## ---- screen outcome + the annotations the manuscript reports --------------
-## ONLY WHAT THE PAPER USES, not all ~280 columns of cbe_df. These are the eight
+## Only what the paper uses, not all ~280 columns of cbe_df. These are the eight
 ## predictors Figure S13 scores, gene essentiality, and the two natural-variation
 ## columns the natural-variant section reports. Anything else stays out: a supplementary
 ## table that carries every column computed along the way is not more useful, it is
 ## harder to read and invites a reader to analyse a column the paper never validated.
 ##
-## COVERAGE IS CLASS-DEPENDENT BY CONSTRUCTION. The protein-level predictors (ESM1b,
+## Coverage is class-dependent by construction. The protein-level predictors (ESM1b,
 ## SIFT, PROVEAN, FoldX, RSA, amino-acid diversity) exist only for variants that change
 ## an amino acid, so roughly half the rows are NA; phyloP and Evo 2 are nucleotide-level
 ## and complete. That is the annotation being absent, not missing data.

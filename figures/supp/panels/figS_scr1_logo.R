@@ -1,18 +1,18 @@
 ## Figure 3D — conservation across the Srp54p loop, as a sequence logo over 1,105 SRP
 ## RNAs from bacteria, archaea and eukarya.
 ##
-## WHY A LOGO AND NOT A CONSERVATION SCORE. phyloP saturates in this locus: it gives its
+## Why a logo and not a conservation score. phyloP saturates in this locus: it gives its
 ## ceiling value of 20 to nt 341-342, the largest effect in the noncoding screen
 ## (22.2 %/gen), and the same 20 to nt 235, which is null. Within fungi the two positions
 ## are indistinguishable. Widening the comparison set past fungi separates them.
 ##
-## THE FIGURE NO LONGER USES THIS PANEL. figS_scr1_alignment.R draws the twelve-species
+## The figure no longer uses this panel. figS_scr1_alignment.R draws the twelve-species
 ## alignment instead and figure2.R calls that; this file is kept because it is the
 ## alternative, and because it holds the constants both versions read (ALN_FIRST_NT,
 ## ALN_LAST_NT, D4_START, ALN_MADE_BY, BASE_COL) so the two cannot disagree about the
 ## window or the palette.
 ##
-## WHY A LOGO AND NOT THE ALIGNMENT ITSELF -- the argument that lost. Twelve display
+## Why a logo and not the alignment itself -- the argument that lost. Twelve display
 ## species are a sample of the database chosen to span the kingdoms; the logo is the whole
 ## of it, and it says in one glance what a grid of letters makes the reader assemble.
 ## Side by side, the alignment won anyway: the reader can SEE the GG column holding while
@@ -20,7 +20,7 @@
 ## alignment panel annotates the whole-database frequency so the sample is never the only
 ## quantitative claim.
 ##
-## THE LOGO IS SCALED BY OCCUPANCY, which matters more here than in a typical logo.
+## The logo is scaled by occupancy, which matters more here than in a typical logo.
 ## Occupancy across this window runs from 2% to 97%: a column present in twenty sequences
 ## can be perfectly conserved among those twenty and mean nothing, because the twenty are
 ## all fungi -- which is approximately what phyloP already measured. Stack height is
@@ -28,11 +28,11 @@
 ## column, so a tall stack means "conserved AND universal". That is the property the
 ## depleting variant's positions have and the surrounding ones do not.
 ##
-## THE EDITED COLUMNS ARE SHADED in each variant's colour, and the variant name gives the
+## The edited columns are shaded in each variant's colour, and the variant name gives the
 ## substitution directly (chrV:442327_GG/AA), so no separate "what the guide makes" track
 ## is needed.
 ##
-## THE WINDOW IS DOMAIN IV ITSELF. Domain IV runs
+## The window is domain IV itself. Domain IV runs
 ## 324-370; this window is 323-352, so it covers the first 30 of its 47 nt and stops
 ## before the second conserved run (A355GC357, A364). Without a locator the reader has
 ## no way to know that -- the axis is transcript coordinates and the domain never appears
@@ -48,7 +48,7 @@
 ## Returns: a ggplot. Writes nothing.
 
 ## Jalview's default nucleotide scheme, so the logo reads like any alignment viewer.
-## DARKENED FOR PRINT. The bright set (A #64F73F, C #FFB340) is the usual on-screen RNA
+## Darkened for print. The bright set (A #64F73F, C #FFB340) is the usual on-screen RNA
 ## palette and is close to unreadable as small text on white -- that green sits at about
 ## 1.9:1 against the page. Same four hues, same assignment, lightness pulled down to
 ## 4-6:1. Checked as text on white, not as fills.
@@ -121,20 +121,20 @@ figS_scr1_logo <- function() {
                        expand = expansion(mult = c(0, 0.02))) +
     ## just enough below zero for the two variant labels; it was -0.45, which spent a
     ## sixth of the panel height on two lines of text
-    ## EXPLICIT CEILING AT 2 BITS. Four letters cap information content at log2(4) = 2,
+    ## Explicit ceiling at 2 bits. Four letters cap information content at log2(4) = 2,
     ## so that is the axis, stated rather than inferred from whatever the tallest stack
     ## happens to be. It also makes the occupancy scaling visible: the best column here
     ## reaches 1.94, not 2.00, because it is present in 97% of the 1,105 SRP RNAs and the
     ## height is bits TIMES occupancy -- only a column in every sequence could touch the
     ## top. With a free upper limit that shortfall was invisible.
     coord_cartesian(ylim = c(-0.02, 2), clip = "off") +
-    ## WHAT THIS PANEL SHOWS, for the legend: chrV:442327_GG/AA edits the tallest stack
+    ## What this panel shows, for the legend: chrV:442327_GG/AA edits the tallest stack
     ## in the window; chrV:442310_CACC/TATT edits three near-empty columns and still
     ## depletes. The panel separates the two variants rather than making one claim about
     ## both, so a legend should not say "the edited bases are conserved".
     labs(
          x = "position in domain IV (nt)",
-         ## SHORT, AND IT STATES THE CEILING. "information (bits x occupancy)" is
+         ## Short, and it states the ceiling. "information (bits x occupancy)" is
          ## wider than a 1.7 in row is tall, so it overran the panel and ran into E's
          ## title below. Naming the maximum instead is shorter AND says the thing the
          ## long title was there to imply: D's four letters cap at 2 bits and E's twenty

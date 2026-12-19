@@ -1,6 +1,6 @@
 ## Figure 3C — the editor's growth cost, and that losing Ung1 relieves it.
 ##
-## TWO SEPARATE EXPERIMENTS, SIDE BY SIDE. They were run on different plates with
+## Two separate experiments, side by side. They were run on different plates with
 ## different strains and different controls, so they do not share a baseline and are not
 ## drawn against one:
 ##
@@ -14,13 +14,13 @@
 ## against the mean of the control wells for its own plate and carbon source, which is
 ## how growth_vs_control_pct is defined upstream.
 ##
-## WHAT THIS REPLACES. The previous version drew ONE axis with a simulated WT-Cas9
+## What this replaces. The previous version drew ONE axis with a simulated WT-Cas9
 ## column -- wells drawn from a normal and recentred on zero -- and placed BE3 at a
 ## TYPED -10.1 %/gen that no table produced, in galactose only, extrapolated from a
 ## glucose measurement on a third plate (be_validation_sep21). All three are gone: the
 ## cost is now the measured cbe_control_gal contrast, -6.1 %/gen in galactose.
 ##
-## THE GLUCOSE ARM OF THE COST EXPERIMENT IS NOT A NULL, and the panel shows it rather
+## The glucose arm of the cost experiment is not a null, and the panel shows it rather
 ## than hiding it. CBE sits below Cas in glucose too, and further below than in
 ## galactose (-9.4 against -6.1 %/gen). Whatever separates those two strains is present
 ## with the editor repressed, so the galactose gap cannot be read as the cost of running
@@ -53,12 +53,12 @@ fig3A_ung1_rescue <- function() {
   ## One strip per EXPERIMENT, naming the comparison and its control. The full forms
   ## ("CBE vs Cas9 (no deaminase)") overran the panel width, so what the control is
   ## belongs in the caption.
-  ## THE TRAILING NEWLINE IS LOAD-BEARING. Panel C's strips wrap to two lines
+  ## The trailing newline is load-bearing. Panel C's strips wrap to two lines
   ## ("galactose\n(editor on)"), and with align = FALSE each panel sizes itself inside
   ## its cell, so a one-line strip here made B's plot area taller than C's and their x
   ## axes sat at different heights in the same row. Matching the strip height is what
   ## lines them up; the bottom margins below are matched for the same reason.
-  ## ONE EXPERIMENT, TWO MEDIA (user, 2026-10-13). The facets were two different
+  ## One experiment, two media (user, 2026-10-13). The facets were two different
   ## experiments on two plates -- the deaminase cost (CBE vs Cas9, cbe_control_gal) and
   ## this one -- merged onto a common baseline by an explicit SHIFT. That merge is gone.
   ## Both facets are now ung1_vs_be3: the same two strains, the same five wells each,
@@ -67,10 +67,10 @@ fig3A_ung1_rescue <- function() {
   ## internal to the comparison rather than borrowed from another plate.
   ##
   ## The strips name the MEDIUM, as panel B's already do, so the two panels read alike.
-  ## THE TRAILING NEWLINE IS LOAD-BEARING, for the reason recorded below.
+  ## The trailing newline is load-bearing, for the reason recorded below.
   EXP <- c(galactose = "galactose\n(editor on)", glucose = "glucose\n(editor off)")
 
-  ## BOTH MEDIA NOW. The glucose arm used to be held back because the OTHER experiment's
+  ## Both media now. The glucose arm used to be held back because the OTHER experiment's
   ## editor-off columns misbehaved: on cbe_control_gal the CBE strain sits below the Cas
   ## strain in glucose too, and further below than in galactose, so that pair raised a
   ## question about those two strains instead of answering one about editing. That
@@ -93,7 +93,7 @@ fig3A_ung1_rescue <- function() {
   ## are directly comparable. A display-only offset is exactly the kind of thing that
   ## outlives its reason, so it is removed rather than set to zero.
   ##
-  ## NAME THE STRAINS, do not label the arms generically. Both arms carry the editor in
+  ## Name the strains, do not label the arms generically. Both arms carry the editor in
   ## both facets, so "editor" would be wrong everywhere here: the comparison is
   ## ung1-delta against UNG1 with BE3 on both sides, which isolates the loss of Ung1
   ## rather than the presence of an editor. The reference arm stays leftmost in both
@@ -101,7 +101,7 @@ fig3A_ung1_rescue <- function() {
   d[, arm := factor(fifelse(arm == "control", "UNG1", "ung1\u0394"),
                     levels = c("UNG1", "ung1\u0394"))]
 
-  ## GENOTYPE MATRIX UNDER THE AXIS. The strain names alone do not say what the design
+  ## Genotype matrix under the axis. The strain names alone do not say what the design
   ## is: the rescue facet compares ung1-delta against UNG1 with BE3 on BOTH sides, and a
   ## reader seeing "UNG1 / ung1delta" cannot tell the editor is present in either. This
   ## script's own note already called that out -- "'editor' was outright wrong in the
@@ -111,13 +111,13 @@ fig3A_ung1_rescue <- function() {
   ## Drawn as text under the panel rather than folded into the tick labels: a three-line
   ## tick label would repeat the factor name four times, and the rows have to line up
   ## across facets to be read as a matrix.
-  ## THREE ROWS, AND gRNA IS THE ONE THAT MAKES THE EXPERIMENT READABLE. Every arm here
+  ## Three rows, and gRNA is the one that makes the experiment readable. Every arm here
   ## is guide-free -- 06_ung1_editor_cost.R says so three times ("BE3 expressed with no
   ## gRNA", "CBE, no gRNA, vs Cas9 no-deaminase control", "ung1D-BE3 vs BE3, no gRNA") --
   ## so the cost being measured is the deaminase acting without a target, which is the
   ## whole reason the UNG1 result means anything. A reader cannot infer that from strain
   ## names, and a row of four minus signs states it.
-  ## EVERY ARM APPEARS IN BOTH FACETS NOW, so the matrix is the two strains crossed with
+  ## Every arm appears in both facets now, so the matrix is the two strains crossed with
   ## the two media rather than one pair of strains per facet.
   GENO <- data.table::CJ(arm = levels(d$arm), exp = factor(unname(EXP), levels = unname(EXP)),
                          row = c("gRNA", "BE3", "UNG1"), sorted = FALSE)
@@ -133,7 +133,7 @@ fig3A_ung1_rescue <- function() {
          default = "+")]
   GENO[, arm := factor(arm, levels = levels(d$arm))]
   ## y positions below the data, in data units, placed off the bottom of the panel
-  ## BELOW THE AXIS, NOT INSIDE THE PANEL. Drawn inside, the +/- rows sit at real y
+  ## Below the axis, not inside the panel. Drawn inside, the +/- rows sit at real y
   ## values and read as data -- two more points at -13 %/gen. They belong under the strain
   ## names, where a genotype table belongs. Placing them means y below the panel's lower
   ## limit, clip = "off" so they are not cut, and bottom plot.margin to give the margin
@@ -143,7 +143,7 @@ fig3A_ung1_rescue <- function() {
   ## gRNA LAST. The two rows that vary come first, so a reader comparing columns reads
   ## them without stepping over a row of four identical signs; gRNA sits underneath as
   ## the constant the whole panel is held at.
-  ## ROW HEIGHTS ARE FRACTIONS OF THE PANEL, NOT OF THE DATA. B and C have different y
+  ## Row heights are fractions of the panel, not of the data. B and C have different y
   ## ranges, so identical data-unit offsets put their matrices at different distances
   ## below their axes and the two sets of rows did not line up across the figure. Both
   ## panels now place rows at GENO_F of the panel's own span below its lower limit; since
@@ -155,7 +155,7 @@ fig3A_ung1_rescue <- function() {
   GENO[, yy := PAN_LO - PAN_SP * GENO_F[data.table::fcase(row == "BE3", 1L,
                                                           row == "UNG1", 2L,
                                                           default = 3L)]]
-  ## THE ROW NAMES MUST CARRY `exp`. A geom_text whose data lacks the facet variable is
+  ## The row names must carry `exp`. A geom_text whose data lacks the facet variable is
   ## replicated into EVERY facet, so dropping it printed "BE3"/"UNG1" again in the middle
   ## of the rescue facet, on top of its first column.
   GLAB <- GENO[exp == EXP[["galactose"]] & arm == "UNG1", .(exp, row, yy)]
@@ -176,13 +176,13 @@ fig3A_ung1_rescue <- function() {
   ybar <- max(d$y) + rng * 0.10
   tick <- rng * 0.035
   ## psup() takes one P at a time, so it is mapped rather than called on the column
-  ## P ONLY ON THE BRACKET, 2026-10-08. The label used to carry the effect size too
+  ## P only on the bracket, 2026-10-08. The label used to carry the effect size too
   ## ("-11.1 %/gen, P = 2 x 10^-4"). At 13 in that fitted; at 9 in each facet is about
   ## 1.3 in and geom_text CLIPS to the panel, so the label lost its leading digit at one
   ## end and its exponent at the other -- it read "1 %/gen, P = 2 x 1C". The effect sizes
   ## are in the prose, where they can be quoted to their own precision; the bracket only
   ## has to say the comparison was tested.
-  ## NO P ON THE BRACKET (user, 2026-10-12); the label is n instead. The contrast is
+  ## No P on the bracket (user, 2026-10-12); the label is n instead. The contrast is
   ## tested in the prose, which quotes the statistic once. What the panel was missing is
   ## how many wells each column is, which is what a reader needs to judge a boxplot of
   ## this size.
@@ -205,7 +205,7 @@ fig3A_ung1_rescue <- function() {
     ## land in the axis gutter and collide with the rotated y-axis title
     geom_text(data = GLAB, inherit.aes = FALSE, aes(y = yy, label = row),
               x = 0.62, hjust = 1, size = 2.47, colour = "grey35") +
-    ## STRIPS DRAWN AGAIN (2026-10-13). They were blanked on 2026-10-12, when the two
+    ## Strips drawn again (2026-10-13). They were blanked on 2026-10-12, when the two
     ## facets were two experiments and the strip only restated the genotype rows beneath
     ## it. The facets are now the two MEDIA, which the genotype matrix cannot encode --
     ## BE3 is + and gRNA is - in all four columns -- so without a strip there is nothing
@@ -214,7 +214,7 @@ fig3A_ung1_rescue <- function() {
     facet_wrap(~ exp, scales = "free_x") +
     ## bottom expansion makes room for the two genotype rows; clip off lets the row
     ## names sit outside the first facet's left edge
-    ## NO SCALE EXPANSION: coord_cartesian below already sets the panel range, and the
+    ## No scale expansion: coord_cartesian below already sets the panel range, and the
     ## two compound. With both, the real panel bottom sat lower than PAN_LO above and the
     ## first genotype row landed on the axis line instead of below it. Panel C hit the
     ## same thing and is fixed the same way -- the two must agree or the matrices cannot.
@@ -241,7 +241,7 @@ fig3A_ung1_rescue <- function() {
     ## 8 pt floor the figure set holds to.
     theme_fig() +
     ## room under the axis for the two genotype rows that clip = "off" draws there
-    ## STRAIN NAMES OFF THE AXIS. With three genotype rows the matrix specifies each arm
+    ## Strain names off the axis. With three genotype rows the matrix specifies each arm
     ## completely, and "Cas9 / BE3 / UNG1 / ung1delta" underneath repeated it in a second
     ## vocabulary. The one thing the matrix cannot say is that the deaminase-free control
     ## is a Cas9 nickase rather than no protein at all -- that belongs in the caption now.
@@ -249,7 +249,7 @@ fig3A_ung1_rescue <- function() {
     ## names kept rendering over the genotype rows because the later block re-set
     ## axis.text.x to element_text() after the earlier one had blanked it.
     theme(plot.margin = margin(4, 4, 52, 4),
-          ## LABELS OFF, TICKS ON. The strain names were redundant with the matrix, but
+          ## Labels off, ticks on. The strain names were redundant with the matrix, but
           ## the ticks are not: without them nothing on the axis says where the four
           ## columns are, and the +/- rows float free of the data above them.
           axis.text.x = element_blank(),

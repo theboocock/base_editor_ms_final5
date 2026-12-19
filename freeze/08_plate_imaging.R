@@ -1,19 +1,19 @@
 #!/usr/bin/env Rscript
 ## freeze/08_plate_imaging.R -- the UNG1-knockout red/white colony classification.
 ##
-## THE ADE1 PLATE ASSAY. Colonies were imaged and classified red/white; a red colony has
+## The ADE1 plate assay. Colonies were imaged and classified red/white; a red colony has
 ## lost ADE1 function, so the red fraction under galactose is the editor's own on-target
 ## activity and the WT-vs-ung1d contrast is what says UNG1 loss suppresses it. The counts
 ## this produces are 662/748 and 168/978 under galactose -- 88.5% against 17.2%.
 ##
-## WHY A FREEZE SCRIPT AND NOT A STRAIGHT COPY. The source is
+## Why a freeze script and not a straight copy. The source is
 ## results/08_plate_imaging/UNG1_KO/colonies_classified.csv in the pipeline repo: 3,950
 ## colonies x 28 columns, 1.6 MB, most of it imaging geometry (centroids, radii, channel
 ## intensities, density corrections) that nothing downstream touches.
 ## 12_replication/06_ung1_editor_cost.R reads exactly three columns and immediately
 ## reduces them to a four-row count table. Three columns is 74 KB.
 ##
-## THE AGGREGATION STAYS IN THE TREE. It would be smaller still to freeze the four
+## The aggregation stays in the tree. It would be smaller still to freeze the four
 ## counts, but then the Clopper-Pearson intervals the figure draws would be computed
 ## outside ms_final5 and could not be checked here. One colony per row is the smallest
 ## thing that keeps the statistics reproducible from the data.

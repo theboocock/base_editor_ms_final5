@@ -1,4 +1,4 @@
-## SUPPLEMENTARY FIGURE — the scR1 domain IV interface is conserved across all three
+## Supplementary figure — the scR1 domain IV interface is conserved across all three
 ## domains of life.
 ##
 ## These three panels were E, F and G of Figure 2 and moved here on 2026-10-12 (user).
@@ -10,12 +10,12 @@
 ##   B  the Srp54p residues that hold it        figures/panels/figS_srp54_alignment.R
 ##   C  the interface in 3D, from 2V3C          figures/panels/figS_srp54_structure.R
 ##
-## THE PANEL FILES KEEP THEIR fig2* NAMES. A panel's tag is its position in the list
+## The panel files keep their fig2* NAMES. A panel's tag is its position in the list
 ## below, not its file name, which is already true inside Figure 2 (its C is drawn by
 ## fig2D_* and its D by fig2C_*). Renaming nine files across the tree to follow one
 ## composition change would cost more than the mismatch does.
 ##
-## A AND B ARE ALIGNMENTS, NOT LOGOS, and the logo versions are still here
+## A and B are alignments, not logos, and the logo versions are still here
 ## (figS_scr1_logo.R, figS_srp54_logo.R) because the choice is a real one. A logo is
 ## the whole database in one row and asks to be believed; the alignment shows sequences
 ## spanning the three domains of life and lets the reader check. Side by side the
@@ -24,7 +24,7 @@
 ## does not demonstrate. To go back, swap the two source() names and the two calls below
 ## -- nothing else refers to them.
 ##
-## SIX SPECIES, NOT TWELVE, and no whole-database annotation. Both were changed on
+## Six species, not twelve, and no whole-database annotation. Both were changed on
 ## 2026-10-08. Twelve rows could not carry 8 pt species names at the row pitch these
 ## panels have, and the annotations ("G341 invariant in 379 SRP54s" and its Srp54p
 ## counterpart) were the quantitative backstop for showing only a handful of rows. The
@@ -53,7 +53,7 @@ panels <- list(
   C = figS_srp54_structure()
 )
 
-## THE SAME GEOMETRY THEY HAD IN FIGURE 2, so the panels are drawn at the size they were
+## The same geometry they had in figure 2, so the panels are drawn at the size they were
 ## designed and tuned at: two 6/12 columns, A over B on the left at 1.7 in each, C
 ## spanning both rows on the right. A and B are the two halves of one interface and are
 ## the same width, directly above one another; C sits beside both because it is the panel

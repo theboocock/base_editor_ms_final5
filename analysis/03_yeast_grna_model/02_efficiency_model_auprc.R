@@ -6,14 +6,14 @@
 ## out by R/guide_efficiency_flags.R -- like-for-like: identical guides, identical
 ## labels, and the deployed model never saw any of them.
 ##
-## AUPRC, NOT AUROC. With a 3.45% positive rate, AUROC flatters every model: the
+## AUPRC, not AUROC. With a 3.45% positive rate, AUROC flatters every model: the
 ## no-skill baseline is 0.5 whatever the prevalence, while the AUPRC baseline IS the
 ## prevalence and so the comparison is against something meaningful. ms_final4 computed
 ## both and wrote auroc.csv beside this table; **nothing read it** -- not the figure, not
 ## either Rmd -- and the paper quotes AUPRC. The AUROC half is gone (James, 2026-10-21),
 ## and with it the one thing in the cached fit that needed res$xgb_all$roc.
 ##
-## THE FILE NAME NOW MATCHES THE OUTPUT. ms_final4 called this 02_efficiency_model_auroc.R
+## The file name now matches the output. ms_final4 called this 02_efficiency_model_auroc.R
 ## while writing its live table to 02_efficiency_model_auprc/ -- the output path is a
 ## stable identifier that manuscript.Rmd and figS_guide_model.R both hardcode, so the
 ## script was renamed to it rather than the other way round.
@@ -52,7 +52,7 @@ test_join <- merge(test_df[, .(guide, dropout)],
                    by = "guide", all.x = TRUE)
 
 ## --- AUPRC -----------------------------------------------------------------
-## ROW ORDER MATTERS AND THE TWO HALVES DIFFER. The yeast predictions are vectors in
+## Row order matters and the two halves differ. The yeast predictions are vectors in
 ## HOLDOUT order and only line up with test_df$dropout in that order; test_join is a
 ## merge() and therefore sorted by guide. Scoring a prediction vector against
 ## test_join$dropout would pair every guide with someone else's label.

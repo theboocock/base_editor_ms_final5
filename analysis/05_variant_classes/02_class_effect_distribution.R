@@ -1,6 +1,6 @@
 ## Effect-size distribution by variant class, as a quantile grid for the figure.
 ##
-## WHAT THIS USED TO BE. It was the Shen central-tendency test: class means and medians
+## What this used to be. It was the Shen central-tendency test: class means and medians
 ## with gene-cluster bootstraps, the syn-vs-nonsyn contrast, the distance-to-neutral
 ## comparison and a quantile regression, across eight output tables. Seven of the eight
 ## reached no reader, and the eighth -- median_contrast.csv -- held three numbers that
@@ -11,7 +11,7 @@
 ## fold and the P -- from 03, which is the fit the adjusted comparison beside it uses.
 ## That left this script with one job, and it went from 950s to seconds.
 ##
-## WHY A QUANTILE GRID AND NOT THE RAW ESTIMATES. It pins the ECDF exactly, keeps the
+## Why a quantile grid and not the raw estimates. It pins the ECDF exactly, keeps the
 ## figure script self-contained (no variant cache to load), and is a few kB. The
 ## non-targeting controls go in as the neutral reference, so the panel shows both the
 ## syn-vs-nonsyn gap and each class's distance from neutral -- the two things the
@@ -43,7 +43,7 @@ cat(sprintf("[02] %d variants, %d genes, %d non-targeting controls\n",
             nrow(cb), uniqueN(cb$model_gene_id), length(ctrl)))
 
 
-## THE MEDIAN BOOTSTRAP IS BACK (2026-10-21, same day it was cut). Collapsing this
+## The median bootstrap is back (2026-10-21, same day it was cut). Collapsing this
 ## script to the ECDF grid was wrong: METHODS.Rmd:745-747 quotes the fold and its 95%
 ## CI -- shen_med$fold, $fold_ci_lo, $fold_ci_hi -- and the fold interval exists only
 ## here. 03's bootstrap puts its interval on the DIFFERENCE in %/gen, not on the ratio,
@@ -51,7 +51,7 @@ cat(sprintf("[02] %d variants, %d genes, %d non-targeting controls\n",
 ## METHODS.Rmd is a CHILD document, so names defined in the parent are in scope for it
 ## and a name used only in the child looked dead. The knit caught it, nothing else did.
 ##
-## WHAT STAYED CUT, because it really is unread: the 2,000-replicate mean bootstrap,
+## What stayed cut, because it really is unread: the 2,000-replicate mean bootstrap,
 ## the per-essentiality repeat of this median bootstrap, the quantile regression, the
 ## distance-to-neutral table and the syn-vs-nonsyn KS. 950s -> ~45s, not -> 9s.
 

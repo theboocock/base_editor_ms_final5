@@ -3,13 +3,13 @@
 ## STRUCTURE: PDB 2V3C, Hainzl, Huang & Sauer-Eriksson (2007) PNAS 104:14911-14916 --
 ## cite as @hainzl_2007. The Srp54-Srp19-7S.S RNA core of M. jannaschii at 2.5 A.
 ##
-## TWO VIEWS, AND THAT IS THE POINT. A reader has two questions -- where on the particle
+## Two views, and that is the point. A reader has two questions -- where on the particle
 ## is this, and what does the contact look like -- and no single zoom answers both. The
 ## close-up fills the panel; the whole particle sits inset in its empty corner. Both come
 ## from one render script and one orientation, so the inset is literally the same view
 ## pulled back, not a second figure.
 ##
-## THIS PANEL IS A RAY-TRACED RENDER, NOT A PLOT. It was a projected Ca/P backbone trace
+## This panel is a ray-traced render, not a plot. It was a projected Ca/P backbone trace
 ## drawn in ggplot, because no molecular renderer was installed and the alternative was a
 ## hand-made image pasted in, which would have broken the rule that every panel here
 ## rebuilds from its script. PyMOL is now installed (conda env `pymol`) and the render is
@@ -17,15 +17,15 @@
 ## panel is drawn by the tool the job needs. Every geometry, orientation and colour
 ## decision lives in that file; this one places the results and labels them.
 ##
-## WHY LABELS HERE AND NOT IN PYMOL: set in the figure's own type at the figure's own
+## Why labels here and not in PyMOL: set in the figure's own type at the figure's own
 ## sizes, which is the only way they match the other five panels. PyMOL's would not.
 ##
-## THE BOXES ARE MEASURED, not guessed. Each render's alpha bounding box comes from
+## The boxes are measured, not guessed. Each render's alpha bounding box comes from
 ##   convert <file> -alpha extract -threshold 1% -format "%@" info:
 ## and is recorded below as fractions of its own frame. place_raster() then solves for the
 ## rect that puts the CONTENT where this panel wants it, so whatever margin a render
 ## happens to carry falls outside the panel and is clipped. RE-RUNNING THE PYTHON WITH A
-## DIFFERENT VIEW OR ZOOM MOVES THESE BOXES -- re-measure them.
+## Different view or zoom moves these boxes -- re-measure them.
 ##
 ## WHAT IT SHOWS, for the legend: the two bases chrV:442327_GG/AA edits (red) sit at the
 ## join between the RNA and Srp54p, not elsewhere on the molecule. The five Srp54p
@@ -41,7 +41,7 @@ STRUCT_DIR     <- function() ms_results("08_noncoding", "08_render_interface")
 STRUCT_MADE_BY <- paste("conda run -n pymol pymol -cq",
                         "analysis/08_noncoding/08_render_interface.py")
 
-## THE FIGURE'S PALETTE RULE (see figure2.R): the scR1 block uses structural context
+## The figure's palette rule (see figure2.R): the scR1 block uses structural context
 ## colours that carry no other meaning in the figure, plus SCR_1 red on the thing being
 ## pointed at. These three are checked against SCR1_VAR_COL (#B2182B, #542788) and
 ## CLASS_COL -- none of which they come near -- and they are the same three the python
@@ -85,7 +85,7 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
       stop(sprintf("missing render:\n  %s\nrun this first:\n  %s", f, STRUCT_MADE_BY),
            call. = FALSE)
   zi <- png::readPNG(fz); oi <- png::readPNG(fo)
-  ## THE RESIDUE LABELS COME FROM THE RENDER, not from a person looking at it. The python
+  ## The residue labels come from the render, not from a person looking at it. The python
   ## projects each residue through the same view it renders and writes a screen fraction,
   ## so changing the view or the zoom moves the labels with the molecule. Drawn here
   ## rather than in PyMOL because PyMOL's labels collide with each other and are set in a
@@ -110,14 +110,14 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
   ro <- place_raster(BOX_OVER, OVER_AT[["x0"]], OVER_AT[["x0"]] + OVER_AT[["w"]],
                      OVER_AT[["y0"]], OVER_AT[["y0"]] + oh)
 
-  ## PUSH EACH LABEL RADIALLY OUT OF THE SITE. Left to settle on its own, ggrepel parks a
+  ## Push each label radially out of the site. Left to settle on its own, ggrepel parks a
   ## label wherever it finds room, which for the residues in the middle of the cluster is
   ## directly on top of the residue they name -- G415's label was covering G415. Nudging
   ## along the vector from the anchors' own centroid sends every label outward, away from
   ## the structure the panel is about, whatever the view happens to be.
   ## 0.14 is enough to clear the residue. At 0.30 the labels crossed half the panel,
   ## their leaders tangled, and one landed on the inset's caption.
-  ## THE CENTROID IS THE FIVE RESIDUES', NOT ALL SEVEN ANCHORS'. Adding the two base
+  ## The centroid is the five residues', not all seven anchors'. Adding the two base
   ## labels moved the centroid, which changed the outward direction for every residue
   ## label and rearranged placements that were already settled. Anchoring it to the
   ## residues keeps adding or removing a base label from disturbing them.
@@ -125,11 +125,11 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
   th <- atan2(lp$fy - cy, lp$fx - cx)
   lp[, `:=`(nx = 0.14 * cos(th), ny = 0.14 * sin(th))]
 
-  ## NO INSET-AVOIDANCE STEP. One was added to stop K414's label reaching the inset and
+  ## No inset-avoidance step. One was added to stop K414's label reaching the inset and
   ## it disturbed placements that were already right; the radial nudge plus ggrepel's own
   ## repulsion settles all seven acceptably on its own.
 
-  ## THE KEY IS ONE HORIZONTAL LINE in the strip the close-up leaves at the top. It was a
+  ## The key is one horizontal line in the strip the close-up leaves at the top. It was a
   ## stack of four in the corner, which is where the inset now goes; a single line fits
   ## the strip and reads as a key rather than as a caption. No leader to the red spheres:
   ## red appears nowhere else in the panel and there are exactly two red spheres, so
@@ -137,7 +137,7 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
   ## structure. Srp19p's and the contact label take their hues darkened -- one cartoon is
   ## at 72% transparency and the other surface at 72%, and a label at that apparent
   ## lightness is unreadable at 2 pt.
-  ## TWO LINES, BECAUSE ONE WILL NOT HOLD IT AT 8 PT. Measured on the 9 in render: the
+  ## Two lines, because one will not hold it at 8 pt. Measured on the 9 in render: the
   ## five entries on one line occupied 3.73 in of a 4.21 in plotting region at 5.69 pt --
   ## 89% full. At the floor the same five need 5.25 in, which does not fit at this panel's
   ## width or at any width this layout can give it. Three entries then two, each line
@@ -156,7 +156,7 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
   ggplot() +
     annotation_raster(zi, xmin = rz[["xmin"]], xmax = rz[["xmax"]],
                       ymin = rz[["ymin"]], ymax = rz[["ymax"]], interpolate = TRUE) +
-    ## THE INSET SITS ON ITS OWN WHITE GROUND, not on the close-up. Drawn transparent it
+    ## The inset sits on its own white ground, not on the close-up. Drawn transparent it
     ## let the close-up's cartoon show through behind the particle, which made a second
     ## view read as an overlay. The fill goes down before the raster; the hairline keeps
     ## it a separate object.
@@ -172,12 +172,12 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
              label = "whole particle") +
     ## repelled, with a white halo: five residues in a diagonal cluster cannot be labelled
     ## in place, and italic text at this size disappears into the cartoon without one.
-    ## LEGIBILITY OVER SUBTLETY. These were 1.9 pt in mid gold with a thin halo, sitting
+    ## Legibility over subtlety. These were 1.9 pt in mid gold with a thin halo, sitting
     ## on a tan cartoon -- gold on tan is a hue difference, and hue is the first thing to
     ## go at this size. Bigger, near-black, and with a halo thick enough to carve the text
     ## out of whatever is behind it. The gold now lives only in the spheres and the leader,
     ## which is where it has something to point at.
-    ## AN ANCHOR DOT AT EACH RESIDUE. Without it the leader line stops in mid air beside
+    ## An anchor dot at each residue. Without it the leader line stops in mid air beside
     ## the residue and the reader has to guess which of five gold sticks it means -- the
     ## labels were pointing at a projected atom position that nothing on the panel marked.
     ## The dot sits exactly where the projection puts the residue, so the leader visibly
@@ -185,7 +185,7 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
     geom_point(data = lp, aes(fx, fy, fill = dot_col), size = 0.9, shape = 21,
                stroke = 0.3, colour = "grey15", show.legend = FALSE) +
     scale_fill_identity() +
-    ## TWO REPEL LAYERS, one per kind, because ggrepel takes segment.colour only as a
+    ## Two repel layers, one per kind, because ggrepel takes segment.colour only as a
     ## parameter and not as a mapping -- and the leader has to carry a colour. A neutral
     ## grey leader is the same lightness trap as everywhere else here: grey25 against the
     ## RNA backbone (#2F4B5C) vanished, and K414's leader crosses exactly that. Gold for a
@@ -211,14 +211,14 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
                              min.segment.length = 0, max.overlaps = Inf,
                              segment.size = 0.4,
                              segment.colour = SCR1_VAR_COL[["SCR_1"]]) +
-    ## A STRIP BEHIND THE KEY. At 18 A the close-up fills its frame edge to edge, so
+    ## A strip behind the key. At 18 A the close-up fills its frame edge to edge, so
     ## there is no empty band left to set the key in and it was being read against tan
     ## cartoon -- the red entry in particular. Leaving a real band would mean either
     ## distorting the raster or white space down the sides, because the render is already
     ## exactly the panel's aspect; a translucent strip costs a sliver of one loop instead.
     annotate("rect", xmin = 0, xmax = 1, ymin = 0.915, ymax = 1,
              fill = "white", alpha = 0.84) +
-    ## FLUSH WITH THE TAG. At y = 0.975 with vjust 0.5 the key's cap height sat below the
+    ## Flush with the tag. At y = 0.975 with vjust 0.5 the key's cap height sat below the
     ## tag's and the panel read as starting late. Anchored to the very top of the panel
     ## region with vjust = 1, the two line up.
     geom_text(data = key, aes(x, y, label = lab, colour = col),
@@ -230,12 +230,12 @@ figS_srp54_structure <- function(panel_w = 4.5, panel_h = 3.4) {
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
     theme_void() +
-    ## NO EXTRA BOTTOM MARGIN. It looks as though this panel overshoots the alignment
+    ## No extra bottom margin. It looks as though this panel overshoots the alignment
     ## beside it -- the alignment's letters stop well above the structure -- but the
     ## alignment's x-axis TITLE runs down to within 4 px of the structure's last row.
     ## They already end level; adding margin here lifts the structure 91 px clear of its
     ## neighbour instead of fixing anything. Measured, twice.
-    ## TOP AND LEFT MARGIN FOR THE PANEL TAG. This panel is theme_void with a raster
+    ## Top and left margin for the panel tag. This panel is theme_void with a raster
     ## filling the whole plotting region, so it has no axis furniture to hold the tag off
     ## the artwork -- the letter was printed straight onto the structure and the key. The
     ## other panels get this for free from their axis text. compose() raises the top to

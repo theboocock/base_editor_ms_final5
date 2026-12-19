@@ -1,12 +1,12 @@
 ## Noncoding depletion rates by regulatory class.
 ##
-## WHAT THIS PRODUCES, and it is all the manuscript reads from here:
+## What this produces, and it is all the manuscript reads from here:
 ##   - how often each noncoding class depletes, with the promoter as ONE class at
 ##     0-250 bp, pooled and split by essentiality
 ##   - essential versus non-essential within each class, as a Fisher OR with a P
 ##   - where in an intron the depleted variants sit, relative to the splice junction
 ##
-## ONE PROMOTER CLASS, 0-250 bp. Every rate here, in the figures and in the text uses
+## One promoter class, 0-250 bp. Every rate here, in the figures and in the text uses
 ## that window. The 0-100 / 100-250 distance split is not part of this paper's
 ## vocabulary and is not emitted anywhere.
 ##
@@ -70,7 +70,7 @@ wald_cov <- function(dat, predictor, y = "dep") {
 res <- copy(d)
 
 ## ── depletion across ALL noncoding classes ─────────────
-## THE PROMOTER IS ONE CLASS, 0-250 bp, and everything beyond it is distal. The two
+## The promoter is one class, 0-250 bp, and everything beyond it is distal. The two
 ## 0-100 / 100-250 bands that noncoding_subset carries are pooled here and are not
 ## emitted: the text quotes one promoter rate, so shipping the bands only made it
 ## possible to quote a number against a window it was not measured on.
@@ -108,7 +108,7 @@ print(dep_pooled_ess, class = FALSE)
 ## with a P, so the noncoding paragraph needs the same form or the two cannot be read
 ## against each other.
 ##
-## BH ACROSS THE CLASSES TESTED, not raw: this is a scan over every pooled class the
+## BH across the classes tested, not raw: this is a scan over every pooled class the
 ## main text lists, so it is a family. The coding contrasts are corrected the same way.
 ##
 ## noncoding_gene has NO essential stratum (all 686 variants sit in non-essential loci),
@@ -136,7 +136,7 @@ for (cl in ess_test$nc_pooled) {
   ess_test[nc_pooled == cl, `:=`(OR_cov = w$OR, wald_p_cov = w$p)]
 }
 ess_test[, `:=`(p_BH = p.adjust(p, "BH"), wald_p_cov_BH = p.adjust(wald_p_cov, "BH"))]
-## ORDERED BY THE POOLED RATE, not by P. The main text lists the regions in descending
+## Ordered by the pooled rate, not by P. The main text lists the regions in descending
 ## pooled depletion and the coding section's essentiality paragraph lists the classes in
 ## the order its own preceding paragraph used; a table sorted by significance makes the
 ## prose and its source read in two different sequences for no reason. "all" leads,

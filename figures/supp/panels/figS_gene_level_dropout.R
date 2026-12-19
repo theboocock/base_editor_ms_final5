@@ -1,21 +1,21 @@
 ## Supplementary gene-level panel B — the nutrient dropout the medium predicts.
 ##
-## THE CLAIM IT SUPPORTS: "Genes involved in leucine and uracil biosynthesis were also
+## The claim it supports: "Genes involved in leucine and uracil biosynthesis were also
 ## depleted, consistent with the omission of these nutrients from the medium and the
 ## resulting requirement for cells to synthesize them", and the galactose sentence above
 ## it.
 ##
-## THE GEOMETRY IS FIGURE 4 D-F's, deliberately: estimate, its nominal 95% interval, and
+## The geometry is figure 4 D-F's, deliberately: estimate, its nominal 95% interval, and
 ## stars for BH-FDR, one row per gene, facets split the sets. A reader who has read
 ## Figure 4 reads this without learning a new encoding, and the two figures make the same
 ## kind of claim about the same score.
 ##
-## THE INTERVAL IS NOMINAL 95% (|z| > 1.96) WHILE THE STARS ARE BH-FDR across 5,919
+## The interval is nominal 95% (|z| > 1.96) while the stars are BH-FDR across 5,919
 ## genes, which is the same split Figure 4F documents: a bar can exclude zero while the
 ## gene carries no star. The SE is taken from the score fit (se_effect), not recovered
 ## from z, because 09 emits it directly; it agrees with |effect / z| to the digit.
 ##
-## WHAT MAKES THIS A TEST AND NOT A LIST. The medium is galactose + CSM lacking uracil
+## What makes this a test and not a list. The medium is galactose + CSM lacking uracil
 ## and leucine, so before any score is looked at it predicts, for each of three pathways:
 ##   the genes with no functional backup should deplete
 ##   the paralogue-covered ones and the dispensable regulator should be spared
@@ -23,20 +23,20 @@
 ## every pathway facet is followed by its spared arm. Dropping the spared facets would
 ## leave a panel showing only that some genes deplete, which is not the claim.
 ##
-## THE GALACTOSE PAIR IS ALSO FIGURE 4D's LEFT BLOCK, for the six required genes. It is
+## The galactose pair is also figure 4D's LEFT BLOCK, for the six required genes. It is
 ## drawn again here because the three pathways are one prediction and splitting them
 ## across two figures made the medium's argument readable in neither; this panel adds the
 ## dispensable arm (GAL3, PGM1, GAL80), which Figure 4 leaves out, so the pair is complete
 ## for the first time. The colour is taken from Figure 4's own SET_COL, so the same genes
 ## are the same purple in both.
 ##
-## NO SUPPLIED-NUTRIENT FACET. HIS3 and MET15 were the controls for the nutrients the
+## No supplied-nutrient facet. HIS3 and MET15 were the controls for the nutrients the
 ## medium provides. MET15 carries no gene score in this screen, which left HIS3 as a
 ## one-gene facet, and one gene is not a control arm -- it reads as a result rather than
 ## as the background it was meant to be. The spared arm is carried by the three
 ## dispensable/redundant facets instead: six genes, and the comparison 03b tests.
 ##
-## URA3 AND LEU2 ARE IN THE DE NOVO SETS, not held out as plasmid markers. They are
+## URA3 and LEU2 are in the de novo sets, not held out as plasmid markers. They are
 ## carried in trans on the single-copy CEN plasmid, are edited there like any target, and
 ## are themselves the terminal-step biosynthesis enzymes -- so their depletion is the
 ## same auxotrophy biology as the endogenous genes. 03b makes the same choice and says

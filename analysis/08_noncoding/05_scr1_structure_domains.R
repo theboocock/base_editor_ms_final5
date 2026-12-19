@@ -11,7 +11,7 @@
 ## carrying the signal-sequence machinery at one end, an extended Alu-domain carrying the
 ## elongation-arrest machinery at the other.
 ##
-## COORDINATE CHECK. The paper's numbering is only useful if it is our numbering. It names
+## Coordinate check. The paper's numbering is only useful if it is our numbering. It names
 ## four conserved nucleotides in the Srp54p loop: A331, A340GG342, A355GC357, A364. All
 ## four match this transcript base for base (asserted below), so the mature-transcript
 ## coordinate here and the published scR1 coordinate are the same axis. Without that check
@@ -37,7 +37,7 @@ RES <- ms_results("08_noncoding", "05_scr1_structure_domains")
 ## to cut a line it does not own outright.
 SCR1_START <- 441987L
 
-## RESOLVED IN THREE STEPS, NOT ONE. The default used to be the author's conda path,
+## Resolved in three steps, not one. The default used to be the author's conda path,
 ## ~/miniforge3/envs/rnafold_mrna/bin/RNAfold, which exists on one machine. RNAFOLD_BIN is
 ## set nowhere in base_editor_manifest -- not in baseeditor.def, run.sh or the Makefile --
 ## so `containers/run.sh make main` died here at script 38 of 65, even though the image
