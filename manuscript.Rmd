@@ -686,8 +686,14 @@ bgb <- function(field, fmt = "%.2f")
 ## value still comes from the result table so it cannot drift. Falls back to digits
 ## above ten, where words stop helping.
 nw <- function(x) { x <- as.integer(x)
-  w <- c("one","two","three","four","five","six","seven","eight","nine","ten")
-  if (is.na(x) || x < 1 || x > 10) nf_(x) else w[x] }
+  w <- c("one","two","three","four","five","six","seven","eight","nine","ten",
+         "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen",
+         "eighteen","nineteen","twenty")
+  if (is.na(x) || x < 1 || x > 20) nf_(x) else w[x] }
+## Sentence-initial form. A sentence may not open with a numeral, so a count that
+## starts one has to be spelled and capitalised; the count itself still comes from
+## the result table rather than being typed.
+nwc <- function(x) { s <- nw(x); paste0(toupper(substring(s, 1, 1)), substring(s, 2)) }
 ## Condition-specific pathway depletion-enrichment (Fisher's exact, 03b)
 ## Gene names for the condition-specific paragraph, derived from the result tables
 ## so the names can never drift from the counts beside them. Ordered by effect
@@ -2560,7 +2566,8 @@ quartile to `r pctc(dcp["dep_q4_pct"])` in the highest (odds ratio per SD =
 `r cp(round(dcp["or_activity"], 2))`, logistic regression, *P* `r pfmtc(dcp["p_activity"])`)
 (`r sfig("bystander", "A")`), supporting the use of predicted activity as a covariate.
 
-**Editable cytosines within the canonical window.** The programmed variant represents the
+**Editable cytosines within the canonical window.** Throughout this work we consider the
+programmed variant to be the
 haplotype predicted from conversion of all cytosines within the canonical window
 (protospacer positions 4&ndash;8, numbered from the PAM-distal end, with the PAM at
 positions 21&ndash;23). The number of cytosines therefore describes the number of
@@ -2579,12 +2586,11 @@ canonical-window cytosine count.
 editing, defined here as editing at protospacer positions outside the canonical 4–8
 window, we examined associations between the presence of a cytosine at each off-window
 position and measured growth effects among guides specifying a single synonymous edit,
-with one cytosine in the canonical window. Of the `r cp(ppc("n_scanned"))` off-window
-positions, `r cp(ppc("n_sig"))` showed an association (BH-adjusted
-*P* < 0.05; the exception was position `r cp(ppc("pos_ns"))`, BH-adjusted
-*P* = `r cp(ppc("p_ns"))`), with the strongest associations at positions
-`r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
-`r cp(ppc("rho_min"))`, all BH-adjusted *P* `r pbare(as.numeric(ppc("p_worst")))`)
+with one cytosine in the canonical window. `r cp(nwc(as.numeric(ppc("n_sig"))))` of the `r cp(ppc("n_scanned"))` off-window
+positions showed an association (*P*~adj~ < 0.05; the exception was position
+`r cp(ppc("pos_ns"))`, *P*~adj~ = `r cp(ppc("p_ns"))`), with the strongest associations at
+positions `r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
+`r cp(ppc("rho_min"))`, all *P*~adj~ `r pbare(as.numeric(ppc("p_worst")))`)
 (`r sfig("bystander", "B")`). We
 represented off-window cytosines using counts in three tiers: high {10, 16}, medium
 {3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
@@ -2706,8 +2712,8 @@ significance.
   `r cp(sprintf("%.2f", mle_pick("aa_simpson_overall", "essential", "or_per_sd_cov")))`,
   respectively.
 - *Independent associations in the joint model.* Every predictor independently associated
-  with depletion in the model containing all eight predictors remained so with the
-  guide-level covariates added (all *P*~adj~ &le; `r pbare(jnt_worst_p_cov())`, against
+  with depletion in the model containing all eight predictors remained so after adding the
+  guide-level covariates (all *P*~adj~ &le; `r pbare(jnt_worst_p_cov())`, against
   *P*~adj~ &le; `r pbare(jnt_worst_p())` without them).
 
 **Noncoding variants reveal sites critical for splicing and RNA function.** We assessed
@@ -2744,7 +2750,7 @@ observed and unobserved variants. Descriptive variant counts and percentages wer
 unchanged. All significant associations retained their direction and statistical
 significance, and comparisons without a significant association remained nonsignificant.
 
-- *Relationship between growth effect and presence in natural populations.* Variants
+- *Relationship between fitness cost and presence in natural populations.* Variants
   reducing growth by more than 2% per generation remained less likely to be observed in
   natural populations than the remaining variants of a given type. The odds ratio changed from
   `r obp("ptc", "or", "%.2f")` to `r obp("ptc", "or_cov", "%.2f")` for premature stops
