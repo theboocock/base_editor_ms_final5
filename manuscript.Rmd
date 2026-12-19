@@ -2608,10 +2608,9 @@ nevertheless included predicted off-target potential in the sensitivity analyses
 maintain a consistent covariate set.
 
 We repeated the reported analyses with these features as covariates using the same
-observations and variant callset. Paired estimates give the value without and with the
-covariates, respectively, and the *P* quoted for a pair is from the model with covariates.
-"Adjusted" and *P*~adj~ refer throughout to Benjamini-Hochberg correction, not to the
-covariates.
+observations and variant callset. Paired estimates are reported without and with
+covariates, respectively, and the *P* value for each pair is from the model with covariates.
+Throughout, *P*~adj~ denotes *P* values adjusted using the Benjamini-Hochberg procedure.
 
 **Variant effects depend on gene essentiality, molecular consequence, and genomic
 context.** We incorporated the covariates into models of class-specific depletion rates and
@@ -2651,7 +2650,7 @@ assessed retained their direction and statistical significance.
   synonymous variants. All comparisons remained significant (all *P*~adj~ &le;
   `r pbare(max(adjc_q))`).
 - *Interaction between essentiality and molecular consequence.* The interaction remained
-  significant with the covariates entered (&chi;&sup2; `r cp(c1dv["interaction_chisq_cov"])`,
+  significant with the covariates added (&chi;&sup2; = `r cp(c1dv["interaction_chisq_cov"])`,
   `r cp(c1dv["interaction_df_cov"])` df, *P*
   `r pfmtc(as.numeric(c1dv["interaction_p_cov"]))`).
 - *Frequency of depletion among nonsynonymous versus synonymous variants.* Adding the
