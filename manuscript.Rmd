@@ -2464,12 +2464,14 @@ TWO THINGS MUST HAPPEN BEFORE THIS STATEMENT IS TRUE FOR A READER:
     this can only be checked in the Submission Portal.
   See baseeditor/reports/sra_submission/README.md. -->
 
-Raw sequencing reads from the pooled screens are deposited in the NCBI Sequence Read
-Archive under BioProject PRJNA1560237. Processed data, including the per-sample
+Sequencing data are available under NCBI Bioproject PRJNA1560237. Processed data,
+including the per-sample
 guide and barcode count tables, the guide- and variant-level effect estimates, and the
 frozen inputs from which every figure, table and number in this paper is generated, are
-deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenodo
-[DOI]: read parsing and barcode error correction (screenprep,
+deposited at Zenodo (<https://doi.org/10.5281/zenodo.24613840>).
+
+All code is available on GitHub: read processing, barcode error correction and count
+tallying (screenprep,
 <https://github.com/theboocock/screenprep>), the count model (screenfit,
 <https://github.com/theboocock/screenfit>), variant annotation (yeastannot,
 <https://github.com/theboocock/yeastannot>), base-editing outcome modelling (yeastedit,
@@ -2478,7 +2480,10 @@ deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenod
 (<https://github.com/theboocock/base_editor_ms_final5>). A manifest repository
 (<https://github.com/theboocock/base_editor_manifest>) specifies the exact commit of
 each software component and provides a workflow to reproduce the analyses and generate
-the manuscript from the deposited count tables. Strains and
+the manuscript from the deposited count tables. The software environment used for the
+analyses was deposited alongside the data on Zenodo as an Apptainer image.
+
+Strains and
 plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding author on request.
 
 
@@ -2617,7 +2622,7 @@ covariates, respectively, and the *P* value for each pair is from the model with
 Throughout, *P*~adj~ denotes *P* values adjusted using the Benjamini-Hochberg procedure.
 
 **Variant effects depend on gene essentiality and functional consequence.** We incorporated the covariates into models of class-specific depletion rates and
-comparisons among classes. We did not add covariates to the comparison with non-targeting
+comparisons among classes. We did not adjust the comparison with non-targeting
 controls because these guides lack an intended target at which to define the editing
 features.
 Model-predicted depletion rates were close to the observed rates:
@@ -2704,7 +2709,7 @@ significance.
   `r nf(avl("missense", "n_companion_holds"))` corresponding logistic regression
   associations remained significant with the covariates entered.
 - *Relative strength of predictor associations.* ESM1b and amino-acid diversity retained
-  the strongest associations with depletion in essential genes. Their odds
+  the strongest associations with depletion in essential genes, in that order. Their odds
   ratios per standard deviation changed from
   `r cp(sprintf("%.2f", mle_pick("esm1b_score_min", "essential", "or_per_sd")))` to
   `r cp(sprintf("%.2f", mle_pick("esm1b_score_min", "essential", "or_per_sd_cov")))` and
@@ -2783,9 +2788,8 @@ significance, and comparisons without a significant association remained nonsign
 their direction and significance. These results support the robustness of the principal biological conclusions,
 although the covariates reduced the magnitude of some associations, including differences
 between nonsynonymous and synonymous variants. The remaining sections use the measured variant effects directly,
-which were not re-estimated in these analyses. The covariates are imperfect proxies for
-editing outcomes: predicted activity may not fully capture editing efficiency in our
-experimental setting, and the presence of editable cytosines or potential off-target sites
+which were not re-estimated in these analyses. We note the covariates are imperfect proxies for
+editing outcomes: predicted activity does not fully capture editing efficiency, and the presence of editable cytosines or potential off-target sites
 does not establish that editing occurred. Because these outcomes were not directly measured
 for each guide, we retained the results without covariates in the main text and used the
 covariate models to assess sensitivity to guide-level features.
