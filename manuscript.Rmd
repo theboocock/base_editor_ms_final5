@@ -2692,7 +2692,7 @@ assessed retained their direction and statistical significance.
   the difference significant with and without the covariates (*P*
   `r pfmtc(medadj("bases.edited==1", "adjusted", "p"))`).
 
-**Variant effects reflect evolutionary conservation and structural constraints on
+**Nonsynonymous effects reflect evolutionary conservation and structural constraints on
 proteins.** The main text reports predictor discrimination using AUROCs. To assess
 sensitivity to guide-level features, we fitted complementary logistic regression models for
 each predictor, with and without the covariates, using the same observations and depletion
@@ -2954,7 +2954,8 @@ if (!is.null(.t1)) {
   print(knitr::kable(.t1, align = c("l", rep("r", 4)), format = "pipe", row.names = FALSE))
   cat("\n\nWithin each variant type, we compared the fraction observed in a panel of ",
       cp(nf_(as.numeric(nnat["n_isolates"]))),
-      " natural isolates [@peter_2018] between variants that reduced growth by more than",
+      " natural isolates [@loegler2024population] between variants that reduced growth by",
+      " more than",
       " 2% per generation and all remaining variants. Percentages indicate the fraction",
       " observed in the panel. Counts in parentheses indicate the total number of variants",
       " in each group. Analyses were restricted to guides predicted to introduce a single",
