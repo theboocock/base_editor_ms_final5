@@ -3187,25 +3187,25 @@ knitr::include_graphics("figures_final/supplementary/figS_validation.png")
 @@FENCE@@
 
 **`r sfig_hdr("validation")`. Individual-variant validation.**
-(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates, against the screen estimate. This is a lethality readout rather than a competition assay. (**C**) Sanger genotyping outcome per target: the fraction of colonies carrying the complete programmed haplotype, a partial or mixed edit, or no edit.)---",
+(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates compared to the screen estimate. (**C**) Sanger genotyping outcome per target: the fraction of colonies carrying the complete programmed haplotype, a partial or mixed edit, or no edit.)---",
   hdr = r"---(@@FENCE@@{r figS_hdr, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_hdr.png")
 @@FENCE@@
 
 **`r sfig_hdr("hdr")`. Orthogonal reconstruction by homologous recombination.**
-(**A**) Fraction of variants whose reconstructed effect agreed in direction with the base-editing call, by effect-size bin. Bars, exact binomial 95% intervals; n per bin on the axis. (**B**) Fraction independently significant at q &lt; 0.05 (coloured bars, 95% intervals) inside the fraction reaching a nominal one-sided P &lt; 0.05 (pale bars). (**C**) Effects of variants re-made from a repair template using CRISPR-Cas9 and HDR against their base-editing estimates. Each installed CRISPR-HDR variant is contrasted against a synonymous variant installed with the same gRNA. Dashed line, y = x.)---",
+(**A**) Fraction of variants whose reconstructed effect agreed in direction with the base-editing call, by effect-size bin. Bars, exact binomial 95% intervals; n per bin on the axis. (**B**) Fraction independently significant at q &lt; 0.05 (coloured bars, 95% intervals) inside the fraction reaching a nominal one-sided P &lt; 0.05 (pale bars). (**C**) Effects of variants re-made from a repair template using CRISPR-directed homologous recombination (y-axis) compared to those obtained from our pooled base-editor screen (x-axis).)---",
   bystander = r"---(@@FENCE@@{r figS_bystander, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_bystander.png")
 @@FENCE@@
 
-**`r sfig_hdr("bystander")`. Bystander and bystander-burden contamination.**
-(**A**) Among essential-gene premature stops, whose focal edit is likely lethal, depletion rises steeply across quartiles of predicted base-editor activity. (**B**) Association between cytosines outside the canonical window and measured growth effects. Among efficient guides specifying a single synonymous edit, with one cytosine in the window, bars give the Spearman correlation between the presence of a cytosine at each protospacer position and the measured effect. Colour denotes the three tiers entered as separate bystander-burden covariates (high: 10 and 16; medium: 3, 9, 11 and 12; low: all remaining off-window positions). The shaded region is the canonical window (positions 4-8), which is excluded from the scan.)---",
+**`r sfig_hdr("bystander")`. Effects of predicted editing efficiency and potential bystander edits on guide depletion.**
+(**A**) Depletion increased across quartiles of predicted base-editor activity for guides introducing premature stop codons in essential genes, for which the intended edit was likely lethal. (**B**) Association between cytosines outside the canonical editing window and measured growth effects. For guides with a single cytosine in the canonical editing window predicted to introduce a synonymous variant, bars show the Spearman correlation between the presence of a cytosine at each protospacer position and the measured growth effect. Colors indicate the three groups of positions included as separate bystander-burden covariates in the model (high, positions 10 and 16; medium, positions 3, 9, 11, and 12; low, all remaining positions outside the editing window). The shaded region indicates the canonical editing window (positions 4–8), which was excluded from the analysis.)---",
   offtarget = r"---(@@FENCE@@{r figS_offtarget, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_offtarget.png")
 @@FENCE@@
 
-**`r sfig_hdr("offtarget")`. Off-target editing potential does not inflate depletion.**
-(**A**) Putative off-target genomic sites per guide, counting sites within three total mismatches of the protospacer carrying a valid NGG or NAG PAM. 83.5% of guides have none. (**B**) Percentage of variants called depleted among guides with at least one putative off-target site (blue) against guides with none (grey), by consequence class. Odds ratios are for off-target load in a logistic regression that also includes predicted base-editor activity and editable-cytosine burden as covariates.)---",
+**`r sfig_hdr("offtarget")`. Predicted off-target editing potential does not inflate depletion.**
+(**A**) Number of putative off-target genomic sites per guide, defined as sites with up to three mismatches to the protospacer and an NGG or NAG PAM. Of all guides, 83.5% have no putative off-target sites. (**B**) Percentage of variants called depleted among guides with at least one putative off-target site (blue) and guides with none (gray), stratified by variant consequence class. Odds ratios for off-target burden were estimated by logistic regression, adjusting for predicted base-editor activity and editable-cytosine burden.)---",
   ptc_position = r"---(@@FENCE@@{r figS_ptc_position, echo=FALSE, out.width="58%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_ptc_position.png")
 @@FENCE@@
@@ -3217,7 +3217,7 @@ knitr::include_graphics("figures_final/supplementary/figS_effect_distribution.pn
 @@FENCE@@
 
 **`r sfig_hdr("effectdist")`. Full distribution of measured fitness effects by variant class.**
-Cumulative distribution of the per-variant growth effect (% per generation) for each consequence class, with non-targeting control guides as the neutral reference.)---",
+Cumulative distribution of the per-variant growth effect (% per generation) for each consequence class, with non-targeting control guides as the neutral reference. The x-axis is truncated to only show values between −1.5 to 0.5 %/gen. The cumulative distribution was computed from all variants.)---",
   predictor_auroc = r"---(@@FENCE@@{r figS_predictor_auroc, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_predictor_auroc.png")
 @@FENCE@@
@@ -3247,8 +3247,8 @@ knitr::include_graphics("figures_final/supplementary/figS_scr1_conservation.png"
 knitr::include_graphics("figures_final/supplementary/figS_gal_condition.png")
 @@FENCE@@
 
-**`r sfig_hdr("gal_condition")`. Variants in the galactose-utilization genes have larger effects in galactose than in glucose.**
-Every scored variant in the six genes required for efficient galactose utilization, measured in galactose vs glucose, one facet per gene. Purple points differ between conditions (*P*~adj~ &lt; 0.05) and the two largest in each gene are labeled, with 95% confidence intervals on both axes; grey points are every other variant in that gene.)---"
+**`r sfig_hdr("gal_condition")`. Variants in galactose-utilization genes have larger effects in galactose.**
+Growth effects in galactose versus glucose for all scored variants in the six genes required for efficient galactose utilization, with one panel per gene. Purple points indicate variants with significantly different growth effects between conditions (*P*~adj~ &lt; 0.05), with 95% confidence intervals shown on both axes. The two variants with the largest differences in each gene are labeled. Grey points indicate all other scored variants.)---"
 
 )
 ```
