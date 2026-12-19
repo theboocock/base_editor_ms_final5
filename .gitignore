@@ -32,3 +32,9 @@ freeze/.pipeline_root
 ## imported, so this only ever appears after a py_compile syntax check.
 __pycache__/
 *.pyc
+
+## LibreOffice lock files. Opening supplementary_tables.xlsx to look at it drops a
+## .~lock.<name># beside it, which made the working tree read as dirty -- and the
+## manifest records a component as "+dirty" to warn that its SHA does not describe
+## the tree. Having a lock file raise that warning cries wolf.
+.~lock.*#
