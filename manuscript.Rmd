@@ -1510,12 +1510,13 @@ evidence of cleavage activity for subsequent analyses (`r sfig("guide_model")`,
 To carry out a genome-wide base-editor screen, we built a barcoded plasmid library
 which contains each gRNA and allows guide abundance to be tracked in a pooled
 population by amplicon sequencing. We transformed the library into a haploid strain
-carrying galactose-inducible BE3 and obtained approximately 10^7^ distinct barcoded
-lineages, corresponding to an average of approximately
-`r cp(sprintf("%.0f", 1e7 / as.numeric(abs_nums["n_targeting_guides"])))`
-lineages per guide. We expanded the transformed population
-and retained at least 8 &times; 10^8^ cells at each passage, corresponding to
-approximately `r cp(nf_(8e8 / as.numeric(recov["n_functional_retained"])))` cells per guide. We
+carrying galactose-inducible BE3 and recovered `r nf(recov["n_lineages_total"])`
+distinct barcoded lineages across `r nf(recov["n_lineage_guides"])` guides, a mean of
+`r cp(sprintf("%.1f", as.numeric(recov["mean_lineages_per_guide"])))` lineages per guide
+(median `r nf(recov["median_lineages_per_guide"])`, interquartile range
+`r nf(recov["iqr_lineages_lo"])`-`r nf(recov["iqr_lineages_hi"])`). We expanded the
+transformed population and retained at least 8 &times; 10^8^ cells at each passage,
+at least `r nf(8e8 / as.numeric(abs_nums["n_library_total"]))` cells per guide. We
 sampled cultures before BE3 induction (T0) and every 24 hours for four days following
 induction (T1-T4). The entire induction was performed twice independently. Sequencing
 these samples allowed us to measure how the abundance of each guide changed over time

@@ -98,7 +98,7 @@ Barcode counts were pooled across all samples within each experiment and cluster
 
 Abundance was quantified as the number of distinct UMI sequences for each guide–barcode pair in each sample. UMIs were deduplicated by exact sequence identity, without edit-distance clustering or a minimum read count per UMI. Filtering was performed sequentially. First, guides with fewer than 30 UMIs summed across all barcodes and time points were removed. Second, guide–barcode lineages with fewer than three UMIs across time points were removed. Finally, guides were retained only if at least two barcodes remained. To adjust for compositional
 
-differences due to different sequencing depth across the libraries, we calculated size factors after filtering. Retained guides had a median of 28 barcodes (interquartile range, 24–33), and guide-level trajectories were fitted across these lineages.
+differences due to different sequencing depth across the libraries, we calculated size factors after filtering. Retained guides had a median of `r nf(recov["median_lineages_per_guide"])` barcodes (interquartile range, `r nf(recov["iqr_lineages_lo"])`–`r nf(recov["iqr_lineages_hi"])`), and guide-level trajectories were fitted across these lineages.
 
 For the galactose base-editing screen, T0 was collected after recovery in glucose and before transfer to glycerol; subsequent samples were collected at 24, 48, 72, and 96 h after galactose induction. The guide-depletion screen used a pre-induction glucose baseline and samples collected at 72 and 96 h after induction. For the glucose base-editing screen, the sample collected after 48 h of galactose induction served as T0, with subsequent samples collected at 48, 72, and 96 h after transfer to glucose medium.
 

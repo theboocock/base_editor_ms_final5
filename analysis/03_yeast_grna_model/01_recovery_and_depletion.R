@@ -10,6 +10,7 @@
 ##
 ## Inputs: guide_depletion, guide_universe, manifest (load_frozen.R)
 ##         (all loaded by 00_setup/load_data.R)
+##         data/frozen/guide_tally_summary.csv (the per-guide barcode census)
 ## Outputs: results/03_yeast_grna_model/01_recovery_and_depletion/
 ##            recovery_and_depletion.csv
 source("load_frozen.R")
@@ -102,6 +103,22 @@ cat(sprintf("Functional guides retained: n=%s (%s empirical Z<-3 + %s model-pred
 cat(sprintf("Main BE3 screen recovered: %.1f%% (n=%s of functional)\n",
             pct_recovered, format(n_recovered, big.mark = ",")))
 
+## --- Barcoded-lineage census --------------------------------------------
+## The body sentence used to say "approximately 10^7 distinct barcoded lineages"
+## and "approximately 28 lineages per guide", the second computed in the Rmd as
+## 1e7 / n_targeting_guides -- a round number divided by a real one. METHODS
+## carried the median and IQR as typed literals. All four come from the same
+## frozen per-guide tally that figure S4B is drawn from, so they are counted
+## here instead. Randomers are excluded, as everywhere else in this script.
+tally <- data.table::fread(ms_frozen("guide_tally_summary.csv"))
+tally <- tally[!tally$guide %in% randomer_guides, ]
+n_lineage_guides <- nrow(tally)
+n_lineages       <- sum(tally$n_barcodes)
+bq               <- stats::quantile(tally$n_barcodes, c(0.25, 0.75), names = FALSE)
+cat(sprintf("Barcoded lineages: %s across %s guides (mean %.2f, median %d, IQR %d-%d)\n",
+            format(n_lineages, big.mark = ","), format(n_lineage_guides, big.mark = ","),
+            mean(tally$n_barcodes), stats::median(tally$n_barcodes), bq[1], bq[2]))
+
 out_tbl <- tibble::tibble(
   ## n_designed and n_recovered_BE3_screen went unread; the prose quotes the two
   ## percentages built from them.
@@ -116,7 +133,9 @@ out_tbl <- tibble::tibble(
              ## them -- so they are emitted HERE, where the analysis belongs, rather than
              ## typed into the caption. ZCLIP must match XLO in figures/supp/
              ## figS_guide_model.R; if one moves, the caption stops describing the panel.
-             "n_zclip_targeting","n_zclip_control"),
+             "n_zclip_targeting","n_zclip_control",
+             "n_lineage_guides","n_lineages_total","mean_lineages_per_guide",
+             "median_lineages_per_guide","iqr_lineages_lo","iqr_lineages_hi"),
   value  = c(n_quant, round(pct_quant, 2),
              n_depleted, round(pct_depleted, 2),
              round(ft_target$estimate, 3), ft_target$p.value,
@@ -124,6 +143,8 @@ out_tbl <- tibble::tibble(
              n_functional, n_retained_empirical, n_retained_model,
              round(pct_recovered, 2),
              sum(!gd$is_rguide & gd$statistic < ZCLIP, na.rm = TRUE),
-             sum(gd$is_rguide  & gd$statistic < ZCLIP, na.rm = TRUE)))
+             sum(gd$is_rguide  & gd$statistic < ZCLIP, na.rm = TRUE),
+             n_lineage_guides, n_lineages, round(mean(tally$n_barcodes), 2),
+             stats::median(tally$n_barcodes), bq[1], bq[2]))
 data.table::fwrite(out_tbl, file.path(OUT, "recovery_and_depletion.csv"))
 cat(sprintf("\nsaved: %s/recovery_and_depletion.csv\n", OUT))
