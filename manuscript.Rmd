@@ -566,6 +566,15 @@ ncess_p_bound <- function(cls, which = c("worst", "best"), col = "p_BH") {
                        else                  floor(b * 1000) / 1000
   pnumc(b)
 }
+## Range of the odds ratios across a group of subclasses, so "no odds ratio moving
+## toward the null" is backed by the numbers rather than asserted. Read from the same
+## table as ncess_p_bound(), so the bound and the range cannot disagree, and computed
+## rather than typed: these moved once already when the covariate set changed.
+ncess_or_range <- function(cls, col) {
+  v <- .ncess_v(cls, col)
+  if (anyNA(v)) return(hc("NA"))
+  cp(sprintf("%.1f\u2013%.1f", min(v), max(v)))
+}
 ## The two groups, named once: amplified by essentiality and not. Membership is decided
 ## by the TEST, not by hand -- same rule as the joint-model split in the nonsynonymous
 ## section -- so a class that moves across FDR 0.05 moves here too.
@@ -2698,7 +2707,9 @@ Individual variant effect estimates were retained without covariates.
 
 - *Depletion by genomic context and essentiality.* Noncoding variants remained more
   frequently depleted in essential than in non-essential genes in promoters, 5′ UTRs and
-  introns, with no odds ratio moving toward the null (all *P*~adj~ &le;
+  introns, with no odds ratio moving toward the null (across the three regions, odds
+  ratios `r ncess_or_range(NC_ESS_UP, "OR")` without covariates and
+  `r ncess_or_range(NC_ESS_UP, "OR_cov")` with covariates; all *P*~adj~ &le;
   `r ncess_p_bound(NC_ESS_UP, "worst", "wald_p_cov_BH")`), and the regions showing no
   essentiality difference continued to show none (*P*~adj~ &ge;
   `r ncess_p_bound(NC_ESS_FLAT, "best", "wald_p_cov_BH")`).
