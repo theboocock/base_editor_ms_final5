@@ -2600,7 +2600,7 @@ positions `r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
 (`r sfig("bystander", "B")`). We
 represented off-window cytosines using counts in three tiers: high {10, 16}, medium
 {3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
-for these groups improved model fit for missense variants relative to pooling all
+for these groups improved model fit for nonsynonymous variants relative to pooling all
 off-window cytosines into a single count (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_single"))`)
 or excluding cytosines in the third group (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_high_other"))`).
 
