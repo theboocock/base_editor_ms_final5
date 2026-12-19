@@ -2266,8 +2266,8 @@ in which an early premature stop (W33\*) unexpectedly increased growth
 (`r ipl1("pct", "%+.1f")`% per generation, *P*~adj~ `r ipl1("FDR")`;
 `r sfig("ipl1", "A")`). Complete loss of *IPL1* function is expected to be lethal,
 yet viable colonies carrying W33\* were readily produced both by individual base
-editing and by Cas9 with a homology-directed repair template, in each case
-confirmed by Sanger sequencing
+editing and CRISPR directed homologous recombination, confirmed in each case
+by sequencing
 (`r sfig("validation", "C")` and `r stabs("sanger", "ipl1_hdr")`).
 Individual base-editing assays also
 confirmed the growth benefit of W33\*, with targeted cultures growing faster than an
@@ -2470,9 +2470,9 @@ deposited at Zenodo [DOI]. All code is available on GitHub and archived at Zenod
 <https://github.com/theboocock/yeastedit>), colony image quantification (plate-quant,
 <https://github.com/theboocock/plate-quant>), and the analyses and figures of this paper
 (<https://github.com/theboocock/base_editor_ms_final5>). A manifest repository
-(<https://github.com/theboocock/base_editor_manifest>) pins the commit of each
-component and rebuilds the analysis from the deposited count tables to the
-manuscript. Strains and
+(<https://github.com/theboocock/base_editor_manifest>) specifies the exact commit of
+each software component and provides a workflow to reproduce the analyses and generate
+the manuscript from the deposited count tables. Strains and
 plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding author on request.
 
 
@@ -2534,12 +2534,11 @@ AUPRC = `r cp(sprintf("%.3f", auprc_yeast))`, a
 class-prevalence baseline (`r cp(sprintf("%.3f", auprc_base))`) and exceeding
 Rule Set 3 [@deweirdt_2022], a widely used efficiency predictor trained on human-cell
 data (`r cp(sprintf("%.3f", auprc_rs3))`), indicating that mammalian-trained models do
-not fully capture the determinants of guide targeting in yeast. In SHAP
-contributions from the fitted model, guide failure
-was most consistently predicted by high thymine content, while sequences that
-interrupt homopolymer runs (such as TA dinucleotides) predicted successful
-targeting, consistent with premature Pol III termination at poly-T tracts
-truncating the guide transcript [@konstantakos_2022].
+not fully capture the determinants of guide targeting in yeast. Shapley additive
+explanations of the fitted model revealed that guide failure was most consistently
+predicted by high thymine content, whereas sequence features that interrupt homopolymer
+runs, such as TA dinucleotides, predicted successful targeting, consistent with premature
+RNA polymerase III termination at poly-T tracts truncating the guide transcript [@konstantakos_2022].
 
 ## `r snote_hdr("bystander")`: sensitivity of our results to guide-level features {#note-bystander}
 
@@ -2594,7 +2593,8 @@ off-window cytosines into a single count (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_
 or excluding cytosines in the third group (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_high_other"))`).
 
 **Off-target editing.** We assessed potential off-target editing by identifying genomic
-sites lying within three mismatches of the guide and carrying an NGG or NAG PAM. Across
+sites within three mismatches of the full 20-nt spacer carrying an adjacent NGG or NAG
+PAM. Across
 the screen, `r cp(otc["ot_pct_loose"])`% of the scored variants had at least one such site, with no
 evidence of increased depletion in any of the four variant classes. For nonsynonymous
 variants, the odds ratio was `r cp(sprintf("%.3f", otcls("OR_loose", "nonsynonymous")))`
@@ -2660,10 +2660,10 @@ assessed retained their direction and statistical significance.
   `r cp(sprintf("%.2f", synrb("all guides", "essential", "or_cov")))`; non-essential
   `r cp(sprintf("%.2f", synrb("all guides", "non-essential", "or")))` to
   `r cp(sprintf("%.2f", synrb("all guides", "non-essential", "or_cov")))`).
-  The same contrast was then recomputed on the
+  The same contrast was computed on the
   `r nf(synrb("single canonical C", "pooled", "n_syn") + synrb("single canonical C", "pooled", "n_nonsyn"))`
-  variants whose guide carries a single editable cytosine in the canonical window, where
-  no co-edit can arise inside that window. Here adjustment left the odds ratio where it
+  variants whose guide carries a single editable cytosine in the canonical window.
+  Here adjustment left the odds ratio where it
   started: pooled `r cp(sprintf("%.2f", synrb("single canonical C", "pooled", "or")))` to
   `r cp(sprintf("%.2f", synrb("single canonical C", "pooled", "or_cov")))` (*P*
   `r pfmtc(synrb("single canonical C", "pooled", "p_cov"))`), essential
@@ -2711,9 +2711,9 @@ significance.
   *P*~adj~ &le; `r pbare(jnt_worst_p())` without them).
 
 **Noncoding variants reveal sites critical for splicing and RNA function.** We assessed
-sensitivity to guide-level covariates for depletion by genomic region and essentiality,
-the comparison of noncoding classes against the nonsynonymous rate, and enrichment at
-splice signals.
+sensitivity to guide-level covariates for comparisons of depletion rates across genomic
+regions, enrichment at splice signals, and the comparison of promoter variants against the
+nonsynonymous depletion rate.
 Individual variant effect estimates were retained without covariates.
 
 - *Depletion by genomic context and essentiality.* Noncoding variants remained more
