@@ -60,6 +60,11 @@ NOTE   = Font(name=FONT, size=9, italic=True, color="595959")
 
 wb = Workbook(); wb.remove(wb.active)
 
+## Widest a column may be grown to fit a header word. 24 holds the longest single word
+## any header currently uses ("Condition-dependent", 19) with room to spare, and is still
+## narrower than the description columns the widths lists set by hand.
+HDR_WMAX = 24
+
 def sheet(name, title, legend, headers, rows, notes, widths, fill_cols=()):
     ws = wb.create_sheet(name)
     ws["A1"] = title; ws["A1"].font = TITLE
@@ -78,8 +83,24 @@ def sheet(name, title, legend, headers, rows, notes, widths, fill_cols=()):
     r += 2
     for n in notes:
         ws.cell(r, 1, n).font = NOTE; r += 1
+    ## COLUMN WIDTH FLOOR FOR THE HEADER. The widths passed in are chosen for the DATA,
+    ## which in a statistics column is a short number, so several headers ended up wider
+    ## than their column. Headers wrap, so a header of several short words is fine -- but
+    ## a header whose LONGEST WORD exceeds the column cannot wrap at a space, and the word
+    ## itself is clipped. No row height fixes that; only width does. Each column is
+    ## therefore widened, where needed, to hold its longest header word.
+    ##
+    ## Capped at HDR_WMAX so one long word cannot push a numeric column to the width of a
+    ## sentence and shove the rest of the sheet off screen. At the cap the word breaks
+    ## mid-word, which is the lesser of the two evils.
+    ##
+    ## The header row height is deliberately NOT set. openpyxl leaving it unset means
+    ## customHeight is false, so Excel and LibreOffice both auto-fit the row to however
+    ## many lines the headers wrap to. Setting it here would freeze a guess.
     for j, w in enumerate(widths, 1):
-        ws.column_dimensions[get_column_letter(j)].width = w
+        head = str(headers[j-1]) if j <= len(headers) and headers[j-1] else ""
+        longest = max((len(t) for t in head.split()), default=0)
+        ws.column_dimensions[get_column_letter(j)].width = max(w, min(longest + 2, HDR_WMAX))
     ws.freeze_panes = "A5"
     return ws
 
