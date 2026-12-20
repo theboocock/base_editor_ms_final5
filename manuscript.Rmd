@@ -1507,21 +1507,21 @@ retaining future compatibility with adenine base editors (see materials and meth
 The library targets each of the `r nf(gcov["n_genes_in_feature_verified"])`
 protein-coding genes in the yeast genome with an average of
 `r cp(sprintf("%.0f", gcov["mean_guides_per_gene_verified"]))` guides, providing broad
-genome-wide coverage. We empirically
-tested guide targeting and retained `r nf(recov["n_functional_retained"])` guides with
-evidence of cleavage activity for subsequent analyses (`r sfig("guide_model")`,
-**`r snote("model")`**).
+genome-wide coverage. We empirically assessed guide targeting activity by measuring
+gRNA depletion following Cas9 induction in a *nej1*&Delta; strain, in which nonhomologous
+end joining is impaired, limiting the repair of Cas9-induced double-strand breaks. We
+retained `r nf(recov["n_functional_retained"])` gRNAs with evidence of cleavage activity
+for variant-level analyses (`r sfig("guide_model")` and **`r snote("model")`**).
 
 To carry out a genome-wide base-editor screen, we built a barcoded plasmid library
 which contains each gRNA and allows guide abundance to be tracked in a pooled
 population by amplicon sequencing. We transformed the library into a haploid strain
-carrying galactose-inducible BE3 and recovered `r nf(recov["n_lineages_total"])`
-distinct barcoded lineages across `r nf(recov["n_lineage_guides"])` guides, a mean of
-`r cp(sprintf("%.1f", as.numeric(recov["mean_lineages_per_guide"])))` lineages per guide
-(median `r nf(recov["median_lineages_per_guide"])`, interquartile range
-`r nf(recov["iqr_lineages_lo"])`-`r nf(recov["iqr_lineages_hi"])`). We expanded the
+carrying galactose-inducible BE3 and obtained approximately 10^7^ distinct barcoded
+lineages, corresponding to an average of
+`r nf(recov["median_lineages_per_guide"])` lineages per guide. We expanded the
 transformed population and retained at least 8 &times; 10^8^ cells at each passage,
-at least `r nf(8e8 / as.numeric(abs_nums["n_library_total"]))` cells per guide. We
+corresponding to approximately
+`r nf(8e8 / as.numeric(abs_nums["n_library_total"]))` cells per guide. We
 sampled cultures before BE3 induction (T0) and every 24 hours for four days following
 induction (T1-T4). The entire induction was performed twice independently. Sequencing
 these samples allowed us to measure how the abundance of each guide changed over time
@@ -1916,7 +1916,7 @@ variants (`r cc("pct_sign_concordance", "%.1f")`%), with the agreement increasin
 `r cctv("top10", "pct_same_sign")`% in the three strongest-effect bins
 (`r sfig("hdr", "A")`).
 `r cc("n_replicated", "%d")`/`r cc("n_joined", "%d")` variants had statistically
-significant effects in the CRISPR screen, with this proportion ranging from
+significant effects in our CRISPR replication screen, with this proportion ranging from
 `r cctv("marginal", "pct_q", "%.0f")`% in the marginal-effect bin to
 `r cctv("top10", "pct_q", "%.0f")`% in the strongest-effect bin (`r sfig("hdr", "B")`).
 Effect estimates also correlated between screens
@@ -2075,7 +2075,7 @@ our results suggest that this variant may disrupt a previously unrecognized func
 element within the intron.
 
 Variants in functional noncoding RNAs produced some of the largest growth defects in
-the screen. Like other eukaryotes, yeast contains genes that produce functional RNAs
+the screen. Like other eukaryotes, yeast contains genes that encode functional RNAs
 rather than proteins, including transfer RNAs, ribosomal RNAs, and small nucleolar RNAs
 with important roles in protein synthesis and other cellular processes [@panni_2020].
 Variants in the
@@ -2174,7 +2174,7 @@ without a gRNA, with the editor induced in galactose and repressed in glucose. T
 (`r ucg("ung1_gal_pct", "%+.1f")`% per generation, t test, *P* `r ucp("ung1_gal_p")`)
 but not when it was repressed
 (`r ucg("ung1_glu_pct", "%+.1f")`% per generation, t test, *P* `r ucp("ung1_glu_p")`),
-consistent with Ung1 contributing to the growth cost of BE3 expression
+consistent with Ung1p contributing to the growth cost of BE3 expression
 (`r mfig("ung1", "A")`). We next asked whether *UNG1* deletion
 affected targeted base editing, using a guide designed to
 introduce a premature stop codon in *ADE1*. Loss of *ADE1* function causes red pigment
@@ -2624,7 +2624,6 @@ maintain a consistent covariate set.
 We repeated the reported analyses with these features as covariates using the same
 observations and variant callset. Paired estimates are reported without and with
 covariates, respectively, and the *P* value for each pair is from the model with covariates.
-Throughout, *P*~adj~ denotes *P* values adjusted using the Benjamini-Hochberg procedure.
 
 **Variant effects depend on gene essentiality and functional consequence.** We incorporated the covariates into models of class-specific depletion rates and
 comparisons among classes. We did not adjust the comparison with non-targeting
@@ -2855,7 +2854,8 @@ reference, non-targeting control guides are shown in both the essential and
 non-essential sub-panels (grey).
 (**B**) Individual estimates and boxplots of growth effects for premature stop variants
 in essential genes (green), variants in noncoding RNA genes (tan), and variants across
-all the noncoding regions shown in (**A**). Four variants are highlighted: two
+all the noncoding regions shown in (**A**). Four noncoding RNA variants are
+highlighted: two
 large-effect variants in *SNR128* and *CDC65* and both individually validated variants
 in *SCR1* (G341A/G342A, red; C324T/C326T/C327T, purple). These colors are used to
 identify the validated variants throughout the figure.
