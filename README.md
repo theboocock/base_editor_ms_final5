@@ -1,79 +1,77 @@
 # ms_final5
 
-The manuscript tree, split from the annotation pipeline.
+Every figure, table and number in the base-editor manuscript, and the manuscript
+itself. `Rscript run_all.R` rebuilds all of it from `data/`.
 
-## The contract
+## Getting the data
 
-**Nothing under `analysis/`, `figures/` or `_scaffolds/` may read a path outside
-this directory.** Every input the paper needs is either
+`data/` is not in git — 232 MB, and not reproducible from this tree. It is on
+Zenodo, [10.5281/zenodo.24613840](https://doi.org/10.5281/zenodo.24613840).
 
-- `data/frozen/`   — built by `freeze/`, from the pipeline side of the split
-- `data/external/` — vendored published data, never regenerated; not in git (47 MB): deposited on Zenodo with `data/frozen/`
+    unzip frozen.zip   -d data/     # data/frozen/   18 tables, 186 MB
+    unzip external.zip -d data/     # data/external/ published inputs, 48 MB
 
-What the deposit contains, with a checksum manifest per source directory, is recorded
-in `_manifest/zenodo_deposit.md` — regenerate it with
-`_manifest/build_zenodo_manifest.py` whenever an input is added or replaced, since
-nothing else in the tree can see `data/` to notice.
+`_manifest/zenodo_deposit.md` lists what should be there, with a checksum manifest
+per directory:
 
-`freeze/` is the *only* code here allowed to reach into the parent repo. Run it
-once when the pipeline changes; after that this tree builds offline.
+    for d in data/external/*/; do ( cd "$d" && md5sum -c --quiet CHECKSUMS ); done
 
-Nothing in this repository enforces the rule automatically; it is maintained by
-review. Paths are the easy half — an external binary resolved by an absolute
-path escapes the tree just as surely, and is not visible to a path check.
+## Install
 
-### The rule is about paths, not packages
+Two sibling R packages, vendored here at pinned commits so this repository is the
+whole dependency:
 
-Self-containment stops at the filesystem. The tree also calls two sibling R
-packages by namespace, and no amount of path checking will tell you they are
-missing:
+    R CMD INSTALL packages/yeastannot packages/yeastedit
 
-| package | what it provides here |
-|---|---|
-| `yeastannot` | general yeast genomics: GO snapshots, the SGD ORF classification, the reference annotation |
-| `yeastedit`  | base-editing mechanism: bystander burden tiers, off-target load, the gene-level fit that carries them |
+`yeastannot` provides general yeast genomics (GO snapshots, the SGD ORF
+classification, the reference annotation); `yeastedit` provides base-editing
+mechanism (bystander burden tiers, off-target load, the gene-level fit). Pins and
+how to refresh them are in `packages/README.md`. Everything else is CRAN or
+Bioconductor; `environment.yml` and `requirements.txt` pin the rest, and
+`base_editor_manifest/containers/` has an Apptainer image of the whole environment.
 
-Both are vendored under `packages/` at a pinned upstream commit, so this repository
-is the whole dependency. Install with
-`R CMD INSTALL packages/yeastannot packages/yeastedit`; see `packages/README.md` for
-the pins and how to refresh them. Everything else is CRAN or Bioconductor.
+## Run
 
-The split between them is the one that matters when deciding where a function
-goes: **`yeastannot` knows nothing about base editors, `yeastedit` knows nothing
-about this manuscript.** A helper that encodes a choice *this paper* made — which
-covariates every adjusted test controls for, say — stays in `_scaffolds/`, so a
-reader can see the paper's methods without installing a dependency.
+    Rscript run_all.R                 # analysis, figures, then knit
+    Rscript run_all.R --no-knit       # stop before the render
+    Rscript run_all.R --figures-only  # skip analysis, rebuild figures and knit
+    Rscript run_all.R --only PAT      # only scripts matching regex PAT
+    Rscript run_all.R --skip PAT      # everything except scripts matching PAT
 
-## Why the split
+`--skip` keeps the existing output of what it skips rather than standing in for it.
+The manuscript still reads those tables, so skipping a script whose `results/`
+directory is empty gives a document with holes, not a shorter run.
 
-In ms_final4, 143 scripts ran and 114 of them read a path outside the manuscript
-tree: 71 into the session cache, the rest into raw data, reference annotation,
-feature tables, and two other analysis trees. The dependency was ~27 GB and the
-boundary between "annotating variants" and "analysing the screen" was not
-expressible. Here it is one directory.
+Output is `manuscript.html`, plus `results/` and `figures_final/`.
 
-The cache tier is narrower than its size suggests. Across the whole tree 97
-scripts read `data/cache`, and 91 of them read one file, `cbe_df.qs`.
+To check a render against the authored document:
 
-## What crosses the line, and what was done about it
-
-| was | now |
-|---|---|
-| session cache, 10 files, 0.7 GB, read by 97 scripts | 8 frozen tables, 162 MB (`freeze/01`) |
-| GFF + txdb under `data/yeast_ref`, read by 9 scripts | the two files vendored, 6.8 MB (`freeze/02`) |
-| 7 feature tables, ~690 MB, for 7 scripts | precomputed extracts (`freeze/03`) |
-| 26 GB 1011-genomes VCF | one frozen zygosity extract, 4.2 MB (`freeze/05`) |
-| glucose arm read from `results/06_fluconazole_081626/` | frozen (`freeze/04`) |
-| `rnafold_ncrna`, `08_plate_imaging` outputs | frozen (`freeze/04`) |
-| published xls/fasta read from repo root | vendored to `data/external/` |
-| `devtools::load_all()` over 85 R/ files | 2 sibling packages, `yeastannot` and `yeastedit` |
+    ./check_against_document.py path/to/draft.pdf
 
 ## Layout
 
-    freeze/        builds data/frozen from the pipeline. Touches the parent repo.
-    data/frozen/   the handoff. Not in git; rebuild with freeze/00_freeze_all.R
-    data/external/ vendored published data. Not in git: Zenodo.
-    _scaffolds/    shared constants and helpers (units, covariates, paths)
-    analysis/      the paper's analyses
-    figures/       one script per figure
-    load_frozen.R  replaces analysis/00_setup/load_data.R
+    run_all.R       builds everything
+    load_frozen.R   opens data/frozen; defines ms_frozen(), ms_external(), ms_results()
+    analysis/       the paper's analyses, by topic
+    figures/        one script per figure
+    _scaffolds/     shared constants and helpers (units, covariates, paths)
+    data/frozen/    the inputs every analysis reads. Not in git
+    data/external/  vendored published data, never regenerated. Not in git
+    freeze/         rebuilds data/frozen from the upstream pipeline
+    packages/       vendored yeastannot and yeastedit
+    manuscript.Rmd  the manuscript; METHODS.Rmd is included from it
+
+## Self-containment
+
+Nothing under `analysis/`, `figures/` or `_scaffolds/` reads a path outside this
+directory. Every input is `data/frozen/` or `data/external/`, which is why a
+Zenodo download plus this repository is enough to rebuild the paper.
+
+`freeze/` is the exception and the only code here that reaches into the upstream
+pipeline repository. You do not need it to rebuild the manuscript; it exists to
+regenerate `data/frozen/` when that pipeline changes.
+
+Nothing enforces this automatically — it is maintained by review, and an external
+binary resolved by an absolute path escapes the tree as surely as a data path does.
+The same goes for the two vendored packages: they are called by namespace, so no
+path check will tell you they are missing.
