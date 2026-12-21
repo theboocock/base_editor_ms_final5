@@ -23,6 +23,10 @@ the whole dependency:
 
     R CMD INSTALL packages/yeastannot packages/yeastedit
 
+Six analysis scripts call them with `::`, so a full run needs both installed.
+`--figures-only` does not: it skips the analysis stage, and no figure script and
+neither `.Rmd` touches either package.
+
 Everything else is CRAN or Bioconductor, pinned in `environment.yml` and
 `requirements.txt`; `base_editor_manifest/containers/` has an Apptainer image of the
 whole environment. `packages/README.md` has the pins and how to refresh them.
