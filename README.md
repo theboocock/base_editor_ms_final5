@@ -18,17 +18,14 @@ per directory:
 
 ## Install
 
-Two sibling R packages, vendored here at pinned commits so this repository is the
-whole dependency:
+Two sibling R packages are vendored here at pinned commits, so this repository is
+the whole dependency:
 
     R CMD INSTALL packages/yeastannot packages/yeastedit
 
-`yeastannot` provides general yeast genomics (GO snapshots, the SGD ORF
-classification, the reference annotation); `yeastedit` provides base-editing
-mechanism (bystander burden tiers, off-target load, the gene-level fit). Pins and
-how to refresh them are in `packages/README.md`. Everything else is CRAN or
-Bioconductor; `environment.yml` and `requirements.txt` pin the rest, and
-`base_editor_manifest/containers/` has an Apptainer image of the whole environment.
+Everything else is CRAN or Bioconductor, pinned in `environment.yml` and
+`requirements.txt`; `base_editor_manifest/containers/` has an Apptainer image of the
+whole environment. `packages/README.md` has the pins and how to refresh them.
 
 ## Run
 
