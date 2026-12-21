@@ -28,17 +28,16 @@ done
 
 ## Installation
 
-The repository includes two custom R packages, `yeastannot` and `yeastedit`, at fixed commits. Install both before running the complete analysis.
+The analyses use two custom R packages, `yeastannot` and `yeastedit`. Install both, at the commits the manuscript was built against, before running the complete analysis.
 
-```bash
-R CMD INSTALL packages/yeastannot packages/yeastedit
+```r
+remotes::install_github("theboocock/yeastannot", ref = "92e20b652e5c4bb70b7e10979ee5eaec3d7bd7eb")
+remotes::install_github("theboocock/yeastedit",  ref = "bb2ac0df51e6881ad5ed17ec5a6abc714527f4c4")
 ```
 
 Neither package is required when running with `--figures-only`.
 
 Additional dependencies and their versions are specified in `environment.yml` and `requirements.txt`. An Apptainer image containing the complete software environment is also available through [base_editor_manifest](https://github.com/theboocock/base_editor_manifest).
-
-Details of the custom package versions are provided in `packages/README.md`.
 
 ## Reproducing the manuscript
 
@@ -83,7 +82,6 @@ To compare the rendered results against a reference manuscript, run the followin
 | `data/frozen/` | Input tables deposited on Zenodo |
 | `data/external/` | Published datasets deposited on Zenodo |
 | `freeze/` | Scripts for regenerating input tables from the upstream pipeline |
-| `packages/` | Local copies of `yeastannot` and `yeastedit` |
 | `manuscript.Rmd` | Manuscript source |
 | `METHODS.Rmd` | Methods section included in the manuscript |
 

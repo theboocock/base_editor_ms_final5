@@ -16,7 +16,7 @@ explains the rules, this file says what is done, what is left, and what will bit
 | dead rows | PASSES — every stratum of every result table is quoted somewhere |
 | knit | **exit 0**, 0 R errors, 0 unresolved citations, 3 `hc` marks (all expected), 9,342,567 bytes |
 | frozen inputs | 18 files, 189 MB — 7 registry tables, every one with a reader |
-| vendored packages | `packages/yeastannot`, `packages/yeastedit`, pinned — see `packages/README.md` |
+| custom packages | installed from GitHub at pinned commits: `yeastannot` 92e20b6, `yeastedit` bb2ac0d — see `README.md` |
 | git | 24 commits, first check-in 2026-10-21; **private remote `theboocock/base_editor_ms_final5`** since 2026-11-10 |
 
 Re-verified 2026-11-10, after the enrichment harmonisation, the reference repair and
