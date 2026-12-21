@@ -28,11 +28,11 @@ done
 
 ## Installation
 
-The analyses use two custom R packages, `yeastannot` and `yeastedit`. Install both, at the commits the manuscript was built against, before running the complete analysis.
+The analyses use two custom R packages, `yeastannot` and `yeastedit`. Install both before running the complete analysis.
 
 ```r
-remotes::install_github("theboocock/yeastannot", ref = "92e20b652e5c4bb70b7e10979ee5eaec3d7bd7eb")
-remotes::install_github("theboocock/yeastedit",  ref = "bb2ac0df51e6881ad5ed17ec5a6abc714527f4c4")
+remotes::install_github("theboocock/yeastannot")
+remotes::install_github("theboocock/yeastedit")
 ```
 
 Neither package is required when running with `--figures-only`.

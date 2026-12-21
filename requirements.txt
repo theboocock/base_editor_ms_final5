@@ -56,11 +56,9 @@ AnnotationDbi                          1.71.1
 GO.db                                  3.22.0
 org.Sc.sgd.db                          3.22.0
 
-## Custom packages          NOT ON CRAN. Install from GitHub at these commits, which
-## are the ones the frozen results were produced against. Pin the ref: installing from
-## a branch, or from a sibling working directory, gives whatever that happens to hold.
-##     remotes::install_github("theboocock/yeastannot", ref = "92e20b652e5c4bb70b7e10979ee5eaec3d7bd7eb")
-##     remotes::install_github("theboocock/yeastedit",  ref = "bb2ac0df51e6881ad5ed17ec5a6abc714527f4c4")
+## Custom packages          NOT ON CRAN. Install from GitHub:
+##     remotes::install_github("theboocock/yeastannot")
+##     remotes::install_github("theboocock/yeastedit")
 ##
 ## yeastannot            Owns the GO annotation: snapshot_go_annotation() builds
 ##                       data/frozen/go_annotation.qs, build_gene2go()/go_terms() read
@@ -106,7 +104,7 @@ org.Sc.sgd.db                          3.22.0
 ## which had been reading the database live and was on nobody's list.
 ##
 ## yeastannot IS a runtime dependency, and it is not on CRAN:
-##     remotes::install_github("theboocock/yeastannot", ref = "92e20b652e5c4bb70b7e10979ee5eaec3d7bd7eb")
+##     remotes::install_github("theboocock/yeastannot")
 
 ## Also required outside R  (run_all.R checks each before it runs the step)
 ##
