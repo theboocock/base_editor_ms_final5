@@ -8,6 +8,8 @@ To reproduce the figures and tables, start with the processed data and run the w
 
 Download these four files from Zenodo into the root of a fresh checkout. The first two contain the processed screen tables and supporting datasets. The other two contain the Sanger traces used to check individual edits. [Download files](https://doi.org/10.5281/zenodo.24613840)
 
+To check the downloads, take `CHECKSUMS` from the same record and run `sha256sum -c --ignore-missing CHECKSUMS` before extracting. It reports `OK` for each file present and ignores the rest of the record.
+
 ```sh
 mkdir -p data/external/sanger
 unzip -q frozen.zip -d data
