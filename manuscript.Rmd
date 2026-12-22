@@ -1825,7 +1825,7 @@ swt <- local({
 ```
 
 We fit trajectories to gRNA abundance over time to estimate the growth effect
-associated with each programmed variant and recovered estimates for
+associated with each programmed variant and obtained estimates for
 `r pf1c(recov["pct_recovered_BE3_screen"]/100)` of the
 `r nf(recov["n_functional_retained"])` targeting guides and
 `r nf(recov["n_rguide_quantified"])` non-targeting controls (see materials and
@@ -2481,7 +2481,9 @@ tallying (screenprep,
 <https://github.com/theboocock/screenfit>), variant annotation (yeastannot,
 <https://github.com/theboocock/yeastannot>), base-editing outcome modelling (yeastedit,
 <https://github.com/theboocock/yeastedit>), colony image quantification (plate-quant,
-<https://github.com/theboocock/plate-quant>), and the analyses and figures of this paper
+<https://github.com/theboocock/plate-quant>), Sanger genotyping primer design
+(primer3-panel, <https://github.com/theboocock/primer3-panel>), and the analyses
+and figures of this paper
 (<https://github.com/theboocock/base_editor_ms_final5>). A manifest repository
 (<https://github.com/theboocock/base_editor_manifest>) specifies the exact commit of
 each software component and provides a workflow to reproduce the analyses and generate
@@ -2527,22 +2529,24 @@ transformations.
 
 ## `r snote_hdr("model")`: sequence model of guide targeting {#note-model}
 
-Because successful cleavage by catalytically active Cas9 is lethal, depletion in
-the parallel screen reports that a guide reached its target. Of the
-`r nf(recov["n_quantified"])` targeting guides quantified there
+To empirically assess gRNA activity, we performed a parallel screen in which the
+gRNA library was transformed into a strain expressing catalytically active Cas9
+and lacking NEJ1. In this genetic background, successful Cas9-mediated cleavage
+is lethal, such that depletion of a gRNA provides a measure of its activity. Of the
+`r nf(recov["n_quantified"])` targeting guides quantified in this screen
 (`r pf1c(recov["pct_quantified"]/100)` of those designed),
-`r nf(recov["n_depleted_Z3"])` depleted (`r pf1c(recov["pct_depleted_Z3"]/100)`;
-*Z* < −3), far more often than the `r nf(recov["n_rguide_quantified"])`
+`r nf(recov["n_depleted_Z3"])` (`r pf1c(recov["pct_depleted_Z3"]/100)`) were depleted
+(*Z* < −3), a substantially higher proportion than among the `r nf(recov["n_rguide_quantified"])`
 non-targeting controls (odds ratio =
 `r cp(sprintf("%.1f", recov["OR_targeting_vs_rguide"]))`, Fisher's exact test,
-*P* `r pfmtc(recov["Fisher_P_targeting_vs_rguide"])`). Adding
-`r nf(recov["n_retained_model"])` further guides that the sequence model below
-predicts to be active gives the `r nf(recov["n_functional_retained"])` retained
-for analysis.
+*P* `r pfmtc(recov["Fisher_P_targeting_vs_rguide"])`). We retained these guides
+along with an additional `r nf(recov["n_retained_model"])` guides predicted to be
+active by the sequence-based model described below, yielding a total of
+`r nf(recov["n_functional_retained"])` guides for downstream analysis.
 
 The bimodal distribution of depletion scores defines a discrete targeting class,
 which we modeled from sequence both to predict targeting for guides not directly
-observed in the time course and to identify the features that drive it. We
+observed in the time course and to identify the features that predict guide functionality. We
 trained a gradient-boosted tree model on `r nf(n_model_features)` features derived
 from the gRNA sequence. The model reached
 AUPRC = `r cp(sprintf("%.3f", auprc_yeast))`, a
@@ -2855,7 +2859,7 @@ reference, non-targeting control guides are shown in both the essential and
 non-essential sub-panels (grey).
 (**B**) Individual estimates and boxplots of growth effects for premature stop variants
 in essential genes (green), variants in noncoding RNA genes (tan), and variants across
-all the noncoding regions shown in (**A**). Four noncoding RNA variants are
+all the noncoding regions shown in (**A**) (blue). Four noncoding RNA variants are
 highlighted: two
 large-effect variants in *SNR128* and *CDC65* and both individually validated variants
 in *SCR1* (G341A/G342A, red; C324T/C326T/C327T, purple). These colors are used to
@@ -3044,7 +3048,7 @@ bins used for sampling.)---",
 noncoding and nonsynonymous variants stratified by gene essentiality.** Depletion rates
 for each noncoding variant subclass were compared with those of nonsynonymous variants in
 essential and non-essential genes of the same essentiality class. Variant counts,
-depletion rates, odds ratios, exact 95% confidence intervals, and Fisher's exact *P*
+depletion rates, odds ratios, exact 95% confidence intervals, and Fisher's exact test *P*
 values are reported for each comparison. *P* values were adjusted using the
 Benjamini–Hochberg procedure across all 12 comparisons.)---",
   gene_scores = r"---(**`r stab_hdr("gene_scores")`. Gene-level effects in galactose.**
@@ -3112,7 +3116,7 @@ knitr::include_graphics("figures_final/supplementary/figS_platform.png")
 @@FENCE@@
 
 **`r sfig_hdr("platform")`. Optimization of base-editor guide expression.**
-Editing efficiency was measured as the percentage of red colonies using a guide predicted to introduce a stop codon in ADE1. Left: comparison of centromeric (CEN) and high-copy (2μm) plasmid backbones, with gRNA expression driven by the SNR52 RNA polymerase III (Pol III) promoter. Right: comparison of the SNR52 Pol III promoter and an SNR52 Pol III–tRNA hybrid promoter, both in a centromeric plasmid backbone. Odds ratios (OR) and P values from Fisher’s exact tests are shown.)---",
+Editing efficiency was measured as the percentage of red colonies using a guide predicted to introduce a stop codon in ADE1. Left: comparison of centromeric (CEN) and high-copy (2μm) plasmid backbones, with gRNA expression driven by the SNR52 RNA polymerase III (Pol III) promoter. Right: comparison of the SNR52 Pol III promoter and an SNR52 Pol III–tRNA hybrid promoter, both tested in the same centromeric plasmid backbone. Odds ratios (OR) and P values from Fisher’s exact tests are shown.)---",
   library_design = r"---(@@FENCE@@{r figS_library_design, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_library_design.png")
 @@FENCE@@
@@ -3124,7 +3128,7 @@ knitr::include_graphics("figures_final/supplementary/figS_guide_model.png")
 @@FENCE@@
 
 **`r sfig_hdr("guide_model")`. Predictive model of guide targeting.**
-(**A**) Depletion *Z* in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the *Z* &lt; −3 call. The x-axis is truncated at *Z* &lt; −30; `r nf(recov[["n_zclip_targeting"]])` targeting guides and `r nf(recov[["n_zclip_control"]])` controls fall beyond it and are excluded from the plotted densities. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline is the AUPRC expected by chance, equal to the prevalence of the positive class. (**C**) The 15 features contributing most to the model, measured in gain (unsigned).)---",
+(**A**) Depletion *Z* in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the *Z* &lt; −3 call. The x-axis is truncated at *Z* &lt; −30; `r nf(recov[["n_zclip_targeting"]])` targeting guides and `r nf(recov[["n_zclip_control"]])` controls fall beyond it and are excluded from the plotted densities. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline is the AUPRC expected by chance, equal to the prevalence of the positive class. (**C**) The 15 features contributing most to the model, measured in gain. The bars are coloured by whether a higher value of the feature predicts a functional or a non-functional guide.)---",
   screen_design = r"---(@@FENCE@@{r figS_screen_design, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_screen_design.png")
 @@FENCE@@
@@ -3154,7 +3158,7 @@ knitr::include_graphics("figures_final/supplementary/figS_power.png")
 @@FENCE@@
 
 **`r sfig_hdr("power")`. Power to detect a fitness effect.**
-Power vs effect size from simulations. Power reaches 50% at `r cp(sprintf("%.1f%%", pwc["delta50_03c_pct_gen"]))` and 80% at `r cp(sprintf("%.1f%%", pwc["delta80_03c_pct_gen"]))` per generation, and varied little across consequence class, essentiality or the number of programmed bases (80% thresholds 2.4 to 2.6% per generation, data not shown).)---",
+Power vs effect size from simulations. Power reaches 50% at `r cp(sprintf("%.1f%%", pwc["delta50_03c_pct_gen"]))` and 80% at `r cp(sprintf("%.1f%%", pwc["delta80_03c_pct_gen"]))` per generation, and varies little across consequence class, essentiality or the number of programmed bases (80% thresholds 2.4 to 2.6% per generation, data not shown).)---",
   validation = r"---(@@FENCE@@{r figS_validation, echo=FALSE, out.width="100%", fig.align="center"}
 knitr::include_graphics("figures_final/supplementary/figS_validation.png")
 @@FENCE@@
