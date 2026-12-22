@@ -2603,8 +2603,8 @@ positions showed an association (*P*~adj~ < 0.05; the exception was position
 positions `r cp(ppc("top_pos"))` (Spearman's *&rho;* = `r cp(ppc("rho_max"))` to
 `r cp(ppc("rho_min"))`, all *P*~adj~ `r pbare(as.numeric(ppc("p_worst")))`)
 (`r sfig("bystander", "B")`). We
-represented off-window cytosines using counts in three tiers: high {10, 16}, medium
-{3, 9, 11, 12}, and low {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
+modeled off-window cytosines as separate counts for three groups of positions:
+{10, 16}, {3, 9, 11, 12}, and {1, 2, 13, 14, 15, 17, 18, 19, 20}. Allowing separate coefficients
 for these groups improved model fit for nonsynonymous variants relative to pooling all
 off-window cytosines into a single count (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_single"))`)
 or excluding cytosines in the third group (&Delta;AIC = `r cp(bmc("dAIC_3tier_vs_high_other"))`).

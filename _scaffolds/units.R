@@ -1,7 +1,7 @@
 ## ms_final4: the hours-per-generation conversion, in one place.
 ##
 ## The measured primitive is `estimate`, a per-HOUR natural-log rate from fitting
-## guide abundance against sampling time. Reporting a selection coefficient per
+## guide abundance against sampling time. Reporting a growth rate per
 ## GENERATION requires multiplying by the generation time in hours:
 ##
 ##     s_per_gen = estimate * HOURS_PER_GENERATION
@@ -32,8 +32,8 @@
 ##
 ## The glucose arm has its own constant. HOURS_PER_GENERATION above is galactose and
 ## only galactose. GLUafterGAL is a glucose arm, so converting it with 2.8 expresses a
-## glucose effect per galactose generation, which is not a selection coefficient in that
-## condition. HOURS_PER_GENERATION_GLU = 2.4 is used for that arm instead.
+## glucose effect per galactose generation, which is not a per-generation growth rate in
+## that condition. HOURS_PER_GENERATION_GLU = 2.4 is used for that arm instead.
 ##
 ## Where 2.4 comes from. plate_reader_analyses cbe_control_gal, which carries Cas9
 ## (no deaminase), CBE and ABE six wells each in glucose AND in galactose on one plate,
@@ -68,13 +68,13 @@
 ## Usage:
 ##   source("_scaffolds/units.R")
 ##   pct_per_gen(estimate)        # % per generation, GALACTOSE arm
-##   s_per_gen(estimate)          # selection coefficient per generation, GALACTOSE arm
+##   s_per_gen(estimate)          # growth rate per generation, GALACTOSE arm
 ##   pct_per_gen_glu(estimate)    # the same for the GLUafterGAL arm
 
 HOURS_PER_GENERATION     <- 2.8
 HOURS_PER_GENERATION_GLU <- 2.4
 
-#' Selection coefficient per generation from the per-hour log rate.
+#' Per-generation growth rate from the per-hour log rate.
 s_per_gen <- function(x) x * HOURS_PER_GENERATION
 
 #' Per-generation effect as a PERCENTAGE.
