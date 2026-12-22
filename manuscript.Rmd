@@ -2058,8 +2058,8 @@ nonsynonymous variants in these genes (`r ncvs_pct("promoter_0_250")` versus
 either essential or non-essential genes significantly exceeded the corresponding
 nonsynonymous depletion rate (`r stab("nc_vs_nonsyn")`).
 
-Depleted intronic variants were strongly concentrated at canonical splice signals
-(conserved sequence elements required for accurate intron removal). These sites accounted for only
+Depleted intronic variants were strongly concentrated at canonical splice signals,
+the conserved sequence elements required for accurate intron removal. These sites accounted for only
 `r cp(nn["intron_splice_share_all"])`% of all measured intronic variants but
 `r cp(nn["intron_atsplice_frac"])`% of depleted intronic variants
 (fold enrichment = `r cp(nn["intron_splice_fold"])`, Fisher's exact test,
@@ -2489,7 +2489,7 @@ the manuscript from the deposited count tables. The software environment used fo
 analyses was deposited alongside the data on Zenodo as an Apptainer image.
 
 Strains and
-plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding author on request.
+plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding authors on request.
 
 
 # Supplementary analyses
@@ -2550,17 +2550,18 @@ AUPRC = `r cp(sprintf("%.3f", auprc_yeast))`, a
 class-prevalence baseline (`r cp(sprintf("%.3f", auprc_base))`) and exceeding
 Rule Set 3 [@deweirdt_2022], a widely used efficiency predictor trained on human-cell
 data (`r cp(sprintf("%.3f", auprc_rs3))`), indicating that mammalian-trained models do
-not fully capture the determinants of guide targeting in yeast. Shapley additive
-explanations of the fitted model revealed that guide failure was most consistently
-predicted by high thymine content, whereas sequence features that interrupt homopolymer
-runs, such as TA dinucleotides, predicted successful targeting, consistent with premature
-RNA polymerase III termination at poly-T tracts truncating the guide transcript [@konstantakos_2022].
+not fully capture the determinants of guide targeting in yeast. SHAP analysis identified
+high thymine content as the most consistent predictor of guide failure, whereas TA
+dinucleotides predicted successful targeting. The association between thymine content and
+guide failure may reflect premature transcription termination by RNA polymerase III at
+poly-T tracts [@konstantakos_2022].
 
 ## `r snote_hdr("bystander")`: sensitivity of our results to guide-level features {#note-bystander}
 
-Measured variant effects could depend on guide-level editing features as well as the
-intended variant. Base-editing efficiency varies among guides, and additional edits can
-occur within the canonical window, outside that window, or at off-target genomic sites. We
+Measured growth effects may reflect both the biological consequences of the intended
+variant and guide-specific differences in editing. Base-editing efficiency varies among
+guides, and additional edits can occur within the canonical window, outside that window,
+or at off-target genomic sites. We
 first assessed whether these features were associated with measured variant effects and
 determined how to represent them as covariates. We then included all four features in
 downstream sensitivity analyses to assess whether accounting for them altered our
