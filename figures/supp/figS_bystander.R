@@ -16,11 +16,11 @@
 ## 06_class_comparison) was dropped: it was cited nowhere, and it plotted a
 ## counterfactual rate computed by zeroing the burden, which is the kind of
 ## adjusted rate ms_final4 does not report.
-## Output: figures_final/supplementary/figS_bystander.png
+## Output: the manuscript-numbered bystander figure in figures_final/supplementary/.
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(cowplot) })
-FIG <- file.path("figures_final", "supplementary")
 
 th <- theme_classic(base_size = 10) +
   theme(axis.text = element_text(colour = "black"),
@@ -105,5 +105,5 @@ p_C <- ggplot(pp, aes(position, spearman)) + win +
 ## `fig. S9B` in the text means this A, and every `fig. S9C` means this B.
 fig <- plot_grid(p_B, p_C, labels = c("A", "B"), label_size = 13, nrow = 1,
                  rel_widths = c(1, 1.1))
-ggsave(file.path(FIG, "figS_bystander.png"), fig, width = 7.8, height = 3.4,
+ggsave(supp_figure_path("bystander"), fig, create.dir = TRUE, width = 7.8, height = 3.4,
        dpi = 300, device = ragg::agg_png)

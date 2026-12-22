@@ -33,9 +33,10 @@
 ## illustration of it.
 ##
 ## Run:  source("figures/supp/figS_scr1_conservation.R")
-## Out:  figures_final/supplementary/figS_scr1_conservation.png
+## Output: the manuscript-numbered scr1_conservation figure in figures_final/supplementary/.
 
 source("figures/_setup.R")
+source("figures/supplementary.R")
 ## _lib/scr1.R holds the scR1 constants, the palette and scr1_variant_names(), which the
 ## alignment panel calls. They used to sit at the top of fig2D_scr1_map.R, so this figure
 ## sourced a 279-line panel it never draws just to reach them. The logo files hold the
@@ -67,7 +68,7 @@ widths  <- rep(1/12, 12)
 heights <- c(1.7, 1.7) / 9
 
 figS_scr1_conservation <- compose(
-  panels, layout, heights, out = "supplementary/figS_scr1_conservation", width = 9.0,
+  panels, layout, heights, out = supp_figure_stem("scr1cons"), width = 9.0,
   widths = widths, tag_size = 12, png_device = ragg::agg_png, align = FALSE,
   panel_names = c(A = "figS_scr1_alignment",
                   B = "figS_srp54_alignment",

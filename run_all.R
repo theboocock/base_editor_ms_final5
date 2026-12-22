@@ -246,9 +246,8 @@ ANALYSIS <- c(
 )
 
 ## -- 2. figures -------------------------------------------------------------
-## The supplementary-figure scripts live HERE, beside the main ones -- they draw, so
-## they belong in figures/, not under analysis/. Each is named after the artifact it
-## writes, so figS_platform.R makes figS_platform.png and there is nothing to look up.
+## Supplementary plot scripts keep descriptive names. Their PNG filenames use
+## the manuscript order defined in figures/supplementary.R.
 ## Dropped on the way: 09_effect_size_by_class and 10_noncoding_predictors, whose keys
 ## are absent from supp_figs in manuscript.Rmd, so nothing includes them.
 SUPP_FIGS <- sort(list.files("figures/supp", pattern = "[.]R$", full.names = TRUE))

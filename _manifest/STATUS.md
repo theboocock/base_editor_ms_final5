@@ -370,12 +370,10 @@ argument is a variable. Anything built on a variable root is still unchecked.
 
 ### Where the chromatograms now go
 
-`09_sanger_chromatograms.R` writes its per-target PNGs to
-`figures_final/supplementary/chromatograms/` instead of ms_final4's `plots/`, beside the
-`figS_sanger_traces.pdf` they compose — together they are the `sanger_traces.zip` the
-supplement offers at `manuscript.Rmd:3261`. Its trace cache moved to
-`results/11_validation_panel/05_sanger_genotyping/traces/`, which is what `figS_ipl1`
-panel C reads.
+`09_sanger_chromatograms.R` writes per-target PNGs to
+`figures_final/supplementary/chromatograms/` and caches the IPL1 traces under
+`results/11_validation_panel/05_sanger_genotyping/traces/`. The raw traces cited
+in Tables S8 and S16 are packaged separately by `12_trace_archive.R`.
 
 ### Seven diagnostic plots were dropped, not repointed
 

@@ -1,11 +1,10 @@
-## Trace chromatograms over the protospacer, one panel per colony, one PNG per
-## target, plus a single multi-page PDF carrying every target for the supplement.
+## Trace chromatograms over the protospacer, one panel per colony and one PNG per target.
 ##
 ## ms_final4: ported from ms_final3, where the PNGs that were sitting in
 ## ms_final4/plots/ had been copied from. That copy was 14 targets; APC11_2 and
 ## YRB1_2 had no trace figure at all. Every colony in per_colony_calls.csv is drawn
 ## here, so the trace set and the genotype calls cannot disagree about which colonies
-## exist: the script stops if a target in the calls table produces no page.
+## exist: the script stops if a target in the calls table produces no PNG.
 ##
 ## Every trace is resampled onto a shared protospacer-position axis by
 ## interpolating between called peak centres. Raw scan coordinates differ from
@@ -20,10 +19,8 @@ suppressMessages({
   library(BSgenome.Scerevisiae.UCSC.sacCer3)
 })
 
-## The vendored traces, see 05. The per-target PNGs sit beside the multi-page PDF they
-## compose, which is where a reader of the figures looks. NEITHER IS DEPOSITED: the
-## supplement offers the .ab1 files themselves, as table_S8_sanger_traces.zip, built by
-## 12_trace_archive.R. These renderings are for the figures only.
+## The per-target PNGs are diagnostic. 12_trace_archive.R assembles the separate
+## table_S8_sanger_traces.zip deposit from the raw .ab1 files.
 AB1_ROOT <- ms_external("sanger", "ab1")
 RES_DIR  <- ms_results("11_validation_panel", "05_sanger_genotyping")
 PLOT_DIR <- file.path(.MS5_ROOT, "figures_final", "supplementary", "chromatograms")
@@ -165,7 +162,7 @@ if (!setequal(targets, unique(col$label)))
   stop("[09] the sample sheet and per_colony_calls.csv disagree on which targets exist: ",
        paste(symdiff <- setdiff(union(targets, col$label),
                                 intersect(targets, col$label)), collapse = ", "))
-PAGES <- list()   # collected for the combined supplementary PDF
+colonies_drawn <- integer()
 for (lab in targets) {
   tg <- geom(lab)
   rows <- sheet[sheet$label == lab, ]
@@ -199,8 +196,7 @@ for (lab in targets) {
   ## What the supplement deposits is not written here. manuscript.Rmd promises the raw
   ## traces for all colonies, and those are the .ab1 files, selected and given a
   ## manifest by 12_trace_archive.R as table_S8_sanger_traces.zip. The per-target PNGs
-  ## and the multi-page PDF written below are renderings for the figures and are not
-  ## deposited at all; they are still produced for EVERY target.
+  ## provide a visual check for every target.
   ## qs2, not saveRDS: it is what data/frozen and every other cache in the tree use,
   ## it round-trips this object identically, and it is 58% of the size.
   TRACE_CACHE_LABELS <- "IPL1"
@@ -245,28 +241,13 @@ for (lab in targets) {
   nrw <- ceiling(length(unique(D$colony)) / 2)
   ggsave(file.path(PLOT_DIR, paste0("chromatogram_", lab, ".png")),
          p, width = 11, height = max(3, 1.7 * nrw), dpi = 200, limitsize = FALSE)
-  PAGES[[lab]] <- list(plot = p, h = max(3, 1.7 * nrw), n = length(unique(D$colony)))
+  colonies_drawn[lab] <- length(unique(D$colony))
   cat("wrote", lab, "-", length(unique(D$colony)), "colonies\n")
 }
 
-missing <- setdiff(targets, names(PAGES))
+missing <- setdiff(targets, names(colonies_drawn))
 if (length(missing))
-  stop("[09] no trace page produced for: ", paste(missing, collapse = ", "))
+  stop("[09] no trace PNG produced for: ", paste(missing, collapse = ", "))
 
-## ---- combined supplementary PDF -----------------------------------------------
-## One page per target, in panel order rather than alphabetical, so the traces run in
-## the same order as every other validation-panel table. Pages keep their own height
-## because targets carry 5 to 8 colonies; a fixed page would letterbox the short ones.
-ord <- pnl$label[order(pnl$panel_order)]
-ord <- c(intersect(ord, names(PAGES)), setdiff(names(PAGES), ord))
-OUT_PDF <- file.path(.MS5_ROOT, "figures_final", "supplementary",
-                     "figS_sanger_traces.pdf")
-dir.create(dirname(OUT_PDF), showWarnings = FALSE, recursive = TRUE)
-grDevices::cairo_pdf(OUT_PDF, width = 11, height = 9, onefile = TRUE)
-for (lab in ord) print(PAGES[[lab]]$plot)
-invisible(grDevices::dev.off())
-
-cat(sprintf("\n%d targets, %d colonies drawn\n", length(PAGES),
-            sum(vapply(PAGES, `[[`, numeric(1), "n"))))
+cat(sprintf("\n%d targets, %d colonies drawn\n", length(colonies_drawn), sum(colonies_drawn)))
 cat("chromatograms in", PLOT_DIR, "\n")
-cat("combined supplement:", OUT_PDF, "\n")

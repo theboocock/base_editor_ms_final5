@@ -11,13 +11,11 @@
 ## before the screen is consulted. It belongs beside the result rather than inside it.
 ##
 ## Run:  source("figures/supp/figS_gal_condition.R")
-## Out:  figures_final/supplementary/figS_gal_condition.png
+## Output: the manuscript-numbered gal_condition figure in figures_final/supplementary/.
 
 source("figures/_setup.R")
+source("figures/supplementary.R")
 source(panel("figS_gal_condition"))
-
-OUT <- file.path("figures_final", "supplementary")
-dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
 ## 8.6 x 2.5: six facets in one row, each about 1.3 in wide. Both axes carry the same
 ## 35-point range, so the height is set to make a point take the same number of inches
@@ -27,6 +25,6 @@ dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 ## evaluates its `plot` argument, so passing figS_gal_condition() inline left a blank
 ## 2580x750 PNG on disk whenever the panel errored -- a failed figure that looks built.
 p <- figS_gal_condition()
-ggsave(file.path(OUT, "figS_gal_condition.png"), p,
+ggsave(supp_figure_path("gal_condition"), p, create.dir = TRUE,
        width = 8.6, height = 2.5, dpi = 300, bg = "white", device = ragg::agg_png)
-message("[figures] figS_gal_condition -> ", OUT)
+message("[figures] saved ", supp_figure_path("gal_condition"))

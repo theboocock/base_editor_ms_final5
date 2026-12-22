@@ -5,14 +5,14 @@
 ##   B: per-class Pearson r among all replicate pairs (stops highest).
 ##   C: sign agreement rises with signal — all pairs vs either-guide-significant.
 ##   D: unique-edit counts by consequence after effect-independent collapse.
-## Output: figures_final/supplementary/figS_reproducibility.png
+## Output: the manuscript-numbered reproducibility figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot)
 })
-FIG  <- file.path("figures_final", "supplementary")
 RES  <- ms_results("02_screen_design", "03_gedit_reproducibility")
 
 ## consequence palette, consistent with Figure 2 (Set2 family)
@@ -130,6 +130,6 @@ for (nm in names(panels)) {
 ## The figure is now the single hexbin, so it carries no panel letter: a lone "A" on a
 ## one-panel figure invites a reader to look for the B that is not there.
 fig <- p_A
-ggsave(file.path(FIG, "figS_reproducibility.png"), fig, width = 3.9, height = 3.4,
+ggsave(supp_figure_path("reproducibility"), fig, create.dir = TRUE, width = 3.9, height = 3.4,
        dpi = 300, device = ragg::agg_png)
-cat(sprintf("saved reproducibility supp figure to %s/figS_reproducibility.png\n", FIG))
+cat(sprintf("saved reproducibility supp figure to %s\n", supp_figure_path("reproducibility")))

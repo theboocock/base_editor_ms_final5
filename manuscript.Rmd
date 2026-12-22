@@ -1033,13 +1033,8 @@ pboth <- function(p1, p2) {
 # of the document and stops the render if the caption order and the assigned
 # numbers disagree, so that mistake cannot ship silently.
 supp_notes <- c("platform", "model", "bystander")
-supp_figs <- c(
-  "platform", "library_design", "guide_model", "screen_design", "reproducibility",
-  "external", "volcano", "power", "validation", "hdr",
-  "bystander", "offtarget", "ptc_position", "effectdist", "predictor_auroc", "ipl1",
-  "scr1cons", "genescore",
-  "gal_condition"
-)
+source("figures/supplementary.R")
+supp_figs <- names(supp_figure_stems)
 main_figs <- c("screen", "scr1", "ung1", "condition", "mating")
 ## Main-text tables. Numbered by first mention like everything else, but unlike the
 ## supplementary tables these are rendered IN the document, so they have a caption block
@@ -1872,7 +1867,7 @@ growth effect of the intended variant could in principle influence these measure
 including predicted editing efficiency [@pallaseni_2022], multiple cytosines within the
 editing window [@komor_2016], low-frequency cytosine editing outside the canonical
 window [@pallaseni_2022], and potential off-target activity [@kim_2017]. We performed
-sensitivity analyses with these features as covariates and found no changes in the
+sensitivity analyses adjusting for guide-level features and found no changes in the
 direction or significance of the findings presented below
 (`r sfigs("bystander", "offtarget")`, **`r snote("bystander")`**).
 
@@ -2504,11 +2499,11 @@ w_prom   <- wet |> filter(grepl("tRNA promoter", comparison))
 ```
 
 Building on our previous implementation of base editing in yeast
-[@schubert_2022], we integrated BE3, a catalytically impaired Cas9 fused to a
-cytidine deaminase that converts cytosine to thymine within a defined editing
-window spanning positions 4 through 8 from the 5′ end of the gRNA, into the
-modular cloning (MoClo) yeast toolkit, enabling rapid assembly of plasmid
-components (`r mfig("screen", "A")`). We constructed a stable centromeric plasmid
+[@schubert_2022], we adapted the modular cloning (MoClo) yeast toolkit
+[@lee_2015] to assemble plasmids carrying BE3 [@komor_2016]
+(`r mfig("screen", "A")`). BE3 contains a catalytically impaired Cas9 fused
+to a cytidine deaminase and converts cytosines to thymines within an editing
+window spanning positions 4 through 8 from the 5′ end of the gRNA. We constructed a stable centromeric plasmid
 harbouring BE3 under a galactose-inducible promoter and systematically
 evaluated plasmid copy number and gRNA expression architecture on editing
 efficiency, using an *ADE1*-targeting guide that yields red colonies upon
@@ -2565,10 +2560,8 @@ poly-T tracts [@konstantakos_2022].
 Measured growth effects may reflect both the biological consequences of the intended
 variant and guide-specific differences in editing. Base-editing efficiency varies among
 guides, and additional edits can occur within the canonical window, outside that window,
-or at off-target genomic sites. We
-first assessed whether these features were associated with measured variant effects and
-determined how to represent them as covariates. We then included all four features in
-downstream sensitivity analyses to assess whether accounting for them altered our
+or at off-target genomic sites. We assessed how these features were associated with
+measured variant effects and used guide-level covariates to test the sensitivity of our
 conclusions.
 
 **Predicted editing efficiency.** We predicted editing activity using FORECasT-BE, a
@@ -2622,13 +2615,17 @@ variants, the odds ratio was `r cp(sprintf("%.3f", otcls("OR_loose", "nonsynonym
 (*P* `r pfmtc(otcls("p_loose", "nonsynonymous"))`); in the other three classes, guides with
 potential off-target sites were significantly less likely to be depleted (odds ratios =
 `r cp(sprintf("%.2f", otcls("below_min")))`&ndash;`r cp(sprintf("%.2f", otcls("below_max")))`,
-all BH-adjusted *P* &le; `r pbare(otcls("below_q_worst"))`, `r sfig("offtarget")`). We
-nevertheless included predicted off-target potential in the sensitivity analyses to
-maintain a consistent covariate set.
+all BH-adjusted *P* &le; `r pbare(otcls("below_q_worst"))`, `r sfig("offtarget")`).
 
-We repeated the reported analyses with these features as covariates using the same
-observations and variant callset. Paired estimates are reported without and with
-covariates, respectively, and the *P* value for each pair is from the model with covariates.
+The sensitivity models adjusted for predicted editing activity, the number of
+cytosines in the canonical window, three off-window cytosine counts, and two
+indicators of potential off-target editing. One indicator marked an additional
+exact seed-plus-PAM match, and the other marked an additional PAM-compatible
+site with up to three spacer mismatches. Models omitted covariates that were
+constant in the subset being analysed, such as the in-window count for guides
+with a single cytosine in that window. Paired estimates use the same observations
+and are reported without and with covariates, respectively. Where only one
+*P* value is reported for a pair, it is from the adjusted model.
 
 **Variant effects depend on gene essentiality and functional consequence.** We incorporated the covariates into models of class-specific depletion rates and
 comparisons among classes. We did not adjust the comparison with non-targeting
@@ -2670,8 +2667,8 @@ assessed retained their direction and statistical significance.
   significant with the covariates added (&chi;&sup2; = `r cp(c1dv["interaction_chisq_cov"])`,
   `r cp(c1dv["interaction_df_cov"])` df, *P*
   `r pfmtc(as.numeric(c1dv["interaction_p_cov"]))`).
-- *Frequency of depletion among nonsynonymous versus synonymous variants.* Adding the
-  covariates reduced the pooled odds ratio from
+- *Frequency of depletion among nonsynonymous versus synonymous variants.*
+  Adjustment reduced the pooled odds ratio from
   `r cp(sprintf("%.2f", synrb("all guides", "pooled", "or")))` to
   `r cp(sprintf("%.2f", synrb("all guides", "pooled", "or_cov")))` (*P*
   `r pfmtc(synrb("all guides", "pooled", "p_cov"))`), and by a similar proportion within
@@ -2683,17 +2680,13 @@ assessed retained their direction and statistical significance.
   The same contrast was computed on the
   `r nf(synrb("single canonical C", "pooled", "n_syn") + synrb("single canonical C", "pooled", "n_nonsyn"))`
   variants whose guide carries a single editable cytosine in the canonical window.
-  Here adjustment left the odds ratio where it
-  started: pooled `r cp(sprintf("%.2f", synrb("single canonical C", "pooled", "or")))` to
+  The odds ratios changed little after adjustment: pooled `r cp(sprintf("%.2f", synrb("single canonical C", "pooled", "or")))` to
   `r cp(sprintf("%.2f", synrb("single canonical C", "pooled", "or_cov")))` (*P*
   `r pfmtc(synrb("single canonical C", "pooled", "p_cov"))`), essential
   `r cp(sprintf("%.2f", synrb("single canonical C", "essential", "or")))` to
   `r cp(sprintf("%.2f", synrb("single canonical C", "essential", "or_cov")))`, and
   non-essential `r cp(sprintf("%.2f", synrb("single canonical C", "non-essential", "or")))` to
   `r cp(sprintf("%.2f", synrb("single canonical C", "non-essential", "or_cov")))`.
-  The in-window edit count is the one covariate that leaves the model under this
-  restriction, the off-window burden tiers and predicted activity remaining estimable,
-  and the shrinkage leaves with it.
 - *Magnitude of nonsynonymous versus synonymous effects.* The ratio of median growth
   effects decreased from
   `r cp(sprintf("%.2f", medadj("all guides", "unadjusted", "fold_implied")))`-fold to
@@ -3079,7 +3072,8 @@ introducing W33\* and the other introducing a synonymous substitution in the adj
 codon. The nucleotide called at each of the four programmed positions is reported
 alongside the reference sequence (TTCC). All edited colonies carried the intended
 sequence, and both untransformed controls retained the wild-type sequence. No additional
-sequence differences were detected across the amplicon. The traces are in
+differences from the reference were detected at high-quality positions scored outside the
+four programmed positions and the read-end margins. The traces are in
 `table_S16_sanger_traces.zip`.)---",
   natural_variants = r"---(**`r stab_hdr("natural_variants")`. Naturally occurring
 variants with significant effects.** The table includes
@@ -3112,116 +3106,116 @@ for (k in .order("stab", supp_tabs))
 ## then anything never cited, which .ref_check() reports.
 supp_captions <- list(
   platform = r"---(@@FENCE@@{r figS_platform, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_platform.png")
+knitr::include_graphics(supp_figure_path("platform"))
 @@FENCE@@
 
 **`r sfig_hdr("platform")`. Optimization of base-editor guide expression.**
 Editing efficiency was measured as the percentage of red colonies using a guide predicted to introduce a stop codon in ADE1. Left: comparison of centromeric (CEN) and high-copy (2μm) plasmid backbones, with gRNA expression driven by the SNR52 RNA polymerase III (Pol III) promoter. Right: comparison of the SNR52 Pol III promoter and an SNR52 Pol III–tRNA hybrid promoter, both tested in the same centromeric plasmid backbone. Odds ratios (OR) and P values from Fisher’s exact tests are shown.)---",
   library_design = r"---(@@FENCE@@{r figS_library_design, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_library_design.png")
+knitr::include_graphics(supp_figure_path("library_design"))
 @@FENCE@@
 
 **`r sfig_hdr("library_design")`. Guide-library design.**
 (**A**) Composition of the targeting library by designed variant type. (**B**) Guides per gene across the `r nf(gcov["n_genes_in_feature_verified"])` verified ORFs, showing tiling density (dashed line, median; genes with more than 200 guides are collected in the final bin). (**C**) Predicted number of cytosines edited for every guide in our array. (**D**) The same edit multiplicity split by variant class; synonymous guides are almost all single-cytosine, whereas noncoding guides carry the most multi-cytosine edits. (**E**) Saturation of the cytosine base-editable target space. This panel shows the fraction of guides in our targeting library compared to the total number of possible NGG PAM sites carrying a cytosine in the editing window (protospacer positions 4–8))---",
   guide_model = r"---(@@FENCE@@{r figS_guide_model, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_guide_model.png")
+knitr::include_graphics(supp_figure_path("guide_model"))
 @@FENCE@@
 
 **`r sfig_hdr("guide_model")`. Predictive model of guide targeting.**
 (**A**) Depletion *Z* in the parallel Cas9 screen, for targeting guides against non-targeting controls. The dashed line is the *Z* &lt; −3 call. The x-axis is truncated at *Z* &lt; −30; `r nf(recov[["n_zclip_targeting"]])` targeting guides and `r nf(recov[["n_zclip_control"]])` controls fall beyond it and are excluded from the plotted densities. (**B**) Average precision (AUPRC) of our guide-targeting model (yeast XGB) compared to other predictors of guide activity (Rule set 3, Rule set 1, CRISPRater). The class baseline is the AUPRC expected by chance, equal to the prevalence of the positive class. (**C**) The 15 features contributing most to the model, measured in gain. The bars are coloured by whether a higher value of the feature predicts a functional or a non-functional guide.)---",
   screen_design = r"---(@@FENCE@@{r figS_screen_design, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_screen_design.png")
+knitr::include_graphics(supp_figure_path("screen_design"))
 @@FENCE@@
 
 **`r sfig_hdr("screen_design")`. Screen design and library complexity.**
 (**A**) Culture schedule. The library was transformed at 60× coverage and recovered in selective medium containing glucose. Cultures were back-diluted every 24 h and sampled for DNA extraction before induction (T0). Cultures were then grown in selective medium containing 3% glycerol and subsequently induced in selective medium containing 2% galactose, with samples collected every 24 h for four days (T1–T4). One time course is shown; the entire experiment was performed independently twice. (**B**) Number of independent barcoded lineages per guide, representing independently transformed cells carrying the same gRNA. (**C**) Library representation before induction, measured as the number of unique molecular identifiers (UMIs) recovered per guide at T0.)---",
   reproducibility = r"---(@@FENCE@@{r figS_reproducibility, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_reproducibility.png")
+knitr::include_graphics(supp_figure_path("reproducibility"))
 @@FENCE@@
 
 **`r sfig_hdr("reproducibility")`. Concordance of variant effect estimates across guides.**
 Pairwise comparisons of effect estimates for the `r nf(repro_n_rep)` variants programmed by two or more independent guides targeting the same edit, across all replicate pairs.)---",
   external = r"---(@@FENCE@@{r figS_external, echo=FALSE, out.width="80%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_external.png")
+knitr::include_graphics(supp_figure_path("external"))
 @@FENCE@@
 
 **`r sfig_hdr("external")`. Agreement with a published screen.**
 Per-guide effect estimates from this screen plotted against log~2~ fold changes measured in a published screen of guides introducing premature stop codons in essential genes [@schubert_2022]. Color indicates the number of guides per hexagonal bin. The dashed line indicates the least-squares fit.)---",
   volcano = r"---(@@FENCE@@{r figS_volcano, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_volcano.png")
+knitr::include_graphics(supp_figure_path("volcano"))
 @@FENCE@@
 
 **`r sfig_hdr("volcano")`. Measured effect against significance for every scored guide.**
 All `r nf(abs_nums["n_guides_scored"])` guide estimates in the galactose induction timecourse, coloured by direction at FDR &lt; 0.05 (grey, not significant; dashed line, FDR = 0.05). FDR is floored at 10-40. Ringed and labelled points are the variants reconstructed individually; diamonds mark the variants re-made by CRISPR-directed homologous recombination, shaded by the strength of their base-editing call.)---",
   power = r"---(@@FENCE@@{r figS_power, echo=FALSE, out.width="55%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_power.png")
+knitr::include_graphics(supp_figure_path("power"))
 @@FENCE@@
 
 **`r sfig_hdr("power")`. Power to detect a fitness effect.**
 Power vs effect size from simulations. Power reaches 50% at `r cp(sprintf("%.1f%%", pwc["delta50_03c_pct_gen"]))` and 80% at `r cp(sprintf("%.1f%%", pwc["delta80_03c_pct_gen"]))` per generation, and varies little across consequence class, essentiality or the number of programmed bases (80% thresholds 2.4 to 2.6% per generation, data not shown).)---",
   validation = r"---(@@FENCE@@{r figS_validation, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_validation.png")
+knitr::include_graphics(supp_figure_path("validation"))
 @@FENCE@@
 
 **`r sfig_hdr("validation")`. Individual-variant validation.**
-(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates compared to the screen estimate. (**C**) Sanger genotyping outcome per target: the fraction of colonies carrying the complete programmed haplotype, a partial or mixed edit, or no edit.)---",
+(**A**) Per-generation growth rate of individually reconstructed strains during galactose induction, against the pooled screen estimate. Each strain is contrasted against a control that carries the base editor. Fill marks agreement in direction; shape marks the stricter criterion that the confidence interval also excludes zero. (**B**) Colony formation on inducing relative to non-inducing plates compared to the screen estimate. The panel reports Pearson’s correlation. (**C**) Sanger genotyping outcomes by target, showing the fractions of colonies with complete edits, partial edits, mixed genotypes, transversions, or wild-type sequence.)---",
   hdr = r"---(@@FENCE@@{r figS_hdr, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_hdr.png")
+knitr::include_graphics(supp_figure_path("hdr"))
 @@FENCE@@
 
 **`r sfig_hdr("hdr")`. Orthogonal reconstruction by homologous recombination.**
-(**A**) Fraction of variants whose reconstructed effect agreed in direction with the base-editing call, by effect-size bin. Bars, exact binomial 95% intervals; n per bin on the axis. (**B**) Fraction independently significant at q &lt; 0.05 (coloured bars, 95% intervals) inside the fraction reaching a nominal one-sided P &lt; 0.05 (pale bars). (**C**) Effects of variants re-made from a repair template using CRISPR-directed homologous recombination (y-axis) compared to those obtained from our pooled base-editor screen (x-axis).)---",
+(**A**) Fraction of variants whose reconstructed effect agreed in direction with the base-editing call, by effect-size bin. Error bars show exact binomial 95% intervals. The axis labels give the number of variants in each bin. (**B**) Fraction of all variants in each bin that agreed in direction and met either the adjusted threshold (*q* &lt; 0.05, coloured bars) or the nominal one-sided threshold (*P* &lt; 0.05, pale bars). Error bars show exact binomial 95% intervals for the coloured bars. (**C**) HDR reconstruction effects (y-axis) versus pooled base-editor screen effects (x-axis). Triangles mark variants with a nominal one-sided *P* &lt; 0.05 in the HDR assay.)---",
   bystander = r"---(@@FENCE@@{r figS_bystander, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_bystander.png")
+knitr::include_graphics(supp_figure_path("bystander"))
 @@FENCE@@
 
 **`r sfig_hdr("bystander")`. Effects of predicted editing efficiency and potential bystander edits on guide depletion.**
 (**A**) Depletion increased across quartiles of predicted base-editor activity for guides introducing premature stop codons in essential genes, for which the intended edit was likely lethal. (**B**) Association between cytosines outside the canonical editing window and measured growth effects. For guides with a single cytosine in the canonical editing window predicted to introduce a synonymous variant, bars show the Spearman correlation between the presence of a cytosine at each protospacer position and the measured growth effect. Colors indicate the three groups of positions included as separate bystander-burden covariates in the model (high, positions 10 and 16; medium, positions 3, 9, 11, and 12; low, all remaining positions outside the editing window). The shaded region indicates the canonical editing window (positions 4–8), which was excluded from the analysis.)---",
   offtarget = r"---(@@FENCE@@{r figS_offtarget, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_offtarget.png")
+knitr::include_graphics(supp_figure_path("offtarget"))
 @@FENCE@@
 
 **`r sfig_hdr("offtarget")`. Predicted off-target editing potential does not inflate depletion.**
 (**A**) Number of putative off-target genomic sites per guide, defined as sites with up to three mismatches to the protospacer and an NGG or NAG PAM. Of all guides, 83.5% have no putative off-target sites. (**B**) Percentage of variants called depleted among guides with at least one putative off-target site (blue) and guides with none (gray), stratified by variant consequence class. Odds ratios for off-target burden were estimated by logistic regression, adjusting for predicted base-editor activity and editable-cytosine burden.)---",
   ptc_position = r"---(@@FENCE@@{r figS_ptc_position, echo=FALSE, out.width="58%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_ptc_position.png")
+knitr::include_graphics(supp_figure_path("ptc_position"))
 @@FENCE@@
 
 **`r sfig_hdr("ptc_position")`. Position-dependent effects of premature stops.**
 Fraction of premature stops depleted against absolute distance from the C-terminus, in residues, for essential and non-essential genes. Bars are exact binomial 95% intervals; the dashed line marks the 20-residue window used in the main text.)---",
   effectdist =r"---(@@FENCE@@{r figS_effectdist, echo=FALSE, out.width="70%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_effect_distribution.png")
+knitr::include_graphics(supp_figure_path("effectdist"))
 @@FENCE@@
 
 **`r sfig_hdr("effectdist")`. Full distribution of measured fitness effects by variant class.**
 Cumulative distribution of the per-variant growth effect (% per generation) for each consequence class, with non-targeting control guides as the neutral reference. The x-axis is truncated to only show values between −1.5 to 0.5 %/gen. The cumulative distribution was computed from all variants.)---",
   predictor_auroc = r"---(@@FENCE@@{r figS_predictor_auroc, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_predictor_auroc.png")
+knitr::include_graphics(supp_figure_path("predictor_auroc"))
 @@FENCE@@
 
 **`r sfig_hdr("predictor_auroc")`. Discriminatory performance of computational predictors of variant effects.**
 Predictors are ranked by their ability to discriminate depleted from non-depleted nonsynonymous variants in essential genes, with the same order across all three panels. Colors indicate gene essentiality, and shapes distinguish substitution-level predictors, which score specific amino acid changes, from position-level predictors, which assign the same score to all substitutions at a given residue. (**A**) Area under the receiver operating characteristic curve (AUROC) for distinguishing depleted from non-depleted nonsynonymous variants. Error bars indicate 95% confidence intervals calculated using DeLong's method. An AUROC of 0.5 indicates no discrimination. (**B**) Logistic regression coefficients from models fitted separately for each predictor. (**C**) Logistic regression coefficients from a single model including all eight predictors. All predictors were oriented such that higher scores indicate greater predicted deleteriousness.)---",
   genescore = r"---(@@FENCE@@{r figS_gene_level, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_gene_level.png")
+knitr::include_graphics(supp_figure_path("genescore"))
 @@FENCE@@
 
 **`r sfig_hdr("genescore")`. Gene score across experimental replicates.**
 (**A**) The gene score computed independently on each of the two replicate cultures. Grey marks are every scored gene; coloured marks are the three nutrient pathways the medium constrains, filled where a gene has no functional backup and open where it has a paralog, with UNG1 labelled. (**B**) The screen is run in galactose and in CSM lacking uracil and leucine, so for each nutrient the genes with no backup are predicted to be required and the paralog-covered ones not. Specific genes in the three pathways split by expected requirement or dispensability. Bars are nominal 95% intervals and stars are the adjusted significance of the gene score across all `r if (!is.null(cbn)) nf(cbn["n_genes"]) else hc("5,919")` genes (* *P*~adj~ &lt; 0.05, ** *P*~adj~ &lt; 0.01, *** *P*~adj~ &lt; 0.001).)---",
   ipl1 = r"---(@@FENCE@@{r figS_ipl1, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_ipl1.png")
+knitr::include_graphics(supp_figure_path("ipl1"))
 @@FENCE@@
 
 **`r sfig_hdr("ipl1")`. An early premature stop is tolerated in the essential Aurora kinase Ipl1.**
 (**A**) Per-codon effects across IPL1 (Aurora kinase, 368 residues), with the kinase domain (104–355) drawn above the axis. The early stop W33\* is enriched while Q146\*, inside the domain, is strongly depleted. (**B**) Growth of the individually reconstructed W33\* strain during galactose induction normalized to the average growth of the editor-carrying control.)---",
   scr1cons = r"---(@@FENCE@@{r figS_scr1_conservation, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_scr1_conservation.png")
+knitr::include_graphics(supp_figure_path("scr1cons"))
 @@FENCE@@
 
 **`r sfig_hdr("scr1cons")`. The edited bases in SCR1 domain IV and the Srp54p residues that contact them are conserved across all three domains of life.**
 (**A**) The signal-recognition-particle RNA alignment across domain IV, six sequences spanning bacteria, archaea and eukaryotes, on SCR1 transcript coordinates. The edited positions are shaded and alignment gaps are drawn as dashes. (**B**) Srp54p residues 381 to 417 over the same six species, a contiguous stretch of the protein that holds all five residues contacting the edited bases (K381, Y385, K414, G415 and S416). Those five are shaded and named above the panel. (**C**) The RNA-protein interface in three dimensions, from PDB 2V3C.)---",
 
   gal_condition = r"---(@@FENCE@@{r figS_gal_condition, echo=FALSE, out.width="100%", fig.align="center"}
-knitr::include_graphics("figures_final/supplementary/figS_gal_condition.png")
+knitr::include_graphics(supp_figure_path("gal_condition"))
 @@FENCE@@
 
 **`r sfig_hdr("gal_condition")`. Variants in galactose-utilization genes have larger effects in galactose.**
@@ -3231,7 +3225,12 @@ Growth effects in galactose versus glucose for all scored variants in the six ge
 ```
 
 ```{r supp-captions, echo=FALSE, results="asis"}
-for (k in .order("sfig", supp_figs))
+supp_order <- .order("sfig", supp_figs)
+if (!identical(supp_order, supp_figs)) {
+  stop("Update the supplementary figure order in figures/supplementary.R to match first citation")
+}
+
+for (k in supp_order)
   cat(knitr::knit_child(text = .unfence(supp_captions[[k]]), quiet = TRUE), sep = "\n")
 ```
 

@@ -19,14 +19,14 @@
 ##
 ## Reads:  results/07_coding_biology/04_predictor_auroc/auroc.csv
 ##           (via the panel; 8 predictors x 3 strata, DeLong CIs, BH-adjusted MWU)
-## Output: figures_final/supplementary/figS_predictor_auroc.png
+## Output: the manuscript-numbered predictor_auroc figure in figures_final/supplementary/.
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 setDTthreads(1)
 
-FIG <- file.path("figures_final", "supplementary")
 
 for (f in c("figS_predictor_auroc.R", "figS_predictor_joint.R"))
   source(panel(f))
@@ -66,8 +66,8 @@ compose(list(A = figS_predictor_auroc(),
         ## scale, and a legend sitting under the leftmost panel alone both repeats a key
         ## the other two also need and makes A look shorter than its neighbours.
         legend  = "bottom",
-        out     = file.path("supplementary", "figS_predictor_auroc"))
+        out     = supp_figure_stem("predictor_auroc"))
 ## ms_final4 copied the composed figure on into plots/ as well. There is no plots/ in
-## this tree, and compose() has already written it to FIG.
+## this tree, and compose() writes the numbered figure directly.
 
-cat(sprintf("saved predictor-AUROC supp figure to %s/figS_predictor_auroc.png\n", FIG))
+cat(sprintf("saved predictor-AUROC supp figure to %s\n", supp_figure_path("predictor_auroc")))

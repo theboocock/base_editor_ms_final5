@@ -470,8 +470,9 @@ compose <- function(panels, layout, heights, out, width = 7.2, dpi = 300,
   ## after the tag theme, so the position is not overwritten by it
   if (!is.null(legend)) fig <- fig & theme(legend.position = legend)
   h <- width * sum(heights)
-  dir.create(FIG_OUT, recursive = TRUE, showWarnings = FALSE)
-  png_args <- list(file.path(FIG_OUT, paste0(out, ".png")), fig, width = width,
+  png_path <- file.path(FIG_OUT, paste0(out, ".png"))
+  dir.create(dirname(png_path), recursive = TRUE, showWarnings = FALSE)
+  png_args <- list(png_path, fig, width = width,
                    height = h, dpi = dpi, bg = "white", limitsize = FALSE)
   if (!is.null(png_device)) png_args$device <- png_device
   do.call(ggsave, png_args)

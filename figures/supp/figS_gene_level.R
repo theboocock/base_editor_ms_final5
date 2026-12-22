@@ -25,9 +25,10 @@
 ## tests it, and the forest is not a claim this section makes.
 ##
 ## Run:  source("figures/supp/figS_gene_level.R")
-## Out:  figures_final/supplementary/figS_gene_level.png
+## Output: the manuscript-numbered gene_level figure in figures_final/supplementary/.
 
 source("figures/_setup.R")
+source("figures/supplementary.R")
 ## The set definitions are shared, not a panel. ms_final4 kept them in a
 ## figS_gene_level_sets.R panel that read its gene lists back out of a CSV written by
 ## 06_gene_level/03b_condition_specific_pathways.R -- a script that hardcoded the 22
@@ -43,5 +44,5 @@ figS_gene_level <- compose(
   list(A = figS_gene_level_repro(),
        B = figS_gene_level_dropout()),
   layout = "AAAAAAAAAABBBBBB", heights = 0.60,
-  out = file.path("supplementary", "figS_gene_level"), width = 7.2,
+  out = supp_figure_stem("genescore"), width = 7.2,
   panel_names = c(A = "figS_gene_level_repro", B = "figS_gene_level_dropout"))

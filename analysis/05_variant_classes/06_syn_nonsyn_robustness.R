@@ -5,19 +5,18 @@
 ## depletion, so apparent synonymous constraint could be borrowed from the
 ## bystander. Two independent checks, reported side by side:
 ##
-##   1. COVARIATE ADJUSTMENT. The same logistic with the editing nuisances added
-##      as terms (activity, in-window edit count, three tiered off-window burden
-##      counts). Callset held fixed at the reported one.
+##   1. COVARIATE ADJUSTMENT. Fit the same logistic model with the shared
+##      guide-level covariates: activity, in-window edit count, three tiered
+##      off-window counts, and two indicators of potential off-target editing.
+##      Both models use the same variants.
 ##   2. RESTRICTION, in two rungs, because they remove different things:
 ##      Single canonical C  one editable cytosine in the 4-8 window, so no
-##        IN-WINDOW co-edit is possible. Off-window cytosines still vary, so the
-##        burden tiers stay estimable and the covariate set is nearly full; only
-##        the in-window edit count drops out.
+##        in-window co-edit is possible. The in-window count is constant and
+##        drops out. Off-window counts and off-target indicators can still vary.
 ##      Single editable C   one editable cytosine anywhere in the guide, so no
-##        bystander can arise at all. This zeroes the burden tiers AND the edit
-##        count by construction, leaving only the activity term estimable. The
-##        restriction has already done what the other covariates were there to do,
-##        which is why its adjusted OR does not shrink.
+##        bystander can arise within the guide. The in-window count and
+##        off-window counts are constant. Predicted activity and off-target
+##        indicators can still vary.
 ##
 ## Each rung is reported POOLED and split by essentiality. The pooled fit carries no
 ## essentiality term, matching 01_class_severity_stats.R so the two tables' pooled
@@ -32,6 +31,7 @@
 ##           robustness.csv
 
 source("load_frozen.R")
+source("_scaffolds/editing_covariates.R")
 suppressPackageStartupMessages(library(data.table))
 OUT <- ms_results("05_variant_classes", "06_syn_nonsyn_robustness")
 
@@ -52,20 +52,19 @@ m <- d[CONSEQUENCE %in% c("synonymous", "nonsynonymous") &
        !is.na(forecast_be_score) & !is.na(bases.edited)]
 m[, dep := as.integer(FDR < 0.05 & estimate < 0)]
 
-.bz <- yeastedit::attach_tiered_burden_z(as.data.frame(m)); m <- as.data.table(.bz$d)
-m[, `:=`(activity_z     = as.numeric(scale(forecast_be_score)),
-         bases_edited_z = as.numeric(scale(bases.edited)))]
-COV <- c("activity_z", "bases_edited_z", .bz$z_cols)
+.ec <- attach_editing_covariates(m)
+m <- .ec$d
+COV <- .ec$cov
 
 one <- function(x, subset_lab, ess_lab) {
   x <- copy(x)[, cls := relevel(factor(CONSEQUENCE), ref = "synonymous")]
   sy <- x[CONSEQUENCE == "synonymous"]; ns <- x[CONSEQUENCE == "nonsynonymous"]
   ft <- fisher.test(matrix(c(sum(sy$dep), nrow(sy) - sum(sy$dep),
                              sum(ns$dep), nrow(ns) - sum(ns$dep)), nrow = 2))
-  ## drop covariates with no variance left (single-C zeroes the burden tiers)
-  keep <- COV[vapply(COV, function(k) stats::sd(x[[k]], na.rm = TRUE) > 1e-9, logical(1))]
+  ## Drop terms that are constant within this subset.
+  keep <- COV[vapply(COV, function(k) isTRUE(stats::sd(x[[k]], na.rm = TRUE) > 1e-9), logical(1))]
   co <- summary(glm(dep ~ cls, x, family = binomial()))$coef["clsnonsynonymous", ]
-  cc <- summary(glm(as.formula(paste("dep ~ cls +", paste(keep, collapse = " + "))),
+  cc <- summary(glm(reformulate(c("cls", keep), response = "dep"),
                     x, family = binomial()))$coef["clsnonsynonymous", ]
   data.table(subset = subset_lab, essential = ess_lab,
              n_syn = nrow(sy), n_nonsyn = nrow(ns),

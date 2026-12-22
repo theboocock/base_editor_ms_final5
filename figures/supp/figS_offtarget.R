@@ -13,11 +13,11 @@
 ##      if anything tracks slightly downward, consistent with a multi-targeting
 ##      guide editing each site less efficiently.
 ##
-## Output: figures_final/supplementary/figS_offtarget.png
+## Output: the manuscript-numbered offtarget figure in figures_final/supplementary/.
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(cowplot) })
-FIG <- file.path("figures_final", "supplementary")
 
 th <- theme_classic(base_size = 10) +
   theme(axis.text = element_text(colour = "black"),
@@ -75,7 +75,7 @@ fig <- plot_grid(p_A, p_B, labels = c("A", "B"), label_size = 13, nrow = 1,
                  rel_widths = c(1, 1.2))
 ## ms_final4 wrote this twice, to plots/ as well as figures_final/. There is no plots/
 ## in this tree and the second copy was read by nothing.
-ggsave(file.path(FIG, "figS_offtarget.png"), fig, width = 8.4, height = 3.4,
+ggsave(supp_figure_path("offtarget"), fig, create.dir = TRUE, width = 8.4, height = 3.4,
        dpi = 300, device = ragg::agg_png)
 cat("=== near-cognate site counts ===\n"); print(cnt)
 cat("\n=== depletion by off-target stratum ===\n")

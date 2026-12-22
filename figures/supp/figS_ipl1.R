@@ -20,11 +20,12 @@
 ## figure 5 does not draw a protein track.
 ##
 ## Reads:  cbe_df via load_screen(), plus the growth table the panel reads itself
-## Output: figures_final/supplementary/figS_ipl1.png
+## Output: the manuscript-numbered ipl1 figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")   # sources _scaffolds/output_paths.R and units.R
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(patchwork) })
 setDTthreads(1)
 
@@ -33,7 +34,6 @@ source(lib("tracks"))
 source(panel("figS_ipl1_growth"))
 source(panel("figS_ipl1_traces"))
 
-FIG <- file.path("figures_final", "supplementary")
 
 d <- load_screen()
 
@@ -73,7 +73,7 @@ fig <- (p_A | p_B) +
   ggplot2::theme(plot.tag = ggplot2::element_text(size = 12, face = "bold"))
 ## agg_png because the track prints P values through psup(), which emits Unicode
 ## superscripts; the default device drops them silently through mbcsToSbcs
-ggsave(file.path(FIG, "figS_ipl1.png"), fig, width = 8.4, height = 3.2,
+ggsave(supp_figure_path("ipl1"), fig, create.dir = TRUE, width = 8.4, height = 3.2,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
-cat(sprintf("saved IPL1 supp figure to %s/figS_ipl1.png\n", FIG))
+cat(sprintf("saved IPL1 supp figure to %s\n", supp_figure_path("ipl1")))

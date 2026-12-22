@@ -31,18 +31,18 @@
 ## re-joined here because that script writes no per-guide table; the recomputed r is
 ## checked against the stored one and the script stops if they disagree.
 ##
-## Output: figures_final/supplementary/figS_external.png
+## Output: the manuscript-numbered external figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("load_frozen.R")
+source("figures/supplementary.R")
 source("_scaffolds/units.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot)
 })
 setDTthreads(1)
 
-FIG <- file.path("figures_final", "supplementary")
 RES <- ms_results("06_gene_level", "01_ptc_essential_validation")
 
 ## Vendored published data (Schubert et al. 2022, eLife 79525, fig. 2 source data 2).
@@ -152,7 +152,7 @@ for (nm in names(panels)) {
 ## as a rendering fault rather than as evidence. Its code is kept above so it can be
 ## restored. The specificity point it carried is a sentence, not a panel.
 fig <- p_A
-ggsave(file.path(FIG, "figS_external.png"), fig, width = 4.3, height = 3.6,
+ggsave(supp_figure_path("external"), fig, create.dir = TRUE, width = 4.3, height = 3.6,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
 cat(sprintf("eStops: n = %d, Pearson r = %.3f\n", hd$n, hd$pearson_raw))
@@ -160,4 +160,4 @@ cat(sprintf("Ctr3  : n = %d, Pearson r = %.3f (P = %.2g)\n",
             nrow(c3), r3$estimate, r3$p.value))
 cat(sprintf("published-screen SD of T24h log2FC: eStops %.2f, Ctr3 %.2f\n",
             sd(e$T24h_log2fc), sd(c3$T24h_log2fc)))
-cat(sprintf("saved external-comparison supp figure to %s/figS_external.png\n", FIG))
+cat(sprintf("saved external-comparison supp figure to %s\n", supp_figure_path("external")))

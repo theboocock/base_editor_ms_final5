@@ -26,15 +26,15 @@
 ##            and in C the features it reads as predicting a guide will FAIL
 ##   #A6D854  in C only, the features it reads as predicting a guide will WORK
 ##   grey65   non-targeting controls (CLASS_COL["non-targeting"])
-## Output: figures_final/supplementary/figS_guide_model.png
+## Output: the manuscript-numbered guide_model figure in figures_final/supplementary/.
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot)
 })
 setDTthreads(1)
-FIG <- file.path("figures_final", "supplementary")
 M   <- function(x) ms_results("03_yeast_grna_model", x)
 
 ACCENT <- "#7BAFD4"   # the sequence model
@@ -227,6 +227,6 @@ fig <- cowplot::plot_grid(p_A, p_B, p_C, nrow = 1,
                           labels = c("A", "B", "C"),
                           label_size = 12, label_fontface = "bold",
                           rel_widths = c(1.15, 1, 1))
-ggsave(file.path(FIG, "figS_guide_model.png"), fig, width = 11.0, height = 3.6,
+ggsave(supp_figure_path("guide_model"), fig, create.dir = TRUE, width = 11.0, height = 3.6,
        dpi = 300, device = ragg::agg_png)
-cat(sprintf("saved guide-model supp figure to %s/figS_guide_model.png\n", FIG))
+cat(sprintf("saved guide-model supp figure to %s\n", supp_figure_path("guide_model")))

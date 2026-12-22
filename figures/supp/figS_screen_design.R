@@ -28,16 +28,16 @@
 ## agree: the long data (median 28, IQR 24-33), the fit's own nbarcodes column in
 ## CBE_variant_statistic.csv (median 28 over 351,286 guides), and the second screen.
 ##
-## Output: figures_final/supplementary/figS_screen_design.png
+## Output: the manuscript-numbered screen_design figure in figures_final/supplementary/.
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot); library(png)
 })
 setDTthreads(1)
 Sys.setenv(OPENBLAS_NUM_THREADS = 1, MKL_NUM_THREADS = 1, OMP_NUM_THREADS = 1)
 
-FIG <- file.path("figures_final", "supplementary")
 
 th <- theme_classic(base_size = 9) +
   theme(axis.text = element_text(size = 8, colour = "black"),
@@ -102,9 +102,9 @@ fig <- plot_grid(pA, plot_grid(pB, pC, nrow = 1, labels = c("B", "C"),
 
 ## ragg, not the default device: the IQR label carries an en dash, which drops silently
 ## through mbcsToSbcs on the default PNG device and renders as a hyphen.
-ggsave(file.path(FIG, "figS_screen_design.png"), fig,
+ggsave(supp_figure_path("screen_design"), fig, create.dir = TRUE,
        width = 9, height = 5.4, dpi = 300, bg = "white", device = ragg::agg_png)
 
 cat(sprintf("[figS] screen_design: barcodes median %d (IQR %d-%d); T0 median %d UMIs; %.1f%% within 2x\n",
             bmed, bq[1], bq[2], tmed, in2x))
-cat(sprintf("saved %s\n", file.path(FIG, "figS_screen_design.png")))
+cat(sprintf("saved %s\n", supp_figure_path("screen_design")))

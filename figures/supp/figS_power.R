@@ -32,17 +32,17 @@
 ##
 ## Reads: results/05_variant_classes/04_count_power_simulation/{power_curve_fixed,
 ##          se_vs_delta,numbers}.csv
-## Output: figures_final/supplementary/figS_power.png
+## Output: the manuscript-numbered power figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot)
 })
 setDTthreads(1)
 
-FIG <- file.path("figures_final", "supplementary")
 C_  <- ms_results("05_variant_classes", "04_count_power_simulation")
 
 ACCENT <- "#B2182B"
@@ -91,12 +91,12 @@ p_A <- ggplot(pw, aes(delta_pct_gen, power)) +
   th
 
 ## ── save ───────────────────────────────────────────────────────────────────
-ggsave(file.path(FIG, "figS_power.png"), p_A, width = 4.2, height = 3.4,
+ggsave(supp_figure_path("power"), p_A, create.dir = TRUE, width = 4.2, height = 3.4,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
 cat(sprintf("power (count-based): 80%% at %.2f %%/gen, 50%% at %.2f %%/gen\n",
             g("delta80_03c_pct_gen"), g("delta50_03c_pct_gen")))
-cat(sprintf("saved power supp figure to %s/figS_power.png\n", FIG))
+cat(sprintf("saved power supp figure to %s\n", supp_figure_path("power")))
 
 ## ── CUT 2026-10-08: the detection-ceiling panel ────────────────────────────
 ## Restore by un-commenting and putting p_B back into a plot_grid beside p_A.

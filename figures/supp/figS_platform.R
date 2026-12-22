@@ -3,13 +3,13 @@
 ## to be panel A was dropped (user, 2026-10-14), and a lone panel tagged "A" would be
 ## an A with nothing to be A of.
 ##   ADE1 red-colony editing efficiency by plasmid origin and gRNA promoter.
-## Output: figures_final/supplementary/figS_platform.png
+## Output: the manuscript-numbered platform figure in figures_final/supplementary/.
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2)
 })
-FIG <- file.path("figures_final", "supplementary")
 
 th <- theme_classic(base_size = 9) +
   theme(legend.position = "top", legend.title = element_blank(),
@@ -66,6 +66,6 @@ p_B <- ggplot(cmp, aes(cond, pct)) +
 
 ## 4.0 x 3.3 in: two facets of two bars with angled condition labels. The composite
 ## gave this panel half of 7.3 in; standing alone it keeps about the same plot width.
-ggsave(file.path(FIG, "figS_platform.png"), p_B, width = 4.0, height = 3.3,
+ggsave(supp_figure_path("platform"), p_B, create.dir = TRUE, width = 4.0, height = 3.3,
        dpi = 300, device = ragg::agg_png)
-cat(sprintf("saved platform supp figure to %s/figS_platform.png\n", FIG))
+cat(sprintf("saved platform supp figure to %s\n", supp_figure_path("platform")))

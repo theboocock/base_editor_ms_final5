@@ -28,18 +28,18 @@
 ##        results/11_validation_panel/04_survival_vs_screen/{survival_vs_screen,correlations}.csv
 ##        results/11_validation_panel/05_sanger_genotyping/per_colony_calls.csv
 ##        results/11_validation_panel/10_edit_completeness/call_distribution.csv
-## Output: figures_final/supplementary/figS_validation.png
+## Output: the manuscript-numbered validation figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")   # sources _scaffolds/output_paths.R and units.R
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(cowplot) })
 setDTthreads(1)
 
 for (f in c("figS_volcano_scatter", "figS_plate_reader"))
   source(panel(f))
 
-FIG <- file.path("figures_final", "supplementary")
 SUR <- ms_results("11_validation_panel", "04_survival_vs_screen")
 SAN <- ms_results("11_validation_panel", "05_sanger_genotyping")
 CMP <- ms_results("11_validation_panel", "10_edit_completeness")
@@ -111,14 +111,11 @@ p_C <- ggplot(sv, aes(worst_pct, survival)) +
                            colour = "black", max.overlaps = Inf, box.padding = 0.35,
                            min.segment.length = 0, segment.size = 0.22,
                            segment.colour = "grey65", seed = 1, show.legend = FALSE) +
-  ## Spearman, not Pearson: survival is a lethality ratio and the screen estimate is a
-  ## growth-rate difference, so rank agreement is the question the units support.
+  ## Use the same Pearson correlation as the manuscript's Results.
   annotate("text", x = -Inf, y = Inf, hjust = -0.06, vjust = 1.6, size = 2.7,
            colour = "grey30", parse = TRUE,
-           label = sprintf("rho == %.2f * \",\" ~ italic(P) == %s * \",\" ~ italic(n) == %d",
-                           hd$spearman_rho,
-                           sub("e([+-]?)0*(\\d+)", " %*% 10^\\1\\2",
-                               sprintf("%.1e", hd$spearman_p)), hd$n)) +
+           label = sprintf('%s * "," ~ italic(n) == %d',
+                           rp_label(hd$pearson_r, hd$pearson_p), hd$n)) +
   labs(x = "pooled screen estimate (%/gen)",
        y = "colony formation (induced / uninduced)") +
   th +
@@ -255,11 +252,11 @@ fig <- cowplot::plot_grid(p_B, p_C, p_D, ncol = 3, rel_widths = c(0.37, 0.31, 0.
                           labels = c("A", "B", "C"),
                           label_size = 13, label_fontface = "bold")
 
-ggsave(file.path(FIG, "figS_validation.png"), fig, width = 10.4, height = 3.6,
+ggsave(supp_figure_path("validation"), fig, create.dir = TRUE, width = 10.4, height = 3.6,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
-cat(sprintf("colony formation: Spearman rho = %.3f, P = %s, n = %d\n",
-            hd$spearman_rho, format(hd$spearman_p), hd$n))
+cat(sprintf("colony formation: Pearson r = %.3f, P = %s, n = %d\n",
+            hd$pearson_r, format(hd$pearson_p), hd$n))
 cat(sprintf("Sanger: %d colonies, %d targets; %s\n", sum(cd$n), uniqueN(pc$label),
             paste(sprintf("%s %d", cd$call, cd$n), collapse = ", ")))
-cat(sprintf("saved arrayed-validation supp figure to %s/figS_validation.png\n", FIG))
+cat(sprintf("saved arrayed-validation supp figure to %s\n", supp_figure_path("validation")))

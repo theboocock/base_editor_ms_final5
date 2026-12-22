@@ -37,17 +37,17 @@
 ##
 ## Reads: results/12_replication/03_coupled_crispr/{cch_vs_be_per_variant.csv (via the
 ##        panel), replication_criteria_by_tranche.csv, numbers.csv}
-## Output: figures_final/supplementary/figS_hdr.png
+## Output: the manuscript-numbered hdr figure in figures_final/supplementary/.
 ##         (+ separate panels under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")   # sources _scaffolds/output_paths.R and units.R
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(cowplot) })
 setDTthreads(1)
 
 source(panel("figS_hdr_rates"))
 
-FIG <- file.path("figures_final", "supplementary")
 CCH <- ms_results("12_replication", "03_coupled_crispr")
 
 th <- theme_fig(10) +
@@ -166,10 +166,10 @@ fig <- cowplot::plot_grid(p_A, p_B, p_C, ncol = 3, rel_widths = c(0.28, 0.28, 0.
                           align = "h", axis = "tb",
                           labels = c("A", "B", "C"), label_size = 12,
                           label_fontface = "bold")
-ggsave(file.path(FIG, "figS_hdr.png"), fig, width = 9.0, height = 3.7,
+ggsave(supp_figure_path("hdr"), fig, create.dir = TRUE, width = 9.0, height = 3.7,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
 cat(sprintf("HDR: n = %s variants, r = %s, %s%% agreed in direction\n",
             gn("n_joined"), gn("r"), gn("pct_sign_concordance")))
 cat(ovr, "\n")
-cat(sprintf("saved HDR supp figure to %s/figS_hdr.png\n", FIG))
+cat(sprintf("saved HDR supp figure to %s\n", supp_figure_path("hdr")))

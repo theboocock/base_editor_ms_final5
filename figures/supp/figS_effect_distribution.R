@@ -8,9 +8,10 @@
 ##
 ## Drawn from a pre-computed quantile grid (02_class_effect_distribution.R) so the
 ## curves cannot drift from the medians quoted in the text.
-## Output: figures_final/supplementary/figS_effect_distribution.png
+## Output: the manuscript-numbered effect_distribution figure in figures_final/supplementary/.
 
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({library(data.table); library(ggplot2)})
 
 SRC  <- "results/05_variant_classes/02_class_effect_distribution"
@@ -60,6 +61,6 @@ sub_all <- sprintf(
   .m("all guides")$ci_lo_pct_gen, .m("all guides")$ci_hi_pct_gen)
 
 p <- mk(ec)
-ggsave("figures_final/supplementary/figS_effect_distribution.png", p, width = 5.2,
+ggsave(supp_figure_path("effectdist"), p, create.dir = TRUE, width = 5.2,
        height = 4.4, dpi = 300, bg = "white")
 cat(sub_all, "\n")

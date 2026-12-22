@@ -10,19 +10,19 @@
 ## the representative-guide collapse, so it is NOT the number of coloured points here.
 ## The caption names the denominator; the panel is deliberately not annotated with them.
 ##
-## Output: figures_final/supplementary/figS_volcano.png
+## Output: the manuscript-numbered volcano figure in figures_final/supplementary/.
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({ library(data.table); library(ggplot2); library(cowplot) })
 setDTthreads(1)
 
-FIG <- file.path("figures_final", "supplementary")
 
 source(panel("figS_volcano_scatter"))
 d <- load_screen()
 p <- figS_volcano_scatter(d)
 
-ggsave(file.path(FIG, "figS_volcano.png"), p, width = 9.0, height = 5.0,
+ggsave(supp_figure_path("volcano"), p, create.dir = TRUE, width = 9.0, height = 5.0,
        dpi = 300, bg = "white", device = ragg::agg_png)
-cat(sprintf("saved volcano supp figure to %s/figS_volcano.png\n", FIG))
+cat(sprintf("saved volcano supp figure to %s\n", supp_figure_path("volcano")))

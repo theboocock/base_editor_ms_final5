@@ -22,15 +22,15 @@
 ## Layout is two rows (A B C / D E) rather than one row of five: at one row the
 ## five panels would need a ~12 in figure, and rewrapping keeps every panel at the
 ## same 2.4 x 3.3 in it had when the figure was four wide.
-## Output: figures_final/supplementary/figS_library_design.png
+## Output: the manuscript-numbered library_design figure in figures_final/supplementary/.
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("load_frozen.R")
+source("figures/supplementary.R")
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(cowplot)
 })
 setDTthreads(1)
-FIG <- file.path("figures_final", "supplementary")
 RES <- ms_results("02_screen_design", "02_multi_edit_breakdown")
 
 th <- theme_classic(base_size = 9) +
@@ -221,6 +221,6 @@ bot <- cowplot::plot_grid(p_C, p_E, nrow = 1,
                           label_size = 12, label_fontface = "bold",
                           rel_widths = c(1, 1.5))
 fig <- cowplot::plot_grid(top, bot, ncol = 1, rel_heights = c(1, 1))
-ggsave(file.path(FIG, "figS_library_design.png"), fig, width = 7.4, height = 6.6,
+ggsave(supp_figure_path("library_design"), fig, create.dir = TRUE, width = 7.4, height = 6.6,
        dpi = 300, device = ragg::agg_png)
-cat(sprintf("saved library-design supp figure to %s/figS_library_design.png\n", FIG))
+cat(sprintf("saved library-design supp figure to %s\n", supp_figure_path("library_design")))

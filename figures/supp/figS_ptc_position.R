@@ -22,14 +22,14 @@
 ##
 ## Reads:  results/07_coding_biology/01_ptc_position_dependence/
 ##           ptc_cterminal_distance_bins.csv
-## Output: figures_final/supplementary/figS_ptc_position.png
+## Output: the manuscript-numbered ptc_position figure in figures_final/supplementary/.
 ##         (+ the same panel under figures_final/<out>_panels/)
 
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
 source("figures/_setup.R")   # sources _scaffolds/output_paths.R and units.R
+source("figures/supplementary.R")
 setDTthreads(1)
 
-FIG <- file.path("figures_final", "supplementary")
 PTC <- ms_results("07_coding_biology", "01_ptc_position_dependence")
 
 ## the manuscript's essentiality colours, so this figure agrees with every other one
@@ -82,7 +82,7 @@ p_A <- ggplot(db, aes(x, pct_dep, colour = essential_lab, group = essential_lab)
         legend.box.spacing = unit(3, "pt"), legend.key.size = unit(9, "pt"))
 
 ## ── output ─────────────────────────────────────────────────────────────────
-ggsave(file.path(FIG, "figS_ptc_position.png"), p_A, width = 4.2, height = 3.6,
+ggsave(supp_figure_path("ptc_position"), p_A, create.dir = TRUE, width = 4.2, height = 3.6,
        dpi = 300, bg = "white", device = ragg::agg_png)
 
 ess_in  <- db[essential_lab == "essential" & bin %in% BIN_LV[1:3]]
@@ -90,4 +90,4 @@ ess_out <- db[essential_lab == "essential" & bin %in% BIN_LV[4:7]]
 cat(sprintf("\nPTC position: essential %.1f%% inside the last 20 aa (n = %d) vs %.1f%% beyond (n = %d)\n",
             100 * sum(ess_in$n_dep) / sum(ess_in$n), sum(ess_in$n),
             100 * sum(ess_out$n_dep) / sum(ess_out$n), sum(ess_out$n)))
-cat(sprintf("saved PTC-position supp figure to %s/figS_ptc_position.png\n", FIG))
+cat(sprintf("saved PTC-position supp figure to %s\n", supp_figure_path("ptc_position")))

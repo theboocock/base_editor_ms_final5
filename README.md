@@ -53,6 +53,8 @@ Rscript run_all.R
 
 Open `manuscript.html` to read the rendered paper or `supplementary_tables.xlsx` to browse the tables. The workflow writes the main and supplementary figures to `figures_final/` and the numerical results to `results/`.
 
+Supplementary figures are saved directly in `figures_final/supplementary/` with their manuscript numbers, for example `figS11_validation.png`. The numbering follows the order in [figures/supplementary.R](figures/supplementary.R), which the manuscript checks against the order of first citation.
+
 | If you want to… | Run |
 |---|---|
 | Rebuild the analyses, figures, and workbook without rendering the paper | `Rscript run_all.R --no-knit` |

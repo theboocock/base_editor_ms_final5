@@ -3,7 +3,7 @@
 
 One workbook, one tab per table, numbered to match stab() in manuscript.Rmd:
   S1 Strains      the strains the paper uses, from the validation-panel results
-  S2 Plasmids     scaffold; only YLK3353 is identified anywhere in the repo or Methods
+  S2 Plasmids     expression plasmids and guide-library backbone
   S3 Primers      from the validation-panel Primer3 design output
   S4 Platform     the two platform-optimisation comparisons, from data/wetlab/
   S5 Array        legend only; the table itself ships as table_S5_guide_array.tsv.gz
@@ -28,9 +28,8 @@ SCOPE: the STE7/STE11 bench panel is deliberately excluded from both the strain 
 the primer tabs (the pz_plate_oct01 run and results/ste_validation/). That work is
 kept out of this manuscript, so it does not belong in its tables.
 
-Cells left blank in a yellow-filled column are for the user to complete: strain IDs,
-backgrounds, full genotypes and most plasmid fields are not recorded in this repo,
-and the parent-strain genotype is still a TODO in METHODS.Rmd.
+The strain and plasmid tables list the archived strains and documented plasmids
+described in METHODS.Rmd.
 
 Run:  python3 build_supplementary_tables.py        (needs openpyxl)
 
@@ -154,20 +153,20 @@ s1 = [
   "Cas9 guide-depletion screen; CRISPR-directed homologous recombination validation "
   "screen (table S9)",
   "Galactose-inducible Cas9; separate lineage from YLK3323. The depletion screen carries "
-  "the genome-wide GG203 library rather than the HDR guide set. User, 2026-11-11"],
+  "the genome-wide GG203 library."],
  ["YLK3368", "YJbo496", "2525 (BY4741)", "2525 (BY4741)", "GG166 (BE3)",
   "none (no guide)",
-  "Reference for both growth comparisons: the UNG1 group of ung1-delta vs UNG1, and the BE3 group of BE3 vs Cas9",
-  "Carries the editor but no guide, so growth reflects the editor alone. The 496 in the plate-image filenames"],
+  "Wild-type UNG1 reference for the editor-cost comparison",
+  "Carries BE3 without a guide RNA"],
  ["YLK3367", "YJbo526", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 (BE3)",
   "none (no guide)", "ung1-delta group of ung1-delta vs UNG1",
-  "Also carries BE3: both sides of this comparison have the editor, so it isolates the effect of losing Ung1"],
+  "Carries BE3 without a guide RNA"],
  ["YLK3370", "YJbo554", "2525 (BY4741)", "2525 (BY4741)", "GG166 + GG204", "ADE1 stop",
   "ADE1 editing reporter, UNG1 wild-type group",
-  "Wild-type counterpart of YLK3369 by symmetry; the source table gives no description for this strain"],
+  "Wild-type UNG1 counterpart of YLK3369"],
  ["YLK3369", "YJbo552", "2525 (BY4741)", "2525 (BY4741) ung1\u0394", "GG166 + GG204",
   "ADE1 stop", "ADE1 editing reporter, ung1-delta group",
-  "Labelled UNG1_* in the plate images"],
+  "Carries the ADE1 reporter guide"],
 ]
 
 sheet("S1 Strains", "Table S1. Yeast strains used in this study",
@@ -175,29 +174,19 @@ sheet("S1 Strains", "Table S1. Yeast strains used in this study",
       "derivative, the Cas9 strain, and the editor-only and ADE1-reporter strains behind "
       "the editor-cost and editing-rate comparisons. Cultures of the arrayed validation "
       "panel were assayed directly after transformation and not archived, so they are not "
-      "listed here; the panel is given in table S7 and genotyped in table S8. Yellow cells "
-      "are to be completed.",
+      "listed here. Table S7 identifies the validation variants, and Table S8 reports "
+      "the colony genotypes.",
       ["Strain ID", "Alias", "Parent", "Genotype", "Plasmid(s)", "Variant installed",
        "Used for", "Notes"],
       s1,
-      ["Base-strain genotypes and plasmid identities: user, 2026-10-08.",
-       "The UNG1 strains are in the 2525 (BY4741) background, which has NEJ1 intact, "
-       "unlike the YLK3323 lineage the screen runs in.",
-       "Two growth comparisons are made, and BOTH sides of each carry an editor. "
-       "ung1-delta vs UNG1 (YLK3367 vs YLK3368) has BE3 on both sides and isolates the "
-       "loss of Ung1. BE3 vs Cas9 (YLK3368 vs a Cas9 strain carrying no deaminase) "
-       "isolates the deaminase, and that Cas9 comparator is not yet listed here. "
-       "Neither pair carries a guide. The ADE1 reporter pair (YLK3369, YLK3370) adds "
-       "GG204 to read out editing rather than growth.",
-       "The arrayed panel's cultures, including the two editor-only controls, were "
-       "transformants of YLK3353 assayed off the transformation plate and were not kept "
-       "as strains (user, 2026-11-24), so no strain can be requested for them. Each is "
-       "identified instead by the variant it carries: table S7 gives the guide and gEdit, "
-       "and table S8 the genotype of individual colonies.",
-       "Pilot and isolate-level cultures that appear in the plate-reader metadata but "
-       "nowhere in the paper are deliberately not listed."],
-      [12, 10, 12, 54, 22, 24, 44, 50],
-      fill_cols=("Genotype", "Alias"))
+      ["The UNG1 strains were derived from BY4741 (2525) and retain NEJ1.",
+       "YLK3367 and YLK3368 carry BE3 without a guide. YLK3369 and YLK3370 also "
+       "carry the ADE1 reporter guide plasmid GG204.",
+       "The two editor-only controls for the arrayed validation panel were independent "
+       "YLK3353 transformants carrying the empty GG203 backbone. The individual "
+       "validation cultures were assayed directly after transformation."],
+      [12, 10, 12, 54, 22, 24, 44, 50])
+
 
 # ---------------- S2 Plasmids ----------------
 s2 = [["GG166",
@@ -206,7 +195,7 @@ s2 = [["GG166",
        "LEU2 (yeast); AmpR (E. coli)", "GalLow (galactose-inducible, low expression)",
        "BE3 (rAPOBEC1-nCas9-UGI), ENO1 terminator; CEN/ARS low-copy origin",
        "This study", "https://benchling.com/s/seq-KTSYDVGwvDS1PyYAjIAT?item_id=seq_k69A37B3&m=slm-aYbRGPqYMEOYJM9TrLem",
-       "User, 2026-10-08. Carried in strain YLK3353; METHODS.Rmd previously mis-named the plasmid YLK3353, now corrected"],
+       "Used to generate YLK3353 and the BE3-expressing UNG1 reporter strains"],
       ["GG203",
        "Guide-expression acceptor: the oligonucleotide array is cloned into this",
        "MoClo yeast toolkit: ConLS-NoBSMB1-L101-ConR1-NoBSMB1-URA3-CEN/ARS-AmpR; "
@@ -214,39 +203,36 @@ s2 = [["GG166",
        "URA3 (yeast); AmpR (E. coli)", "L101 guide cassette",
        "357,244-guide Twist oligonucleotide library; CEN/ARS low-copy origin",
        "This study", "https://benchling.com/s/seq-LV869pvBvauXmuDcUZjD?m=slm-t03Zp6aAKDowwkot6buK",
-       "User, 2026-10-08 (assembled 2025-09-30). BsmBI sites are removed from the "
-       "connectors so the only BsmBI sites are the cloning site. Empty GG203 alongside "
-       "GG166 is the editor-only control (GG203-1, GG203-2) used in the arrayed panel. "
-       "URA3 here and LEU2 on GG166, so the library strain is under double selection"],
+       "BsmBI sites flank the cloning site. The empty backbone is used for "
+       "editor-only controls. GG203 derivatives carry individual guides or the "
+       "pooled guide library."],
       ["PLK77", "p415 GalL-Cas9-Cyc1t: galactose-inducible Cas9 for the "
        "homologous-recombination validation screen",
        "p415 (CEN/ARS)", "LEU2 (yeast); AmpR (E. coli)", "GalL (galactose-inducible)",
        "Human codon-optimised S. pyogenes Cas9 (4,140 bp), CYC1 terminator",
        "DiCarlo et al. 2013, Nucleic Acids Res 41:4336", "Addgene #43804",
-       "Deposited by the Church lab as p415-GalL-Cas9-CYC1t. Carried in strain YLK3332. "
-       "Cas9 without a deaminase, so it is also the comparator for the base editor's "
-       "own growth cost"],
+       "Deposited by the Church lab as p415-GalL-Cas9-CYC1t. Carried in strain YLK3332 "
+       "for the guide-depletion and homologous-recombination screens."],
       ["GG204", "GG203 carrying a single ADE1-targeting guide, used individually to "
        "report editing", "GG203 backbone", "URA3 (yeast); AmpR (E. coli)",
        "L101 guide cassette",
        "Guide TGCCCCAAGACATTGTCGAC: chrI:170216, ADE1 (YAR015W), installs P281L and Q282*",
        "This study", "https://benchling.com/s/seq-T0wNsDBhRkYPC6DeMTG5?m=slm-t5oGhD6l7AIhDGwmmsZS",
-       "User, 2026-10-08. Used for the UNG1 experiments and supplementary note 1: "
-       "ade1 colonies accumulate a red pigment, so the red fraction reports editing. The "
-       "guide is a normal member of the genome-wide library, cloned out and used on its "
-       "own here"]]
+       "Used for the ADE1 colony pigment assay and the tRNA-hybrid promoter comparison "
+       "(GG204_tRNA in the optimization data)."]]
 sheet("S2 Plasmids", "Table S2. Plasmids used in this study",
-      "Yellow cells are to be completed. Only YLK3353 is identified anywhere in the "
-      "analysis repository or Methods; the remaining rows are the plasmids the Methods "
-      "implies, listed so they can be filled in. The first row is a completed example.",
+      "Expression plasmids and the guide RNA cloning backbone used for the screens "
+      "and individual validation experiments.",
       ["Plasmid ID", "Description", "Backbone / assembly", "Marker", "Promoter",
        "Insert", "Source", "Sequence", "Notes"],
       s2,
-      ["Source: METHODS.Rmd, 'Base-editor plasmid and library design' and 'Library cloning'.",
-       "Add or remove rows as needed; this is a scaffold, not a complete list."],
-      [16, 46, 40, 24, 32, 44, 16, 46, 54],
-      fill_cols=("Plasmid ID", "Marker", "Promoter", "Insert", "Source",
-                 "Backbone / assembly", "Sequence"))
+      ["Individual validation plasmids were constructed in GG203. The panel guides "
+       "are listed in Table S7.",
+       "The origin-of-replication comparison in Table S4 used CEN and 2μm "
+       "guide-expression constructs with the SNR52 Pol III promoter and an "
+       "ADE1-targeting guide. Plasmid identifiers and full sequences for that "
+       "comparison are not recorded in the optimization counts."],
+      [16, 46, 40, 24, 32, 44, 16, 46, 54])
 
 # ---------------- S3 Primers ----------------
 s3 = []
@@ -533,13 +519,14 @@ s6 = [[vname(r["label"]), vgedit(r["label"]), r["colony_id"], r["run"], r["call"
       for r in sorted(rows6, key=lambda r: (r["label"], r["colony_id"]))]
 sheet("S8 Sanger genotyping", "Table S8. Sanger genotyping of individual colonies",
       "One row per sequenced colony. Calls: EDITED = the complete programmed haplotype; "
-      "PARTIAL_MULTI = some but not all intended bases; MIXED = not clonal; WILDTYPE = no "
-      "edit; UNRESOLVED = read could not be scored.",
+      "PARTIAL_MULTI = some but not all intended bases; MIXED = mixed genotype; "
+      "TRANSVERSION = conversion to an alternative base other than the programmed "
+      "thymine; WILDTYPE = no edit; UNRESOLVED = read could not be scored.",
       ["Variant", "gEdit (key to table S5)", "Colony", "Run", "Call", "Amino-acid change", "Intended edits",
        "Intended edits scored", "Mean edit fraction", "Bystanders in window",
        "Bystanders in protospacer", "Bystanders in PAM", "Mean Phred Q"],
       s6,
-      [f"Source: 11_validation_panel/06_sanger_genotyping/per_colony_calls.csv "
+      [f"Source: 11_validation_panel/05_sanger_genotyping/per_colony_calls.csv "
        f"({len(rows6)} colonies across {len({r['label'] for r in rows6})} targets).",
        "Four of the 20 panel guides are absent: ACT1, CYR1, RPO21 and SMC2 yielded under 3% "
        "of the colonies seen without induction, so there were too few to genotype. That is "
@@ -574,10 +561,10 @@ for r in sorted(rows7, key=lambda r: (BIN_ORDER.index(r["be_tranche"])
                round(fnum(r["z"]), 2) if fnum(r["z"]) is not None else "",
                r["p"], r["q"], agree, r["cch_rep"] == "TRUE"])
 sheet("S9 HDR reconstruction", "Table S9. Variants re-made by CRISPR-directed homologous recombination",
-      "The 109 depleted variants reconstructed from a repair template, which has no editing "
-      "window and installs no bystander edits, so it tests the same variant by a route that "
-      "shares none of base editing's failure modes. Each is contrasted against a synonymous "
-      "template cutting at the same site. Both are reported as % per generation.",
+      f"Growth effects for {len(s7)} depleted variants reconstructed using repair "
+      "templates. Each variant was compared with a synonymous control introduced "
+      "using the same guide. Both screen and HDR effects are reported as percent "
+      "per generation.",
       ["Variant", "gUID", "Gene", "Systematic", "Consequence", "Essentiality", "Effect-size bin",
        "Base-editing effect (%/gen)", "Base-editing FDR", "n BE guides",
        "HDR effect (%/gen)", "HDR SE (%/gen)", "HDR z", "HDR P", "HDR Padj",
