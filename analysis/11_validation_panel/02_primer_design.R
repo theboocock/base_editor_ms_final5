@@ -39,7 +39,7 @@ if (!exists("PRIMER_IN"))  PRIMER_IN  <- file.path(
   ms_results("11_validation_panel", "01_guide_estimates"), "validation_guide_estimates.csv")
 OUT    <- PRIMER_OUT
 GENOME <- BSgenome.Scerevisiae.UCSC.sacCer3
-## The PRIMER3 worker is its own package, baseeditor/primer3_panel. It is a sequence
+## The PRIMER3 worker is its own package, theboocock/primer3-panel. It is a sequence
 ## in, primer pairs out filter with nothing in it specific to this panel, and primer3-py
 ## is a compiled extension with no R binding, so it is a hard dependency declared like
 ## any other rather than a script carried around inside this tree. ms_final4 kept it as
@@ -52,7 +52,7 @@ if (!nzchar(PRIMER3)) PRIMER3 <- Sys.which("primer3-panel")
 if (!nzchar(PRIMER3) || !file.exists(PRIMER3))
   stop("[02] the primer3-panel console script was not found.\n",
        "  Install it into an interpreter that can build primer3-py:\n",
-       "    pip install -e <path to baseeditor>/primer3_panel\n",
+       "    pip install git+https://github.com/theboocock/primer3-panel.git\n",
        "  If it is installed somewhere not on PATH, name it directly:\n",
        "    MS5_PRIMER3=/path/to/bin/primer3-panel Rscript ",
        "analysis/11_validation_panel/02_primer_design.R", call. = FALSE)

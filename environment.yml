@@ -29,15 +29,12 @@
 #                      being typed in. It is imported 360 lines down, long after the
 #                      first PNG is written -- which is why its absence looked like a
 #                      success and only surfaced three figures later.
-#   primer3-py         the thermodynamics under primer3_panel
-#   primer3_panel      baseeditor/primer3_panel, used by
-#                      analysis/11_validation_panel/02_primer_design.R
-#
-# THE SIBLING PATH IS DELIBERATE. primer3_panel is a hard dependency with no vendored
-# fallback: one source of truth, nothing that can drift. The editable install below
-# assumes ms_final5 sits beside primer3_panel in the baseeditor repo, which is how it
-# ships, and is why the env is created from THIS directory -- the relative path
-# resolves against the working directory, not against this file.
+#   primer3-py         the thermodynamics under primer3-panel
+#   primer3-panel      NOT here: it is one of this project's own packages, installed
+#                      explicitly after the environment, the same way yeastannot and
+#                      yeastedit are. See README.md. It supplies the primer3-panel
+#                      console script that analysis/11_validation_panel/
+#                      02_primer_design.R runs through $MS5_PRIMER3.
 name: ms_final5
 channels:
   - conda-forge
@@ -49,4 +46,3 @@ dependencies:
       - openpyxl==3.1.5
       - pillow
       - primer3-py==2.3.0
-      - -e ../primer3_panel

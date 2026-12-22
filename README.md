@@ -32,11 +32,12 @@ remotes::install_github("theboocock/yeastannot")
 remotes::install_github("theboocock/yeastedit")
 ```
 
-For a full build, the Python environment also needs the project's `primer3_panel` source directory alongside this checkout. The [Conda environment](environment.yml) installs it from `../primer3_panel` along with PyMOL and the tools for writing the supplementary workbook. With that directory in place, run the following from the manuscript repository:
+For a full build, create the Conda environment. It installs PyMOL and the tools that write the supplementary workbook. Then install [primer3-panel](https://github.com/theboocock/primer3-panel), the third project package, which designs the Sanger genotyping primers.
 
 ```sh
 conda env create -f environment.yml
 conda activate ms_final5
+pip install git+https://github.com/theboocock/primer3-panel.git
 export MS5_PYMOL=pymol
 ```
 

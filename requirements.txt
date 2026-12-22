@@ -108,13 +108,17 @@ org.Sc.sgd.db                          3.22.0
 
 ## Also required outside R  (run_all.R checks each before it runs the step)
 ##
-## ALL FOUR ARE IN environment.yml BESIDE THIS FILE, as one conda env:
-##     conda env create -f environment.yml    # from THIS directory -- the editable
-##     conda activate ms_final5               # primer3_panel path is relative to cwd
+## THREE OF THE FOUR ARE IN environment.yml BESIDE THIS FILE, as one conda env.
+## primer3-panel is this project's own package, so it is installed explicitly after
+## the environment, the same way yeastannot and yeastedit are:
+##     conda env create -f environment.yml
+##     conda activate ms_final5
+##     pip install git+https://github.com/theboocock/primer3-panel.git
 ## Built and verified 2026-10-21: python 3.11.17, openpyxl 3.1.5, primer3-py 2.3.0,
-## primer3_panel 0.1.0 (editable, resolving to the sibling checkout), pymol 3.1.0.
+## primer3-panel 0.1.0, pymol 3.1.0.
 ##
-## primer3-panel          baseeditor/primer3_panel -- pip install -e, needs primer3-py.
+## primer3-panel          installed from github.com/theboocock/primer3-panel; needs
+##                        primer3-py.
 ##                        analysis/11_validation_panel/02_primer_design.R
 ## openpyxl               build_supplementary_tables.py, which writes the fourteen-tab
 ##                        supplementary_tables.xlsx the manuscript promises the reader.
