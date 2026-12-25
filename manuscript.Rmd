@@ -2481,9 +2481,10 @@ tallying (screenprep,
 and figures of this paper
 (<https://github.com/theboocock/base_editor_ms_final5>). A manifest repository
 (<https://github.com/theboocock/base_editor_manifest>) specifies the exact commit of
-each software component and provides a workflow to reproduce the analyses and generate
-the manuscript from the deposited count tables. The software environment used for the
-analyses was deposited alongside the data on Zenodo as an Apptainer image.
+each software component and documents how to reproduce the analyses and generate
+the manuscript from the deposited processed analysis inputs. The deposited per-sample
+count tables can be used to refit the guide-level models. An Apptainer image for
+reproducing the analyses was deposited alongside the data on Zenodo.
 
 Strains and
 plasmids (`r stab("strains")` and `r stab("plasmids")`) are available from the corresponding authors on request.
