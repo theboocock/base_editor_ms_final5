@@ -17,9 +17,8 @@
 ## the two stages pooled -- the adaptive scheme 02c already used. B_total records how many
 ## draws stand behind each row, since 1/(1 + B_total) is that row's floor.
 ##
-## q_perm is BH WITHIN ontology; q_perm_all is BH across both sweeps together. Quote
-## q_perm_all: BP and MF are being read as one analysis here, so the correction should
-## cover every test that was run.
+## The _all columns adjust across BP and MF combined, separately for the
+## permutation and hypergeometric tests. The manuscript reports q_perm_all.
 ##
 ## BACKGROUND. Genes with at least MIN_TESTED coding variants tested, i.e. the genes for which
 ## the criterion was reachable at all. Testing against every gene in the genome would count
@@ -168,21 +167,22 @@ sweep_ontology <- function(ont) {
 }
 
 out <- rbindlist(lapply(c("BP", "MF"), sweep_ontology))
-out[, q_perm_all := p.adjust(p_perm, "BH")]
+out[, `:=`(q_perm_all = p.adjust(p_perm, "BH"),
+           q_hyper_all = p.adjust(p_hyper, "BH"))]
 setorder(out, ontology, p_perm, p_hyper)
 fwrite(out, file.path(OUT, "go_terms.csv"))
 
 cat("\n")
-print(out[, .(terms = .N, sig_hyper = sum(q_hyper < 0.05), sig_perm = sum(q_perm < 0.05),
+print(out[, .(terms = .N, sig_hyper_all = sum(q_hyper_all < 0.05), sig_perm = sum(q_perm < 0.05),
               sig_perm_all = sum(q_perm_all < 0.05),
-              lost_to_coverage = sum(q_hyper < 0.05 & q_perm_all >= 0.05)), by = ontology],
+              lost_to_coverage = sum(q_hyper_all < 0.05 & q_perm_all >= 0.05)), by = ontology],
       class = FALSE)
 
 for (ont in c("BP", "MF")) {
   cat(sprintf("\n=== %s: holds under the coverage-matched null (q_perm_all < 0.05) ===\n", ont))
   print(out[ontology == ont & q_perm_all < 0.05,
             .(term, fg = sprintf("%d/%d", fg_hits, fg_n), bg_hits, null = null_mean,
-              q_hyper = signif(q_hyper, 2), q_perm_all = signif(q_perm_all, 2), genes)],
+              q_hyper_all = signif(q_hyper_all, 2), q_perm_all = signif(q_perm_all, 2), genes)],
         class = FALSE, nrows = 40)
 }
 

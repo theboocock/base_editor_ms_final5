@@ -3050,9 +3050,10 @@ variant effects separately for nonsynonymous and premature stop codon variants a
 averaging the resulting class-specific estimates with equal weight.)---",
   condition_variants = r"---(**`r stab_hdr("condition_variants")`. Variant effects in galactose
 and glucose.** Variant effects and false discovery rates (FDRs) are reported for all
-variants measured in both conditions. Yeast were transferred to glucose following
-base-editor induction in galactose, allowing the same edited population to be assessed in
-both conditions. The table is provided as a tab-separated file.)---",
+variants measured in both conditions. Glucose effects were estimated after transfer to
+glucose following 48 h of base-editor induction in galactose. The reference galactose
+effects come from the two independent discovery screens. The table is provided as a
+tab-separated file.)---",
   condition_pathways = r"---(**`r stab_hdr("condition_pathways")`. Gene Ontology enrichment of
 variants with condition-dependent effects.** Enrichment of Gene Ontology biological
 process and molecular function terms for nonsynonymous and premature stop codon variants
@@ -3082,8 +3083,8 @@ variants with significant effects.** The table includes
 variant effects (FDR &lt; 0.05) and were targeted by guides containing a single cytosine
 within the canonical editing window (protospacer positions 4–8). For each variant, the
 table reports the associated gene, variant consequence, amino acid substitution and ESM1b
-score where applicable, estimated variant effect, standard error, FDR, allele frequency,
-allele count, and numbers of heterozygous and homozygous carriers. Variants are ordered by
+score where applicable, estimated variant effect, standard error, FDR, minor allele
+frequency, alternate allele count, and numbers of heterozygous and homozygous carriers. Variants are ordered by
 estimated variant effect, from most depleted to most enriched.)---"
 )
 ```

@@ -639,8 +639,9 @@ def f2(v, nd=2):
 NCVS = f"{ROOT}/results/08_noncoding/03_subclass_rate_adjustment/subclass_vs_nonsynonymous.csv"
 NCVS_LAB = {"promoter \u2264250 bp": "promoter 0-250 bp"}
 s11 = []
-for r in sorted(csv.DictReader(open(NCVS)),
-                key=lambda r: (r["essential"] != "TRUE", -float(r["or"]))):
+ncvs_rows = sorted(csv.DictReader(open(NCVS)),
+                   key=lambda r: (r["essential"] != "TRUE", -float(r["or"])))
+for r in ncvs_rows:
     s11.append(["essential" if r["essential"] == "TRUE" else "non-essential",
                 NCVS_LAB.get(r["label"], r["label"]),
                 int(r["n"]), int(r["n_dep"]), f2(r["pct"]),
@@ -653,6 +654,9 @@ _up = [x for x in s11 if x[8] > 1 and float(x[12]) < 0.05]
 if len(_up) != 1 or _up[0][1] != "promoter 0-250 bp" or _up[0][0] != "essential":
     raise SystemExit("S11: the legend says the essential promoter row is the only "
                      f"subclass above the nonsynonymous rate; found {[(x[0], x[1]) for x in _up]}")
+ncvs_lower = sum(float(r["or"]) < 1 and float(r["q"]) < 0.05 for r in ncvs_rows)
+ncvs_higher = sum(float(r["or"]) > 1 and float(r["q"]) < 0.05 for r in ncvs_rows)
+ncvs_nonsig = sum(float(r["q"]) >= 0.05 for r in ncvs_rows)
 sheet("S11 Noncoding vs nonsyn",
       "Table S11. Each noncoding subclass against the nonsynonymous rate in genes of the "
       "same essentiality class",
@@ -674,8 +678,9 @@ sheet("S11 Noncoding vs nonsyn",
        "The promoter class is the pooled 0-250 bp class the noncoding section reports, "
        "not the 0-100 / 100-250 split the annotation carries. Functional RNA genes are "
        "absent because the essentiality annotation covers protein-coding genes only.",
-       "Eight of the twelve are significant in the opposite direction, depleted less "
-       "often than nonsynonymous variants in the same genes."],
+       f"Depletion was significantly lower in {ncvs_lower} comparisons and significantly "
+       f"higher in {ncvs_higher}. The other {ncvs_nonsig} comparisons showed no "
+       "significant difference."],
       [14, 20, 11, 12, 12, 17, 24, 24, 11, 11, 11, 12, 13])
 
 # ---------------- S12 Gene scores ----------------
@@ -738,10 +743,12 @@ vc_dict = [
   ("FDR_gal", "Benjamini-Hochberg FDR in galactose"),
   ("pct_glu", "Fitness effect in glucose, % per generation"),
   ("FDR_glu", "Benjamini-Hochberg FDR in glucose"),
-  ("pct_delta", "Glucose minus galactose, % per generation"),
-  ("z_d", "z for the between-condition difference"),
-  ("FDR_d", "Benjamini-Hochberg FDR for the between-condition difference"),
-  ("class", "glucose-specific, galactose-specific, significant in both, or no condition difference"),
+  ("pct_delta", "Difference between the displayed effects in % per generation (glucose minus galactose)"),
+  ("z_d", "z statistic for the difference between fitted per-hour effects"),
+  ("FDR_d", "Benjamini-Hochberg FDR for the test on fitted per-hour effects"),
+  ("class", 'One of "glucose-specific", "galactose-specific", "significant in both, '
+            'magnitude differs" (includes opposite directions), "delta significant, '
+            'neither arm alone", or "no condition difference"'),
   ("guide", "Spacer of the guide that installs the variant, the key to table S5"),
 ]
 vcn = {}
@@ -750,9 +757,9 @@ for r in csv.DictReader(open(f"{VC}/numbers.csv")):
 sheet("S13 Variant conditions", "Table S13. Variant effects in galactose and in glucose",
       "The table itself is table_S13_variant_condition.tsv.gz (one row per variant, "
       "tab-separated, gzipped), shipped alongside this workbook. This tab is its legend. "
-      "Cells were grown in galactose for 48 h with the editor induced and then "
-      "transferred to glucose, so both conditions measure the same installed variants and the "
-      "difference is attributable to the carbon source rather than to editing.",
+      "Glucose effects were estimated after cells were transferred to glucose following "
+      "48 h of base-editor induction in galactose. The reference galactose effects come "
+      "from the two independent discovery screens.",
       ["Column", "Description"], [[c, d] for c, d in vc_dict],
       [f"{int(vcn['n_delta_sig']):,} variants differ significantly between conditions "
        f"(FDR < 0.05): {int(vcn['n_glu_specific']):,} with an effect in glucose and not "
@@ -849,7 +856,7 @@ for r in sorted(csv.DictReader(open(GO)), key=lambda r: float(r["q_perm_all"])):
     s13.append([r["GO"], r["term"], ONT.get(r["ontology"], r["ontology"]),
                 int(r["fg_hits"]), int(r["fg_n"]), float(r["null_mean"]),
                 int(r["bg_hits"]), int(r["bg_n"]),
-                sig(r["q_perm_all"]), sig(r["q_hyper"]), r["genes"]])
+                sig(r["q_perm_all"]), sig(r["q_hyper_all"]), r["genes"]])
     s13_sig += float(r["q_perm_all"]) < 0.05
 sheet("S15 Opposing-effect terms",
       "Table S15. Functional enrichment of the genes carrying variants with opposing effects",
@@ -864,10 +871,12 @@ sheet("S15 Opposing-effect terms",
        "Expected (permutation)", "Genes in background", "Background genes",
        "Padj (permutation)", "Padj (hypergeometric)", "Genes"],
       s13,
-      ["Source: 09_gof_biology/35_panel_criterion_go/go_terms.csv.",
+      ["Source: 09_gof_biology/07_panel_criterion_go/go_terms.csv.",
        ## counted from the table rather than typed: this read "47 of the 129" for three
        ## ontology/annotation changes after it stopped being true
-       f"Ordered by the permutation Padj, Benjamini-Hochberg across all terms tested. "
+       "The two tests were adjusted separately by Benjamini–Hochberg across all "
+       "tested biological process and molecular function terms. "
+       f"The table is ordered by permutation Padj. "
        f"{s13_sig} of the {len(s13)} terms reach Padj < 0.05 on that test.",
        "Where the two columns disagree, the permutation is the one to read: the "
        "hypergeometric treats every scored gene as equally likely to be a candidate, "
@@ -951,7 +960,7 @@ sheet("S17 Natural variants",
       "Allele frequencies are from the sequenced panel, not from the screen.",
       ["Gene", "Systematic name", "Variant", "Consequence", "Residue change",
        "Noncoding subclass", "ESM1b", "Effect (%/gen)", "SE (%/gen)", "FDR", "MAF",
-       "Allele count", "Heterozygous carriers", "Homozygous carriers", "Essential"],
+       "Alternate allele count", "Heterozygous carriers", "Homozygous carriers", "Essential"],
       s14,
       [f"{len(s14):,} variants: "
        f"{sum(1 for x in s14 if x[7] < 0):,} reduced growth and "
@@ -959,9 +968,9 @@ sheet("S17 Natural variants",
        "ESM1b scores an amino-acid substitution, so it is given for nonsynonymous "
        "variants only, and no residue change is given for synonymous variants, where the "
        "two residues are equal by definition.",
-       "Carrier counts are from the population call set and distinguish what the allele "
-       "count cannot: a variant at the same allele count can be carried by heterozygotes "
-       "alone or by homozygous isolates. The promoter subclass is the 0-250 bp class the "
+       "MAF is the frequency of the less common allele. Alternate allele count counts "
+       "all alternate copies. The two carrier columns count isolates by genotype. "
+       "The promoter subclass is the 0-250 bp class the "
        "noncoding section reports, not the 0-100 / 100-250 split the annotation carries.",
        "Restricting to a single cytosine in the editing window is what lets each "
        "guide's effect be attributed to one predicted C-to-T substitution; the "

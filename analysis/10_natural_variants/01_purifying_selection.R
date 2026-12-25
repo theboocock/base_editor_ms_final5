@@ -192,11 +192,10 @@ sig_focal[, aa_pos := vapply(PROTEINLOC,
 ## needs it". 08 and 09_candidate_summary are gone from this tree -- every other table
 ## they wrote was read by nothing.
 ##
-## AC_Hom, NOT the frozen n_hom. The frozen table carries both: AC_Hom counts ALLELES in
-## homozygotes and n_hom halves it to an ISOLATE count. This block has always used the
-## allele count, so it keeps doing so and the published numbers do not move.
+## Use the frozen isolate counts for the carrier columns. AC_Hom is an allele
+## count and counts each homozygous isolate twice.
 zk <- unique(data.table::copy(population_zygosity), by = "vcf_id")[
-        , .(vcf_id, n_het = AC_Het, n_hom = AC_Hom)]
+        , .(vcf_id, n_het, n_hom)]
 ## vcf_id is a LIST column upstream (one element per edited base); bases.edited == 1 here,
 ## so taking the first element is the whole of it and makes the column joinable.
 sig_focal[, vcf_id := vapply(vcf_id, function(x) as.character(x)[1], character(1))]
